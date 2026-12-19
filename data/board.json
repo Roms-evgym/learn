@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797707478248,
+  "updatedAt": 1797707554181,
   "activeApp": "math",
   "activePath": "core",
   "curriculum": {
@@ -16,110 +16,7 @@
             "title": "Grundlagen & Algebra",
             "active": true,
             "order": 0,
-            "lessons": [
-              {
-                "id": "fractions",
-                "title": "Brüche & Kürzen",
-                "points": 50,
-                "type": "practice",
-                "prompt": "Kürze 12/18",
-                "answer": "2/3",
-                "hint": "Teile durch 6",
-                "order": 0
-              },
-              {
-                "id": "linear",
-                "title": "Lineare Gleichungen",
-                "points": 75,
-                "type": "quiz",
-                "prompt": "2x + 4 = 12",
-                "answer": "x = 4",
-                "hint": "-4 auf beiden Seiten",
-                "order": 1
-              },
-              {
-                "id": "geometry",
-                "title": "Flächen & Winkel",
-                "points": 60,
-                "type": "challenge",
-                "prompt": "Fläche Quadrat a=5",
-                "answer": "25",
-                "hint": "a * a",
-                "order": 2
-              }
-            ]
-          }
-        }
-      },
-      "logic": {
-        "id": "logic",
-        "name": "Logik",
-        "active": true,
-        "order": 1,
-        "paths": {
-          "foundations": {
-            "id": "foundations",
-            "title": "Aussagen & Folgen",
-            "active": true,
-            "order": 0,
-            "lessons": [
-              {
-                "id": "truth",
-                "title": "Wahrheitstabellen",
-                "points": 55,
-                "type": "practice",
-                "prompt": "1 UND 0",
-                "answer": "0",
-                "hint": "Konjunktion",
-                "order": 0
-              },
-              {
-                "id": "sequences",
-                "title": "Zahlenfolgen",
-                "points": 65,
-                "type": "quiz",
-                "prompt": "2, 4, 8, ?",
-                "answer": "16",
-                "hint": "Verdoppeln",
-                "order": 1
-              }
-            ]
-          }
-        }
-      },
-      "stats": {
-        "id": "stats",
-        "name": "Statistik",
-        "active": true,
-        "order": 2,
-        "paths": {
-          "descriptive": {
-            "id": "descriptive",
-            "title": "Kennwerte & Chancen",
-            "active": true,
-            "order": 0,
-            "lessons": [
-              {
-                "id": "mean",
-                "title": "Mittelwert & Median",
-                "points": 50,
-                "type": "practice",
-                "prompt": "Schnitt von 4 und 8",
-                "answer": "6",
-                "hint": "(4+8)/2",
-                "order": 0
-              },
-              {
-                "id": "prob",
-                "title": "Wahrscheinlichkeit",
-                "points": 70,
-                "type": "challenge",
-                "prompt": "Münze Kopf",
-                "answer": "1/2",
-                "hint": "50%",
-                "order": 1
-              }
-            ]
+            "lessons": []
           }
         }
       }
@@ -128,14 +25,14 @@
   "users": {
     "admin": {
       "username": "admin",
-      "role": "user",
+      "role": "admin",
       "bonusPoints": 0,
       "completedLessons": [],
       "completed": {},
       "classIds": [
         "cls-7a"
       ],
-      "updatedAt": 1797707463080
+      "updatedAt": 1797707485203
     },
     "romsy1314": {
       "username": "romsy1314",
@@ -162,6 +59,6 @@
     "branch": "main",
     "path": "data/board.json",
     "enabled": true,
-    "updatedAt": 1797706914764
+    "updatedAt": 1797707554180
   }
 }
