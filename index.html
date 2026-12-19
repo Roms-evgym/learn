@@ -1008,6 +1008,7 @@
         };
       }
 
+      // Memory persistence layer
       let state = createDefaultState();
       let session = {
         username: null,
@@ -1176,7 +1177,7 @@
         return total;
       }
 
-      // Triple-layer persistence: localStorage + cookie + sql.js-safe fallback
+      // Triple-layer persistence: localStorage + cookie + memory
       function writeCookie(name, value) {
         try {
           const encoded = encodeURIComponent(value).slice(0, 3600);
@@ -1248,29 +1249,42 @@
         return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path);
       }
 
-      function mergeStates(a, b) {
-        const classes = Object.assign({}, a.classes, b.classes);
-        const users = Object.assign({}, a.users);
-        for (const [k, u] of Object.entries(b.users || {})) {
+      function mergeStates(localState, remoteState, options) {
+        const forceRemote = Boolean(options && options.forceRemote);
+        const classes = forceRemote
+          ? Object.assign({}, localState.classes, remoteState.classes)
+          : Object.assign({}, remoteState.classes, localState.classes);
+
+        const users = Object.assign({}, localState.users);
+        for (const [k, u] of Object.entries(remoteState.users || {})) {
           const prev = users[k];
           if (!prev) {
             users[k] = u;
           } else {
             users[k] = {
               username: k,
-              role: u.role === "admin" || prev.role === "admin" ? "admin" : u.role || prev.role,
-              bonusPoints: Math.max(Number(prev.bonusPoints) || 0, Number(u.bonusPoints) || 0),
-              completed: Object.assign({}, prev.completed, u.completed),
+              role: forceRemote ? (u.role || prev.role) : (u.role === "admin" || prev.role === "admin" ? "admin" : u.role || prev.role),
+              bonusPoints: forceRemote
+                ? (Number(u.bonusPoints) || 0)
+                : Math.max(Number(prev.bonusPoints) || 0, Number(u.bonusPoints) || 0),
+              completed: forceRemote
+                ? Object.assign({}, u.completed)
+                : Object.assign({}, prev.completed, u.completed),
               classIds: Array.from(new Set([].concat(prev.classIds || [], u.classIds || [])))
             };
           }
         }
-        const queue = (a.queue && a.queue.length > 0) ? a.queue : (b.queue || []);
-        const curriculum = (Number(b.updatedAt) || 0) > (Number(a.updatedAt) || 0)
-          ? normalizeCurriculum(b.curriculum)
-          : normalizeCurriculum(a.curriculum);
+
+        const queue = forceRemote ? (remoteState.queue || []) : ((localState.queue && localState.queue.length > 0) ? localState.queue : (remoteState.queue || []));
+        const remoteTs = Number(remoteState.updatedAt) || 0;
+        const localTs = Number(localState.updatedAt) || 0;
+        const useRemoteCurriculum = forceRemote || remoteTs >= localTs;
+        const curriculum = useRemoteCurriculum
+          ? normalizeCurriculum(remoteState.curriculum)
+          : normalizeCurriculum(localState.curriculum);
+
         return {
-          updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0),
+          updatedAt: forceRemote ? Math.max(remoteTs, Date.now()) : Math.max(localTs, remoteTs),
           classes,
           users,
           queue,
@@ -1287,13 +1301,27 @@
         return "GitHub HTTP " + status + ": " + msg;
       }
 
+      function decodeGitHubBase64Utf8(base64) {
+        if (typeof base64 !== "string") return "";
+        const cleanB64 = base64.replace(/\s+/g, "");
+        if (!cleanB64) return "";
+        const binary = atob(cleanB64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
       async function ghPullState() {
         if (!hasGitHubConfig()) return null;
         const branch = encodeURIComponent(ghConfig.branch || "main");
-        const path = ghConfig.path.split("/").map(encodeURIComponent).join("/");
-        const url = "https://api.github.com/repos/" + encodeURIComponent(ghConfig.owner) + "/" + encodeURIComponent(ghConfig.repo) + "/contents/" + path + "?ref=" + branch;
+        const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
+        const path = cleanPath.split("/").map(encodeURIComponent).join("/");
+        const cacheBust = "_ts=" + Date.now();
+        const url = "https://api.github.com/repos/" + encodeURIComponent(ghConfig.owner) + "/" + encodeURIComponent(ghConfig.repo) + "/contents/" + path + "?ref=" + branch + "&" + cacheBust;
         const headers = { Accept: "application/vnd.github+json" };
-        if (ghConfig.token) headers.Authorization = "Bearer " + ghConfig.token.trim();
+        if (ghConfig.token && ghConfig.token.trim()) {
+          headers.Authorization = "Bearer " + ghConfig.token.trim();
+        }
 
         const res = await fetch(url, { headers, cache: "no-store" });
         const rawText = await res.text();
@@ -1301,17 +1329,12 @@
         if (!res.ok) throw new Error(formatHttpDiagnostic(res.status, rawText));
 
         const meta = safeJsonParse(rawText, null);
-        if (!meta || typeof meta !== "object") return null;
+        if (!meta || Array.isArray(meta) || typeof meta !== "object") return null;
         ghRemoteSha = meta.sha || null;
 
         if (!meta.content) return null;
-        const cleanB64 = String(meta.content).replace(/\s+/g, "");
-        if (!cleanB64) return null;
-
-        const binary = atob(cleanB64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        const decoded = new TextDecoder().decode(bytes);
+        const decoded = decodeGitHubBase64Utf8(meta.content);
+        if (!decoded.trim()) return null;
         const remoteJson = safeJsonParse(decoded, null);
         if (!remoteJson || typeof remoteJson !== "object") return null;
         return normalizeState(remoteJson);
@@ -1331,7 +1354,8 @@
         if (attempt === 0) {
           await ghPullState().catch(() => null);
         }
-        const path = ghConfig.path.split("/").map(encodeURIComponent).join("/");
+        const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
+        const path = cleanPath.split("/").map(encodeURIComponent).join("/");
         const url = "https://api.github.com/repos/" + encodeURIComponent(ghConfig.owner) + "/" + encodeURIComponent(ghConfig.repo) + "/contents/" + path;
         const payload = {
           message: "Mathy sync " + new Date().toISOString(),
@@ -1381,6 +1405,27 @@
         if (kpiQueue) kpiQueue.textContent = String(qLen);
       }
 
+      async function pullAndApplyRemote(forceRemote) {
+        if (!hasGitHubConfig()) {
+          updateSyncPill("warn", "Sync (lokal)");
+          if (isAdminUser()) setFeedback("ghFeedback", "Pull übersprungen: Owner, Repo oder Pfad fehlt.", true);
+          return null;
+        }
+        const remote = await ghPullState();
+        if (!remote) {
+          updateSyncPill("warn", "Sync (leer/404)");
+          if (isAdminUser()) setFeedback("ghFeedback", "Pull: Remote-Datei nicht gefunden oder leer.", true);
+          return null;
+        }
+        state = mergeStates(state, remote, { forceRemote: Boolean(forceRemote) });
+        savePersistence();
+        updateUI();
+        updateSyncPill("ok");
+        const shaShort = ghRemoteSha ? String(ghRemoteSha).slice(0, 7) : "neu";
+        if (isAdminUser()) setFeedback("ghFeedback", "Pull OK (SHA " + shaShort + ").", false);
+        return remote;
+      }
+
       async function syncNow(forcePush) {
         if (!hasGitHubConfig()) {
           updateSyncPill("warn", "Sync (lokal)");
@@ -1388,12 +1433,7 @@
         }
         updateSyncPill("warn", "Sync...");
         try {
-          const remote = await ghPullState();
-          if (remote) {
-            state = mergeStates(state, remote);
-            savePersistence();
-            updateUI();
-          }
+          const remote = await pullAndApplyRemote(false);
           if (ghConfig.token && (forcePush || (state.queue && state.queue.length > 0) || state.updatedAt > (remote ? remote.updatedAt : 0))) {
             await ghPushWithRetry(0);
             state.queue = [];
@@ -1416,13 +1456,8 @@
         if (!hasGitHubConfig()) return;
         syncInFlight = true;
         try {
-          const remote = await ghPullState();
-          if (remote) {
-            state = mergeStates(state, remote);
-            savePersistence();
-            updateUI();
-          }
-          if (ghConfig.token && state.queue && state.queue.length > 0) {
+          const remote = await pullAndApplyRemote(false);
+          if (remote && ghConfig.token && state.queue && state.queue.length > 0) {
             await ghPushWithRetry(0);
             state.queue = [];
             savePersistence();
@@ -2571,14 +2606,13 @@
             setFeedback("ghFeedback", "Verbindung OK (SHA: " + (ghRemoteSha || "neu") + ").", false);
             showToast("GitHub OK.", true);
           } else if (action === "pull-cloud") {
-            const remote = await ghPullState();
+            const remote = await pullAndApplyRemote(true);
             if (remote) {
-              state = mergeStates(state, remote);
-              savePersistence();
-              updateUI();
+              setFeedback("globalFeedback", "Remote-Stand geladen & angewendet.", false);
+              showToast("Pull erfolgreich.", true);
+            } else {
+              showToast("Pull: Keine Remote-Daten.", false);
             }
-            setFeedback("ghFeedback", "Remote-Stand geladen.", false);
-            showToast("Pull erfolgreich.", true);
           } else if (action === "push-cloud") {
             await ghPushWithRetry(0);
             state.queue = [];
@@ -2590,6 +2624,7 @@
         } catch (err) {
           const msg = err && err.message ? err.message : String(err);
           setFeedback("globalFeedback", msg, true);
+          if (isAdminUser()) setFeedback("ghFeedback", msg, true);
           showToast(msg, false);
         } finally {
           releaseActionGuard(guardKey);
@@ -2790,28 +2825,24 @@
       window.addEventListener("beforeunload", stopAutoSync);
 
       // Boot: local hydration -> UI -> initial GitHub pull-and-merge -> 10s auto-sync
-      loadPersistence();
-      updateUI();
-      if (hasGitHubConfig()) {
-        void ghPullState()
-          .then((remote) => {
-            if (remote) {
-              state = mergeStates(state, remote);
-              savePersistence();
-              updateUI();
-            }
-            updateSyncPill("ok");
-          })
-          .catch((err) => {
+      async function boot() {
+        loadPersistence();
+        updateUI();
+        if (hasGitHubConfig()) {
+          try {
+            await pullAndApplyRemote(false);
+          } catch (err) {
             updateSyncPill("err");
             setFeedback("globalFeedback", err && err.message ? err.message : String(err), true);
-          })
-          .finally(() => {
-            startAutoSync();
-          });
-      } else {
-        updateSyncPill("warn", "Sync (lokal)");
+            if (isAdminUser()) setFeedback("ghFeedback", err && err.message ? err.message : String(err), true);
+          }
+          startAutoSync();
+        } else {
+          updateSyncPill("warn", "Sync (lokal)");
+        }
       }
+
+      void boot();
     })();
   </script>
 </body>
