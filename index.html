@@ -47,7 +47,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -108,7 +108,7 @@
 
     .app-tab:hover {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.75);
     }
 
     .app-tab.is-active {
@@ -156,8 +156,9 @@
       background: var(--surface-2);
     }
 
-    .btn:disabled {
-      opacity: 0.55;
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+      opacity: 0.58;
       cursor: not-allowed;
     }
 
@@ -691,7 +692,7 @@
       <div class="header-actions">
         <span id="user-chip" class="user-chip">Gast (nicht angemeldet)</span>
         <button type="button" id="btn-open-auth" class="btn btn-primary btn-sm" data-action="open-auth">Anmelden</button>
-        <button type="button" id="btn-open-admin" class="btn btn-sm" data-action="open-admin" hidden>Admin-Studio</button>
+        <button type="button" id="btn-open-admin" class="btn btn-sm" data-action="open-admin" aria-controls="admin-studio-drawer" hidden>Admin-Studio</button>
         <button type="button" id="btn-logout" class="btn btn-sm" data-action="logout" hidden>Abmelden</button>
       </div>
     </div>
@@ -741,7 +742,7 @@
             <input id="calc-b" type="number" value="6" class="lb-input" aria-label="Zahl B" />
             <button type="button" class="btn btn-primary btn-sm" data-action="calc-run">Berechnen</button>
           </div>
-          <div id="calc-result" class="feedback ok" style="margin-top:10px;">Ergebnis: 30</div>
+          <div id="calc-result" class="feedback ok" role="status" aria-live="polite" style="margin-top:10px;">Ergebnis: 30</div>
         </div>
       </section>
 
@@ -802,8 +803,8 @@
         <button type="button" class="btn btn-sm" data-action="close-overlay" data-target="auth-modal" aria-label="Schließen">✕</button>
       </div>
       <div class="tabs">
-        <button type="button" id="tab-login" class="tab-btn is-active" data-action="auth-tab" data-mode="login">Anmelden</button>
-        <button type="button" id="tab-register" class="tab-btn" data-action="auth-tab" data-mode="register">Registrieren</button>
+        <button type="button" id="tab-login" class="tab-btn is-active" data-action="auth-tab" data-mode="login" aria-pressed="true">Anmelden</button>
+        <button type="button" id="tab-register" class="tab-btn" data-action="auth-tab" data-mode="register" aria-pressed="false">Registrieren</button>
       </div>
 
       <form id="auth-form">
@@ -817,7 +818,7 @@
         </div>
         <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width:100%;">Anmelden</button>
       </form>
-      <div id="auth-feedback" class="feedback err" hidden></div>
+      <div id="auth-feedback" class="feedback err" role="status" aria-live="polite" hidden></div>
     </div>
   </div>
 
@@ -839,7 +840,7 @@
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Antwort prüfen</button>
       </form>
-      <div id="lesson-feedback" class="feedback" hidden></div>
+      <div id="lesson-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
     </div>
   </div>
 
@@ -852,10 +853,10 @@
       </div>
 
       <div class="tabs">
-        <button type="button" class="tab-btn is-active" data-action="admin-tab" data-tab="curriculum">Lernpfade &amp; Lektionen</button>
-        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="apps">App-Switcher</button>
-        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="users">Nutzer &amp; Bestenliste</button>
-        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="backup">JSON-Backup</button>
+        <button type="button" class="tab-btn is-active" data-action="admin-tab" data-tab="curriculum" aria-pressed="true">Lernpfade &amp; Lektionen</button>
+        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="apps" aria-pressed="false">App-Switcher</button>
+        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="users" aria-pressed="false">Nutzer &amp; Bestenliste</button>
+        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="backup" aria-pressed="false">JSON-Backup</button>
       </div>
 
       <div id="admin-panel-curriculum" class="admin-grid">
@@ -965,7 +966,9 @@
             <button type="button" class="btn btn-primary" data-action="export-json">JSON exportieren</button>
             <button type="button" class="btn" data-action="import-json">JSON importieren</button>
             <button type="button" class="btn btn-sm" data-action="copy-json">JSON kopieren</button>
+            <button type="button" class="btn btn-sm" data-action="clear-json">Feld leeren</button>
           </div>
+          <div id="backup-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
           <div class="form-group">
             <label for="backup-json-area">Backup-JSON</label>
             <textarea id="backup-json-area" rows="12" placeholder="Hier erscheint der Export oder kann ein Backup eingefügt werden..."></textarea>
@@ -981,6 +984,12 @@
   <script>
     (function () {
       'use strict';
+
+      // Guard against double-binding if script is re-evaluated in collaborative editors
+      if (window.__MATHY_APP_BOUND__) {
+        return;
+      }
+      window.__MATHY_APP_BOUND__ = true;
 
       const STORAGE_KEYS = Object.freeze({
         accounts: 'mathy_accounts_v2',
@@ -1112,26 +1121,32 @@
         return 'h_' + (h1 >>> 0).toString(16);
       }
 
+      /**
+       * Always ensures the built-in admin/1314 account is present and valid.
+       */
       function seedAccounts(accountsObj) {
         const next = Object.assign({}, accountsObj && typeof accountsObj === 'object' ? accountsObj : {});
-        if (!next.admin) {
-          next.admin = {
-            username: 'admin',
-            passwordHash: simpleHash('1314'),
-            role: 'admin',
-            xp: 100,
-            streak: 3,
-            completedLessons: {},
-            appStats: { mathy: { xp: 100, completedCount: 0 } },
-            updatedAt: Date.now()
-          };
-        } else {
-          next.admin.role = 'admin';
-          next.admin.passwordHash = next.admin.passwordHash || simpleHash('1314');
-        }
+        const adminHash = simpleHash('1314');
+        const existingAdmin = next.admin && typeof next.admin === 'object' ? next.admin : {};
+        next.admin = Object.assign({
+          username: 'admin',
+          role: 'admin',
+          xp: 100,
+          streak: 3,
+          completedLessons: {},
+          appStats: { mathy: { xp: 100, completedCount: 0 } },
+          updatedAt: Date.now()
+        }, existingAdmin, {
+          username: 'admin',
+          passwordHash: adminHash,
+          role: 'admin'
+        });
         return next;
       }
 
+      /**
+       * Safely merges accounts across storage layers without wiping registered users.
+       */
       function mergeAccounts(primary, secondary) {
         const merged = {};
         const sources = [secondary, primary];
@@ -1169,7 +1184,9 @@
                 streak: Math.max(Number(prev.streak || 0), Number(acc.streak || 0)),
                 completedLessons: Object.assign({}, prev.completedLessons || {}, acc.completedLessons || {}),
                 appStats: mergedAppStats,
-                passwordHash: usePrimary ? (acc.passwordHash || prev.passwordHash) : (prev.passwordHash || acc.passwordHash),
+                passwordHash: key === 'admin'
+                  ? simpleHash('1314')
+                  : (usePrimary ? (acc.passwordHash || prev.passwordHash) : (prev.passwordHash || acc.passwordHash)),
                 updatedAt: Math.max(Number(prev.updatedAt || 0), Number(acc.updatedAt || 0))
               });
             }
@@ -1234,6 +1251,17 @@
         return result;
       }
 
+      function clearCookieChunked(prefix) {
+        try {
+          document.cookie.split(';').forEach(part => {
+            const name = part.split('=')[0]?.trim();
+            if (name && name.startsWith(prefix)) {
+              document.cookie = `${name}=; path=/; max-age=0`;
+            }
+          });
+        } catch (_) {}
+      }
+
       function setCookieChunked(prefix, value) {
         try {
           const encoded = encodeURIComponent(String(value || ''));
@@ -1267,17 +1295,6 @@
         } catch (_) {
           return null;
         }
-      }
-
-      function clearCookieChunked(prefix) {
-        try {
-          document.cookie.split(';').forEach(part => {
-            const name = part.split('=')[0]?.trim();
-            if (name && name.startsWith(prefix)) {
-              document.cookie = `${name}=; path=/; max-age=0`;
-            }
-          });
-        } catch (_) {}
       }
 
       const state = {
@@ -1384,6 +1401,7 @@
       }
 
       function syncCurrentUserFromAccounts() {
+        state.accounts = seedAccounts(state.accounts);
         if (state.currentUser && state.accounts[state.currentUser]) {
           const acc = state.accounts[state.currentUser];
           ensureAccountAppStats(acc);
@@ -1391,7 +1409,8 @@
             acc.appStats.mathy = { xp: Number(acc.xp || 0), completedCount: 0 };
           }
           recomputeAccountTotals(acc);
-          state.role = acc.role === 'admin' ? 'admin' : 'user';
+          state.role = (state.currentUser === 'admin' || acc.role === 'admin') ? 'admin' : 'user';
+          acc.role = state.role;
           state.isAdmin = state.role === 'admin';
           state.xp = Number(acc.xp || 0);
           state.streak = Number(acc.streak || 0);
@@ -1404,6 +1423,16 @@
           state.streak = 0;
           state.completedLessons = {};
         }
+      }
+
+      function requireAdminAction() {
+        syncCurrentUserFromAccounts();
+        if (!state.isAdmin || state.role !== 'admin') {
+          lbUi.confirmReset = false;
+          showToast('Diese Aktion ist nur für Administratoren (admin) erlaubt.', false);
+          return false;
+        }
+        return true;
       }
 
       function saveAllPersistence() {
@@ -1522,6 +1551,7 @@
 
       function showToast(message, isSuccess = true) {
         const container = document.getElementById('toast-container');
+        if (!container) return;
         const toast = document.createElement('div');
         toast.className = `toast ${isSuccess ? 'is-success' : 'is-error'}`;
         toast.textContent = message;
@@ -1550,10 +1580,15 @@
 
       function setAuthMode(mode) {
         state.authMode = mode === 'register' ? 'register' : 'login';
-        document.getElementById('tab-login').classList.toggle('is-active', state.authMode === 'login');
-        document.getElementById('tab-register').classList.toggle('is-active', state.authMode === 'register');
-        document.getElementById('auth-modal-title').textContent = state.authMode === 'login' ? 'Anmelden' : 'Konto registrieren';
-        document.getElementById('auth-submit-btn').textContent = state.authMode === 'login' ? 'Anmelden' : 'Registrieren';
+        const isLogin = state.authMode === 'login';
+        const tabLogin = document.getElementById('tab-login');
+        const tabRegister = document.getElementById('tab-register');
+        tabLogin.classList.toggle('is-active', isLogin);
+        tabRegister.classList.toggle('is-active', !isLogin);
+        tabLogin.setAttribute('aria-pressed', String(isLogin));
+        tabRegister.setAttribute('aria-pressed', String(!isLogin));
+        document.getElementById('auth-modal-title').textContent = isLogin ? 'Anmelden' : 'Konto registrieren';
+        document.getElementById('auth-submit-btn').textContent = isLogin ? 'Anmelden' : 'Registrieren';
         document.getElementById('auth-feedback').hidden = true;
       }
 
@@ -1577,8 +1612,9 @@
         const nav = document.getElementById('app-switcher');
         const apps = getAllApps();
         nav.innerHTML = apps.map(app => {
-          const active = app.id === state.activeApp ? 'is-active' : '';
-          return `<button type="button" class="app-tab ${active}" data-action="switch-app" data-app="${escapeHtml(app.id)}">${escapeHtml(app.title)}</button>`;
+          const active = app.id === state.activeApp;
+          const locked = app.id === 'studio' && !state.isAdmin;
+          return `<button type="button" class="app-tab ${active ? 'is-active' : ''}" data-action="switch-app" data-app="${escapeHtml(app.id)}" aria-pressed="${active}" aria-disabled="${locked}" title="${locked ? 'Admin-Login erforderlich' : escapeHtml(app.description || app.title)}">${escapeHtml(app.title)}</button>`;
         }).join('');
       }
 
@@ -1602,7 +1638,7 @@
           const lessonsHtml = (path.lessons || []).map(lesson => {
             const done = isLessonCompleted(state.activeApp, lesson.id);
             return `
-              <button type="button" class="btn lesson-btn ${done ? 'done' : ''}" data-action="open-lesson" data-app="${escapeHtml(state.activeApp)}" data-path-id="${escapeHtml(path.id)}" data-lesson-id="${escapeHtml(lesson.id)}">
+              <button type="button" class="btn lesson-btn ${done ? 'done' : ''}" data-action="open-lesson" data-app="${escapeHtml(state.activeApp)}" data-path-id="${escapeHtml(path.id)}" data-lesson-id="${escapeHtml(lesson.id)}" aria-pressed="${done}">
                 <span>${escapeHtml(lesson.title)} (+${Number(lesson.xp || 20)} XP)</span>
                 ${done ? '<span class="badge-done">Erledigt</span>' : '<span style="color:var(--muted);">Starten →</span>'}
               </button>
@@ -1633,11 +1669,16 @@
         const scopeBadge = document.getElementById('lb-scope-badge');
         const appMeta = getAppMeta(state.activeApp);
         const isAllApps = lbUi.scope === 'all';
+        const canAdmin = Boolean(state.isAdmin && state.role === 'admin');
+
+        if (!canAdmin) {
+          lbUi.confirmReset = false;
+        }
 
         scopeBadge.textContent = isAllApps ? 'Alle Apps' : appMeta.title;
-        document.getElementById('btn-lb-demo').hidden = !state.isAdmin;
-        document.getElementById('lb-admin-footer').hidden = !state.isAdmin;
-        document.getElementById('lb-confirm-reset').hidden = !(state.isAdmin && lbUi.confirmReset);
+        document.getElementById('btn-lb-demo').hidden = !canAdmin;
+        document.getElementById('lb-admin-footer').hidden = !canAdmin;
+        document.getElementById('lb-confirm-reset').hidden = !(canAdmin && lbUi.confirmReset);
         document.getElementById('lb-reset-text').textContent = `Bestenliste für „${appMeta.title}“ auf 0 XP zurücksetzen?`;
 
         const query = lbUi.search.trim().toLowerCase();
@@ -1688,7 +1729,7 @@
         list.innerHTML = enriched.map((item, idx) => {
           const isMe = state.currentUser && item.acc.username === state.currentUser;
           const roleClass = item.acc.role === 'admin' ? 'admin' : 'user';
-          const adminControls = state.isAdmin ? `
+          const adminControls = canAdmin ? `
             <div class="lb-admin-actions">
               <button type="button" class="btn btn-sm" data-action="admin-xp-delta" data-username="${escapeHtml(item.acc.username)}" data-delta="25">+25 XP</button>
               <button type="button" class="btn btn-sm" data-action="admin-xp-delta" data-username="${escapeHtml(item.acc.username)}" data-delta="-25">-25 XP</button>
@@ -1774,7 +1815,9 @@
           document.getElementById(`admin-panel-${tab}`).hidden = state.activeAdminTab !== tab;
         });
         document.querySelectorAll('#admin-studio-drawer [data-action="admin-tab"]').forEach(btn => {
-          btn.classList.toggle('is-active', btn.dataset.tab === state.activeAdminTab);
+          const isActive = btn.dataset.tab === state.activeAdminTab;
+          btn.classList.toggle('is-active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
         });
       }
 
@@ -1834,13 +1877,22 @@
           pathsByApp: state.pathsByApp
         }, null, 2);
         document.getElementById('backup-json-area').value = dump;
+        const fb = document.getElementById('backup-feedback');
+        fb.textContent = 'JSON-Backup erzeugt und im Feld bereitgestellt.';
+        fb.className = 'feedback ok';
+        fb.hidden = false;
         showToast('JSON-Backup erzeugt.', true);
       }
 
       function importBackupJson() {
+        if (!requireAdminAction()) return;
         const raw = document.getElementById('backup-json-area').value;
+        const fb = document.getElementById('backup-feedback');
         const parsed = parseJsonSafe(raw, null);
         if (!parsed || typeof parsed !== 'object') {
+          fb.textContent = 'Ungültiges JSON – Import abgebrochen.';
+          fb.className = 'feedback err';
+          fb.hidden = false;
           showToast('Ungültiges JSON.', false);
           return;
         }
@@ -1859,6 +1911,9 @@
         syncCurrentUserFromAccounts();
         saveAllPersistence();
         updateUI();
+        fb.textContent = 'JSON-Backup erfolgreich importiert und zusammengeführt.';
+        fb.className = 'feedback ok';
+        fb.hidden = false;
         showToast('JSON-Backup importiert.', true);
       }
 
@@ -1885,19 +1940,18 @@
             setAuthMode(actionEl.dataset.mode);
             break;
           case 'open-admin':
-            if (!state.isAdmin) {
-              showToast('Nur für admin verfügbar.', false);
-              return;
-            }
+            if (!requireAdminAction()) return;
             renderAdminStudio();
             openOverlay('admin-studio-drawer');
             break;
           case 'admin-tab':
+            if (!requireAdminAction()) return;
             state.activeAdminTab = actionEl.dataset.tab || 'curriculum';
             renderAdminStudio();
             break;
           case 'logout':
             state.currentUser = null;
+            lbUi.confirmReset = false;
             syncCurrentUserFromAccounts();
             saveAllPersistence();
             updateUI();
@@ -1922,7 +1976,7 @@
             break;
           }
           case 'admin-add-app': {
-            if (!state.isAdmin) return;
+            if (!requireAdminAction()) return;
             const titleEl = document.getElementById('admin-app-title');
             const descEl = document.getElementById('admin-app-desc');
             const title = String(titleEl.value || '').trim();
@@ -1941,7 +1995,7 @@
             break;
           }
           case 'admin-delete-user': {
-            if (!state.isAdmin) return;
+            if (!requireAdminAction()) return;
             const target = String(actionEl.dataset.username || '').toLowerCase();
             if (!target || target === 'admin') return;
             delete state.accounts[target];
@@ -1955,7 +2009,7 @@
             break;
           }
           case 'admin-xp-delta': {
-            if (!state.isAdmin) return;
+            if (!requireAdminAction()) return;
             const username = String(actionEl.dataset.username || '').toLowerCase();
             const delta = Number(actionEl.dataset.delta || 0);
             const acc = state.accounts[username];
@@ -1976,7 +2030,7 @@
             break;
           }
           case 'admin-streak-inc': {
-            if (!state.isAdmin) return;
+            if (!requireAdminAction()) return;
             const username = String(actionEl.dataset.username || '').toLowerCase();
             const acc = state.accounts[username];
             if (!acc) return;
@@ -1989,7 +2043,7 @@
             break;
           }
           case 'admin-add-demo-user': {
-            if (!state.isAdmin) return;
+            if (!requireAdminAction()) return;
             const suffix = Math.floor(100 + Math.random() * 899);
             const demoName = `schueler_${suffix}`;
             const appKey = normalizeAppKey(state.activeApp);
@@ -2009,7 +2063,7 @@
             break;
           }
           case 'admin-reset-lb-ask': {
-            if (!state.isAdmin) return;
+            if (!requireAdminAction()) return;
             lbUi.confirmReset = true;
             renderLeaderboard();
             break;
@@ -2020,7 +2074,7 @@
             break;
           }
           case 'admin-reset-lb-confirm': {
-            if (!state.isAdmin) return;
+            if (!requireAdminAction()) return;
             const appKey = normalizeAppKey(state.activeApp);
             Object.values(state.accounts || {}).forEach(acc => {
               ensureAccountAppStats(acc);
@@ -2044,191 +2098,237 @@
           case 'copy-json': {
             const area = document.getElementById('backup-json-area');
             if (!area.value) exportBackupJson();
+            area.focus();
             area.select();
-            document.execCommand('copy');
-            showToast('JSON in Zwischenablage kopiert.', true);
+            let copied = false;
+            try {
+              copied = Boolean(document.execCommand('copy'));
+            } catch (_) {
+              copied = false;
+            }
+            const fb = document.getElementById('backup-feedback');
+            fb.textContent = copied ? 'JSON in die Zwischenablage kopiert.' : 'JSON markiert – bitte mit Cmd/Strg+C kopieren.';
+            fb.className = copied ? 'feedback ok' : 'feedback err';
+            fb.hidden = false;
+            showToast(copied ? 'JSON in Zwischenablage kopiert.' : 'JSON markiert (Cmd/Strg+C).', copied);
+            break;
+          }
+          case 'clear-json': {
+            document.getElementById('backup-json-area').value = '';
+            const fb = document.getElementById('backup-feedback');
+            fb.textContent = 'Backup-Feld geleert.';
+            fb.className = 'feedback ok';
+            fb.hidden = false;
             break;
           }
         }
       });
 
-      document.getElementById('auth-form').addEventListener('submit', event => {
-        event.preventDefault();
-        const username = String(document.getElementById('auth-username').value || '').trim().toLowerCase();
-        const password = String(document.getElementById('auth-password').value || '');
-        const fb = document.getElementById('auth-feedback');
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        const openOverlays = Array.from(document.querySelectorAll('.overlay')).filter(el => !el.hidden);
+        if (!openOverlays.length) return;
+        const topOverlay = openOverlays[openOverlays.length - 1];
+        topOverlay.hidden = true;
+        syncScrollLock();
+      });
 
-        if (!username || !password) {
-          fb.textContent = 'Bitte Benutzername und Passwort eingeben.';
-          fb.className = 'feedback err';
-          fb.hidden = false;
-          return;
-        }
+      document.addEventListener('submit', event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
 
-        if (state.authMode === 'register') {
-          if (state.accounts[username]) {
-            fb.textContent = 'Dieses Konto existiert bereits.';
+        if (form.id === 'auth-form') {
+          event.preventDefault();
+          const username = String(document.getElementById('auth-username').value || '').trim().toLowerCase();
+          const password = String(document.getElementById('auth-password').value || '');
+          const fb = document.getElementById('auth-feedback');
+
+          if (!username || !password) {
+            fb.textContent = 'Bitte Benutzername und Passwort eingeben.';
             fb.className = 'feedback err';
             fb.hidden = false;
             return;
           }
-          state.accounts[username] = {
-            username,
-            passwordHash: simpleHash(password),
-            role: 'user',
-            xp: 0,
-            streak: 1,
-            completedLessons: {},
-            appStats: {},
-            updatedAt: Date.now()
-          };
+
+          if (state.authMode === 'register') {
+            if (state.accounts[username]) {
+              fb.textContent = 'Dieses Konto existiert bereits.';
+              fb.className = 'feedback err';
+              fb.hidden = false;
+              return;
+            }
+            state.accounts[username] = {
+              username,
+              passwordHash: simpleHash(password),
+              role: 'user',
+              xp: 0,
+              streak: 1,
+              completedLessons: {},
+              appStats: {},
+              updatedAt: Date.now()
+            };
+            state.currentUser = username;
+            syncCurrentUserFromAccounts();
+            saveAllPersistence();
+            updateUI();
+            closeOverlay('auth-modal');
+            showToast(`Konto „${username}“ registriert.`, true);
+            return;
+          }
+
+          state.accounts = seedAccounts(state.accounts);
+          const acc = state.accounts[username];
+          const isAdminCreds = username === 'admin' && password === '1314';
+          if (username === 'admin' && !isAdminCreds) {
+            fb.textContent = 'Ungültiges Admin-Passwort.';
+            fb.className = 'feedback err';
+            fb.hidden = false;
+            return;
+          }
+          if (!acc || (username !== 'admin' && acc.passwordHash !== simpleHash(password))) {
+            fb.textContent = 'Konto nicht gefunden oder Passwort falsch.';
+            fb.className = 'feedback err';
+            fb.hidden = false;
+            return;
+          }
+
           state.currentUser = username;
+          acc.role = username === 'admin' ? 'admin' : (acc.role || 'user');
+          acc.streak = Math.max(1, Number(acc.streak || 0));
+          acc.updatedAt = Date.now();
           syncCurrentUserFromAccounts();
           saveAllPersistence();
           updateUI();
           closeOverlay('auth-modal');
-          showToast(`Konto „${username}“ registriert.`, true);
+          showToast(`Willkommen, ${username}!`, true);
           return;
         }
 
-        const acc = state.accounts[username];
-        if (!acc || acc.passwordHash !== simpleHash(password)) {
-          fb.textContent = 'Konto nicht gefunden oder Passwort falsch.';
-          fb.className = 'feedback err';
+        if (form.id === 'lesson-answer-form') {
+          event.preventDefault();
+          const lesson = state.activeLesson;
+          if (!lesson) return;
+
+          const input = String(document.getElementById('lesson-answer-input').value || '').trim();
+          const expected = String(lesson.answer || '').trim();
+          const fb = document.getElementById('lesson-feedback');
+
+          if (expected && input.toLowerCase() !== expected.toLowerCase()) {
+            fb.textContent = 'Noch nicht ganz richtig – versuche es erneut.';
+            fb.className = 'feedback err';
+            fb.hidden = false;
+            return;
+          }
+
+          const reward = Number(lesson.xp || 20);
+          markLessonCompleted(state.activeLessonApp, lesson.id);
+
+          if (state.currentUser) {
+            const acc = state.accounts[state.currentUser];
+            ensureAccountAppStats(acc);
+            const appKey = normalizeAppKey(state.activeLessonApp);
+            const prevAppXp = Number(acc.appStats[appKey]?.xp || 0);
+            acc.appStats[appKey] = {
+              xp: prevAppXp + reward,
+              completedCount: Number(acc.appStats[appKey]?.completedCount || 0) + 1
+            };
+            acc.completedLessons = Object.assign({}, state.completedLessons);
+            recomputeAccountTotals(acc);
+            state.xp = acc.xp;
+            state.streak = Math.max(1, state.streak);
+            acc.streak = state.streak;
+            saveAllPersistence();
+            updateUI();
+            fb.textContent = `Richtig! +${reward} XP in ${state.activeLessonApp} gespeichert.`;
+          } else {
+            fb.textContent = `Richtig! Melde dich mit einem Konto an, um +${reward} XP dauerhaft zu sichern.`;
+          }
+          fb.className = 'feedback ok';
           fb.hidden = false;
           return;
         }
 
-        state.currentUser = username;
-        acc.streak = Math.max(1, Number(acc.streak || 0));
-        acc.updatedAt = Date.now();
-        syncCurrentUserFromAccounts();
-        saveAllPersistence();
-        updateUI();
-        closeOverlay('auth-modal');
-        showToast(`Willkommen, ${username}!`, true);
-      });
+        if (form.id === 'create-path-form') {
+          event.preventDefault();
+          if (!requireAdminAction()) return;
+          const appKey = normalizeAppKey(document.getElementById('path-app-select').value, 'mathy');
+          const title = String(document.getElementById('path-title').value || '').trim();
+          const level = String(document.getElementById('path-level').value || '').trim();
+          const desc = String(document.getElementById('path-desc').value || '').trim();
+          if (!title) return;
 
-      document.getElementById('lesson-answer-form').addEventListener('submit', event => {
-        event.preventDefault();
-        const lesson = state.activeLesson;
-        if (!lesson) return;
-
-        const input = String(document.getElementById('lesson-answer-input').value || '').trim();
-        const expected = String(lesson.answer || '').trim();
-        const fb = document.getElementById('lesson-feedback');
-
-        if (expected && input.toLowerCase() !== expected.toLowerCase()) {
-          fb.textContent = 'Noch nicht ganz richtig – versuche es erneut.';
-          fb.className = 'feedback err';
-          fb.hidden = false;
-          return;
-        }
-
-        const reward = Number(lesson.xp || 20);
-        markLessonCompleted(state.activeLessonApp, lesson.id);
-
-        if (state.currentUser) {
-          const acc = state.accounts[state.currentUser];
-          ensureAccountAppStats(acc);
-          const appKey = normalizeAppKey(state.activeLessonApp);
-          const prevAppXp = Number(acc.appStats[appKey]?.xp || 0);
-          acc.appStats[appKey] = {
-            xp: prevAppXp + reward,
-            completedCount: Number(acc.appStats[appKey]?.completedCount || 0) + 1
-          };
-          acc.completedLessons = Object.assign({}, state.completedLessons);
-          recomputeAccountTotals(acc);
-          state.xp = acc.xp;
-          state.streak = Math.max(1, state.streak);
-          acc.streak = state.streak;
+          if (!Array.isArray(state.pathsByApp[appKey])) state.pathsByApp[appKey] = [];
+          state.pathsByApp[appKey].push({
+            id: `${appKey}_path_` + Date.now().toString(36),
+            title,
+            level: level || 'Allgemein',
+            icon: '📚',
+            description: desc || `Lernpfad für ${appKey}.`,
+            lessons: []
+          });
+          form.reset();
           saveAllPersistence();
           updateUI();
-          fb.textContent = `Richtig! +${reward} XP in ${state.activeLessonApp} gespeichert.`;
-        } else {
-          fb.textContent = `Richtig! Melde dich mit einem Konto an, um +${reward} XP dauerhaft zu sichern.`;
-        }
-        fb.className = 'feedback ok';
-        fb.hidden = false;
-      });
-
-      document.getElementById('lb-search').addEventListener('input', event => {
-        lbUi.search = event.target.value || '';
-        renderLeaderboard();
-      });
-
-      document.getElementById('lb-scope').addEventListener('change', event => {
-        lbUi.scope = event.target.value === 'all' ? 'all' : 'app';
-        renderLeaderboard();
-      });
-
-      document.getElementById('lb-role').addEventListener('change', event => {
-        lbUi.role = event.target.value || 'all';
-        renderLeaderboard();
-      });
-
-      document.getElementById('lb-sort').addEventListener('change', event => {
-        lbUi.sort = event.target.value || 'xp';
-        renderLeaderboard();
-      });
-
-      document.getElementById('lesson-app-select').addEventListener('change', event => {
-        populateLessonPathSelect(event.target.value);
-      });
-
-      document.getElementById('create-path-form').addEventListener('submit', event => {
-        event.preventDefault();
-        if (!state.isAdmin) return;
-        const appKey = normalizeAppKey(document.getElementById('path-app-select').value, 'mathy');
-        const title = String(document.getElementById('path-title').value || '').trim();
-        const level = String(document.getElementById('path-level').value || '').trim();
-        const desc = String(document.getElementById('path-desc').value || '').trim();
-        if (!title) return;
-
-        if (!Array.isArray(state.pathsByApp[appKey])) state.pathsByApp[appKey] = [];
-        state.pathsByApp[appKey].push({
-          id: `${appKey}_path_` + Date.now().toString(36),
-          title,
-          level: level || 'Allgemein',
-          icon: '📚',
-          description: desc || `Lernpfad für ${appKey}.`,
-          lessons: []
-        });
-        event.target.reset();
-        saveAllPersistence();
-        updateUI();
-        showToast(`Lernpfad „${title}“ für ${appKey} angelegt.`, true);
-      });
-
-      document.getElementById('create-lesson-form').addEventListener('submit', event => {
-        event.preventDefault();
-        if (!state.isAdmin) return;
-        const appKey = normalizeAppKey(document.getElementById('lesson-app-select').value, 'mathy');
-        const pathId = document.getElementById('lesson-path-select').value;
-        const title = String(document.getElementById('lesson-title-input').value || '').trim();
-        const xp = Math.max(5, Number(document.getElementById('lesson-xp-input').value || 25));
-        const prompt = String(document.getElementById('lesson-prompt-input').value || '').trim();
-        const answer = String(document.getElementById('lesson-answer-input').value || '').trim();
-
-        const path = (state.pathsByApp[appKey] || []).find(p => p.id === pathId);
-        if (!path || !title) {
-          showToast('Bitte zuerst einen Lernpfad wählen.', false);
+          showToast(`Lernpfad „${title}“ für ${appKey} angelegt.`, true);
           return;
         }
 
-        path.lessons.push({
-          id: `${appKey}_lesson_` + Date.now().toString(36),
-          title,
-          explanation: prompt,
-          question: prompt,
-          answer,
-          xp
-        });
-        event.target.reset();
-        document.getElementById('lesson-xp-input').value = '25';
-        saveAllPersistence();
-        updateUI();
-        showToast(`Lektion „${title}“ in ${appKey} gespeichert.`, true);
+        if (form.id === 'create-lesson-form') {
+          event.preventDefault();
+          if (!requireAdminAction()) return;
+          const appKey = normalizeAppKey(document.getElementById('lesson-app-select').value, 'mathy');
+          const pathId = document.getElementById('lesson-path-select').value;
+          const title = String(document.getElementById('lesson-title-input').value || '').trim();
+          const xp = Math.max(5, Number(document.getElementById('lesson-xp-input').value || 25));
+          const prompt = String(document.getElementById('lesson-prompt-input').value || '').trim();
+          const answer = String(document.getElementById('lesson-answer-input').value || '').trim();
+
+          const path = (state.pathsByApp[appKey] || []).find(p => p.id === pathId);
+          if (!path || !title) {
+            showToast('Bitte zuerst einen Lernpfad wählen.', false);
+            return;
+          }
+
+          path.lessons.push({
+            id: `${appKey}_lesson_` + Date.now().toString(36),
+            title,
+            explanation: prompt,
+            question: prompt,
+            answer,
+            xp
+          });
+          form.reset();
+          document.getElementById('lesson-xp-input').value = '25';
+          saveAllPersistence();
+          updateUI();
+          showToast(`Lektion „${title}“ in ${appKey} gespeichert.`, true);
+        }
+      });
+
+      document.addEventListener('change', event => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+        if (target.id === 'lb-scope') {
+          lbUi.scope = target.value === 'all' ? 'all' : 'app';
+          renderLeaderboard();
+        } else if (target.id === 'lb-role') {
+          lbUi.role = target.value || 'all';
+          renderLeaderboard();
+        } else if (target.id === 'lb-sort') {
+          lbUi.sort = target.value || 'xp';
+          renderLeaderboard();
+        } else if (target.id === 'lesson-app-select') {
+          populateLessonPathSelect(target.value);
+        }
+      });
+
+      document.addEventListener('input', event => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+        if (target.id === 'lb-search') {
+          lbUi.search = target.value || '';
+          renderLeaderboard();
+        }
       });
 
       hydrateFromStorageLayers();
