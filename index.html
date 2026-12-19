@@ -22,8 +22,6 @@
       --success-soft: #dcfce7;
       --danger: #dc2626;
       --danger-soft: #fee2e2;
-      --warning: #d97706;
-      --warning-soft: #fef3c7;
       --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
       --radius: 16px;
     }
@@ -49,7 +47,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -219,7 +217,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(3, minmax(95px, 1fr));
       gap: 12px;
       min-width: min(100%, 340px);
     }
@@ -246,7 +244,7 @@
 
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr);
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
       gap: 22px;
       align-items: start;
     }
@@ -361,6 +359,11 @@
       font-size: 0.9rem;
     }
 
+    .lb-row.is-me {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
     .lb-rank {
       font-weight: 800;
       color: var(--primary);
@@ -372,12 +375,128 @@
       font-size: 0.78rem;
     }
 
+    .lb-controls {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lb-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .lb-input,
+    .lb-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .podium-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .podium-card.rank-1 {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .podium-card.rank-2 {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .podium-card.rank-3 {
+      border-color: #d97706;
+      background: #fff7ed;
+    }
+
+    .podium-card.is-me {
+      outline: 2px solid var(--primary);
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .role-badge.admin {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .role-badge.user {
+      background: #e0e7ff;
+      color: #1e40af;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .lb-admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .confirm-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
     .overlay {
       position: fixed;
       inset: 0;
       z-index: 60;
       background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -388,31 +507,28 @@
       display: none;
     }
 
-    .modal {
-      width: min(100%, 520px);
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
-      padding: 22px;
-    }
-
     .drawer-overlay {
       justify-content: flex-end;
       padding: 0;
     }
 
-    .drawer {
-      width: min(100%, 720px);
-      height: 100vh;
-      max-height: 100vh;
-      overflow-y: auto;
+    .modal {
+      width: min(100%, 480px);
       background: var(--surface);
-      border-left: 1px solid var(--border);
+      border-radius: 20px;
       padding: 24px;
-      box-shadow: -20px 0 50px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .drawer {
+      width: min(100%, 640px);
+      height: 100vh;
+      background: var(--surface);
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: -12px 0 40px rgba(15, 23, 42, 0.18);
     }
 
     .modal-head {
@@ -438,11 +554,11 @@
     .tab-btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
-      color: var(--text);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
       padding: 7px 12px;
       border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
       cursor: pointer;
     }
 
@@ -460,20 +576,38 @@
       display: block;
       font-size: 0.84rem;
       font-weight: 600;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .form-group input,
     .form-group select,
     .form-group textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-family: inherit;
-      font-size: 0.92rem;
       background: var(--surface);
       color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .feedback.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .feedback.err {
+      background: var(--danger-soft);
+      color: var(--danger);
     }
 
     .admin-grid {
@@ -495,31 +629,13 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
     }
 
     th, td {
-      padding: 8px 10px;
+      padding: 8px;
       border-bottom: 1px solid var(--border);
       text-align: left;
-    }
-
-    .feedback {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 11px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .feedback.ok {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .feedback.err {
-      background: var(--danger-soft);
-      color: var(--danger);
     }
 
     .toast-container {
@@ -529,38 +645,36 @@
       z-index: 90;
       display: grid;
       gap: 8px;
-      max-width: min(92vw, 360px);
     }
 
     .toast {
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
-      background: #0f172a;
       color: #fff;
-      font-size: 0.88rem;
       font-weight: 600;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
-      border-left: 4px solid var(--primary);
-    }
-
-    .toast.is-error {
-      border-left-color: var(--danger);
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
     }
 
     .toast.is-success {
-      border-left-color: var(--success);
+      background: #15803d;
     }
 
-    .calc-box {
+    .toast.is-error {
+      background: #b91c1c;
+    }
+
+    .calc-grid {
       display: grid;
-      gap: 10px;
-      max-width: 420px;
+      grid-template-columns: 1fr auto 1fr auto;
+      gap: 8px;
+      align-items: center;
     }
 
-    .calc-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+    @media (max-width: 560px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -568,7 +682,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-badge">∑</span>
+        <span class="brand-badge">π</span>
         <span>Mathy</span>
       </div>
 
@@ -587,11 +701,11 @@
     <section class="hero">
       <div>
         <h1 id="hero-title">Mathy – Lernpfade</h1>
-        <p id="hero-subtitle">Jede App verwaltet eigene Lernpfade, Lektionen und Fortschritte. Melde dich mit einem registrierten Konto an, um XP und Bestenliste zu sichern.</p>
+        <p id="hero-subtitle">Interaktive Lernpfade, Lektionen und app-spezifische Bestenlisten.</p>
       </div>
       <div class="stats-grid">
         <div class="stat-box">
-          <div class="stat-label">XP</div>
+          <div class="stat-label">Gesamt-XP</div>
           <div id="stat-xp" class="stat-value">0</div>
         </div>
         <div class="stat-box">
@@ -605,7 +719,7 @@
       </div>
     </section>
 
-    <div id="view-mathy" class="main-grid">
+    <div class="main-grid">
       <section>
         <div class="section-title">
           <span id="paths-heading">Lernpfade</span>
@@ -614,32 +728,67 @@
         <div id="paths-container"></div>
 
         <div id="view-tools" class="card" hidden>
-          <h3>Schnellrechner &amp; Tools</h3>
-          <p style="margin-bottom:12px;">Praktische Werkzeuge für den aktuellen App-Kontext (eigenständige Fortschritte über <code>tools::*</code>).</p>
-          <div class="calc-box">
-            <div class="calc-row">
-              <input id="calc-a" type="number" value="24" aria-label="Zahl A" />
-              <select id="calc-op" aria-label="Operator">
-                <option value="+">+</option>
-                <option value="-">-</option>
-                <option value="*">×</option>
-                <option value="/">÷</option>
-              </select>
-              <input id="calc-b" type="number" value="6" aria-label="Zahl B" />
-              <button type="button" class="btn btn-primary" data-action="calc-run">Berechnen</button>
-            </div>
-            <div id="calc-result" class="feedback ok" style="margin-top:0;">Ergebnis: 30</div>
+          <h3>Schnellrechner</h3>
+          <p style="margin-bottom:12px;">Praktischer Rechner für die Tools-App.</p>
+          <div class="calc-grid">
+            <input id="calc-a" type="number" value="24" class="lb-input" aria-label="Zahl A" />
+            <select id="calc-op" class="lb-select" aria-label="Operator">
+              <option value="+">+</option>
+              <option value="-">−</option>
+              <option value="*">×</option>
+              <option value="/">÷</option>
+            </select>
+            <input id="calc-b" type="number" value="6" class="lb-input" aria-label="Zahl B" />
+            <button type="button" class="btn btn-primary btn-sm" data-action="calc-run">Berechnen</button>
           </div>
+          <div id="calc-result" class="feedback ok" style="margin-top:10px;">Ergebnis: 30</div>
         </div>
       </section>
 
       <aside>
         <div class="section-title">
           <span>Bestenliste</span>
-          <span class="level-tag">Konten</span>
+          <span id="lb-scope-badge" class="level-tag">Aktive App</span>
         </div>
         <div class="card">
+          <div class="lb-controls">
+            <input id="lb-search" class="lb-input" type="search" placeholder="Nutzer suchen..." aria-label="Bestenliste durchsuchen" />
+            <div class="lb-row-2">
+              <select id="lb-scope" class="lb-select" aria-label="App-Bereich">
+                <option value="app">Aktive App</option>
+                <option value="all">Alle Apps</option>
+              </select>
+              <select id="lb-role" class="lb-select" aria-label="Rollenfilter">
+                <option value="all">Alle Rollen</option>
+                <option value="admin">Nur Admin</option>
+                <option value="user">Nur Nutzer</option>
+              </select>
+            </div>
+            <div class="lb-row-2">
+              <select id="lb-sort" class="lb-select" aria-label="Sortierung">
+                <option value="xp">Sortieren: XP</option>
+                <option value="streak">Sortieren: Streak</option>
+                <option value="lessons">Sortieren: Lektionen</option>
+                <option value="name">Sortieren: Name</option>
+              </select>
+              <button type="button" id="btn-lb-demo" class="btn btn-sm" data-action="admin-add-demo-user" hidden>+ Demo-Nutzer</button>
+            </div>
+          </div>
+
+          <div id="lb-confirm-reset" class="confirm-strip" hidden>
+            <span id="lb-reset-text">App-Bestenliste wirklich zurücksetzen?</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-danger btn-sm" data-action="admin-reset-lb-confirm">Ja, Reset</button>
+              <button type="button" class="btn btn-sm" data-action="admin-reset-lb-cancel">Abbrechen</button>
+            </div>
+          </div>
+
+          <div id="leaderboard-podium" class="podium-grid"></div>
           <div id="leaderboard-list" class="leaderboard-list"></div>
+
+          <div id="lb-admin-footer" style="margin-top:12px;display:flex;justify-content:flex-end;" hidden>
+            <button type="button" class="btn btn-danger btn-sm" data-action="admin-reset-lb-ask">App-Bestenliste zurücksetzen</button>
+          </div>
         </div>
       </aside>
     </div>
@@ -784,13 +933,19 @@
 
       <div id="admin-panel-users" class="admin-grid" hidden>
         <div class="admin-card table-wrap">
-          <strong>Registrierte Konten &amp; Bestenliste</strong>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <strong>Registrierte Konten &amp; Bestenliste</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" data-action="admin-add-demo-user">+ Demo-Nutzer</button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="admin-reset-lb-ask">App-XP Reset</button>
+            </div>
+          </div>
           <table style="margin-top:10px;">
             <thead>
               <tr>
                 <th>Nutzer</th>
                 <th>Rolle</th>
-                <th>XP</th>
+                <th>XP (App)</th>
                 <th>Streak</th>
                 <th>Aktion</th>
               </tr>
@@ -967,6 +1122,7 @@
             xp: 100,
             streak: 3,
             completedLessons: {},
+            appStats: { mathy: { xp: 100, completedCount: 0 } },
             updatedAt: Date.now()
           };
         } else {
@@ -993,16 +1149,26 @@
                 xp: 0,
                 streak: 0,
                 completedLessons: {},
+                appStats: {},
                 updatedAt: 0
               }, acc, { username: key });
             } else {
               const usePrimary = Number(acc.updatedAt || 0) >= Number(prev.updatedAt || 0);
+              const mergedAppStats = Object.assign({}, prev.appStats || {});
+              Object.entries(acc.appStats || {}).forEach(([appKey, st]) => {
+                const prevSt = mergedAppStats[appKey] || { xp: 0, completedCount: 0 };
+                mergedAppStats[appKey] = {
+                  xp: usePrimary ? Math.max(0, Number(st?.xp || 0)) : Math.max(Number(prevSt.xp || 0), Number(st?.xp || 0)),
+                  completedCount: Math.max(Number(prevSt.completedCount || 0), Number(st?.completedCount || 0))
+                };
+              });
               merged[key] = Object.assign({}, prev, acc, {
                 username: key,
                 role: (key === 'admin' || prev.role === 'admin' || acc.role === 'admin') ? 'admin' : 'user',
                 xp: Math.max(Number(prev.xp || 0), Number(acc.xp || 0)),
                 streak: Math.max(Number(prev.streak || 0), Number(acc.streak || 0)),
                 completedLessons: Object.assign({}, prev.completedLessons || {}, acc.completedLessons || {}),
+                appStats: mergedAppStats,
                 passwordHash: usePrimary ? (acc.passwordHash || prev.passwordHash) : (prev.passwordHash || acc.passwordHash),
                 updatedAt: Math.max(Number(prev.updatedAt || 0), Number(acc.updatedAt || 0))
               });
@@ -1068,7 +1234,6 @@
         return result;
       }
 
-      // Chunked Cookies (best-effort; safe under iframe restrictions)
       function setCookieChunked(prefix, value) {
         try {
           const encoded = encodeURIComponent(String(value || ''));
@@ -1132,6 +1297,14 @@
         activeLessonApp: 'mathy'
       };
 
+      const lbUi = {
+        search: '',
+        scope: 'app',
+        role: 'all',
+        sort: 'xp',
+        confirmReset: false
+      };
+
       let sqlDb = null;
 
       function getAllApps() {
@@ -1164,9 +1337,60 @@
         if (scoped) state.completedLessons[scoped] = true;
       }
 
+      function ensureAccountAppStats(acc) {
+        if (!acc || typeof acc !== 'object') return;
+        if (!acc.appStats || typeof acc.appStats !== 'object') {
+          acc.appStats = {};
+        }
+        if (!acc.completedLessons || typeof acc.completedLessons !== 'object') {
+          acc.completedLessons = {};
+        }
+      }
+
+      function getAppLessonCount(appKey) {
+        const paths = state.pathsByApp[normalizeAppKey(appKey)] || [];
+        return paths.reduce((sum, p) => sum + (Array.isArray(p.lessons) ? p.lessons.length : 0), 0);
+      }
+
+      function getUserAppMetrics(acc, appKey) {
+        ensureAccountAppStats(acc);
+        const key = normalizeAppKey(appKey);
+        const doneScoped = Object.keys(acc.completedLessons || {}).filter(k => {
+          if (!acc.completedLessons[k]) return false;
+          return k.startsWith(key + '::') || (key === 'mathy' && !k.includes('::'));
+        });
+        const entry = acc.appStats[key] || {};
+        const hasExplicit = Object.prototype.hasOwnProperty.call(acc.appStats, key);
+        const xp = hasExplicit
+          ? Math.max(0, Number(entry.xp || 0))
+          : (key === 'mathy' ? Number(acc.xp || 0) : 0);
+        const totalLessons = Math.max(1, getAppLessonCount(key));
+        const completedCount = doneScoped.length;
+        const pct = Math.min(100, Math.round((completedCount / totalLessons) * 100));
+        return { xp, completedCount, totalLessons, pct };
+      }
+
+      function recomputeAccountTotals(acc) {
+        ensureAccountAppStats(acc);
+        const allKeys = new Set([
+          ...getAllApps().map(a => a.id),
+          ...Object.keys(acc.appStats || {})
+        ]);
+        let sumXp = 0;
+        allKeys.forEach(k => {
+          sumXp += Math.max(0, Number(acc.appStats?.[k]?.xp || 0));
+        });
+        acc.xp = sumXp;
+      }
+
       function syncCurrentUserFromAccounts() {
         if (state.currentUser && state.accounts[state.currentUser]) {
           const acc = state.accounts[state.currentUser];
+          ensureAccountAppStats(acc);
+          if (!Object.keys(acc.appStats).length && Number(acc.xp || 0) > 0) {
+            acc.appStats.mathy = { xp: Number(acc.xp || 0), completedCount: 0 };
+          }
+          recomputeAccountTotals(acc);
           state.role = acc.role === 'admin' ? 'admin' : 'user';
           state.isAdmin = state.role === 'admin';
           state.xp = Number(acc.xp || 0);
@@ -1186,9 +1410,11 @@
         try {
           if (state.currentUser && state.accounts[state.currentUser]) {
             const acc = state.accounts[state.currentUser];
-            acc.xp = state.xp;
+            ensureAccountAppStats(acc);
             acc.streak = state.streak;
             acc.completedLessons = Object.assign({}, state.completedLessons);
+            recomputeAccountTotals(acc);
+            state.xp = acc.xp;
             acc.updatedAt = Date.now();
           }
 
@@ -1224,26 +1450,30 @@
       }
 
       function hydrateFromStorageLayers() {
-        const lsAccounts = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.accounts), null);
-        const ckAccounts = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.accounts), null);
-        state.accounts = mergeAccounts(lsAccounts, ckAccounts);
+        try {
+          const lsAccounts = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.accounts), null);
+          const ckAccounts = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.accounts), null);
+          state.accounts = mergeAccounts(lsAccounts, ckAccounts);
 
-        const lsContent = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.content), null);
-        const ckContent = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.content), null);
-        const mergedContent = Object.assign({}, ckContent || {}, lsContent || {});
-        state.customApps = Array.isArray(mergedContent.customApps) ? mergedContent.customApps : [];
-        state.pathsByApp = normalizePathsByApp(mergedContent.pathsByApp);
+          const lsContent = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.content), null);
+          const ckContent = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.content), null);
+          const mergedContent = Object.assign({}, ckContent || {}, lsContent || {});
+          state.customApps = Array.isArray(mergedContent.customApps) ? mergedContent.customApps : [];
+          state.pathsByApp = normalizePathsByApp(mergedContent.pathsByApp);
 
-        const lsSession = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.session), null);
-        const ckSession = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.session), null);
-        const session = Object.assign({}, ckSession || {}, lsSession || {});
-        if (session.currentUser && state.accounts[session.currentUser]) {
-          state.currentUser = session.currentUser;
+          const lsSession = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.session), null);
+          const ckSession = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.session), null);
+          const session = Object.assign({}, ckSession || {}, lsSession || {});
+          if (session.currentUser && state.accounts[session.currentUser]) {
+            state.currentUser = session.currentUser;
+          }
+          if (session.activeApp) {
+            state.activeApp = normalizeAppKey(session.activeApp, 'mathy');
+          }
+        } catch (_) {
+          state.accounts = seedAccounts({});
+          state.pathsByApp = normalizePathsByApp({});
         }
-        if (session.activeApp) {
-          state.activeApp = normalizeAppKey(session.activeApp, 'mathy');
-        }
-
         syncCurrentUserFromAccounts();
       }
 
@@ -1324,8 +1554,7 @@
         document.getElementById('tab-register').classList.toggle('is-active', state.authMode === 'register');
         document.getElementById('auth-modal-title').textContent = state.authMode === 'login' ? 'Anmelden' : 'Konto registrieren';
         document.getElementById('auth-submit-btn').textContent = state.authMode === 'login' ? 'Anmelden' : 'Registrieren';
-        const fb = document.getElementById('auth-feedback');
-        fb.hidden = true;
+        document.getElementById('auth-feedback').hidden = true;
       }
 
       function switchApp(appKey) {
@@ -1399,30 +1628,105 @@
       }
 
       function renderLeaderboard() {
+        const podiumEl = document.getElementById('leaderboard-podium');
         const list = document.getElementById('leaderboard-list');
-        const rows = Object.values(state.accounts || {})
-          .sort((a, b) => Number(b.xp || 0) - Number(a.xp || 0));
+        const scopeBadge = document.getElementById('lb-scope-badge');
+        const appMeta = getAppMeta(state.activeApp);
+        const isAllApps = lbUi.scope === 'all';
 
-        if (!rows.length) {
-          list.innerHTML = '<div class="lb-row"><span>Noch keine Konten</span></div>';
+        scopeBadge.textContent = isAllApps ? 'Alle Apps' : appMeta.title;
+        document.getElementById('btn-lb-demo').hidden = !state.isAdmin;
+        document.getElementById('lb-admin-footer').hidden = !state.isAdmin;
+        document.getElementById('lb-confirm-reset').hidden = !(state.isAdmin && lbUi.confirmReset);
+        document.getElementById('lb-reset-text').textContent = `Bestenliste für „${appMeta.title}“ auf 0 XP zurücksetzen?`;
+
+        const query = lbUi.search.trim().toLowerCase();
+        const enriched = Object.values(state.accounts || {})
+          .filter(acc => {
+            if (lbUi.role !== 'all' && acc.role !== lbUi.role) return false;
+            if (query && !String(acc.username || '').toLowerCase().includes(query)) return false;
+            return true;
+          })
+          .map(acc => {
+            ensureAccountAppStats(acc);
+            const appMetrics = getUserAppMetrics(acc, state.activeApp);
+            const totalDone = Object.keys(acc.completedLessons || {}).filter(k => acc.completedLessons[k]).length;
+            const totalCatalog = Math.max(1, getAllApps().reduce((s, a) => s + getAppLessonCount(a.id), 0));
+            const xp = isAllApps ? Number(acc.xp || 0) : appMetrics.xp;
+            const done = isAllApps ? totalDone : appMetrics.completedCount;
+            const pct = isAllApps
+              ? Math.min(100, Math.round((totalDone / totalCatalog) * 100))
+              : appMetrics.pct;
+            return { acc, xp, streak: Number(acc.streak || 0), done, pct };
+          });
+
+        enriched.sort((a, b) => {
+          if (lbUi.sort === 'streak') return b.streak - a.streak || b.xp - a.xp;
+          if (lbUi.sort === 'lessons') return b.done - a.done || b.xp - a.xp;
+          if (lbUi.sort === 'name') return String(a.acc.username).localeCompare(String(b.acc.username));
+          return b.xp - a.xp || b.done - a.done;
+        });
+
+        if (!enriched.length) {
+          podiumEl.innerHTML = '';
+          list.innerHTML = '<div class="lb-row"><span>Keine passenden Konten gefunden.</span></div>';
           return;
         }
 
-        list.innerHTML = rows.map((acc, idx) => {
-          const doneCount = Object.keys(acc.completedLessons || {}).length;
+        const medals = ['🥇', '🥈', '🥉'];
+        podiumEl.innerHTML = enriched.slice(0, 3).map((item, idx) => {
+          const isMe = state.currentUser && item.acc.username === state.currentUser;
           return `
-            <div class="lb-row">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span class="lb-rank">#${idx + 1}</span>
-                <div>
-                  <strong>${escapeHtml(acc.username)}</strong>
-                  <div class="lb-meta">${acc.role === 'admin' ? 'Admin' : 'Nutzer'} · ${doneCount} Lektionen · 🔥 ${Number(acc.streak || 0)}</div>
-                </div>
-              </div>
-              <strong>${Number(acc.xp || 0)} XP</strong>
+            <div class="podium-card rank-${idx + 1} ${isMe ? 'is-me' : ''}">
+              <div style="font-size:1.1rem;">${medals[idx]}</div>
+              <div style="font-weight:700;font-size:0.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.acc.username)}</div>
+              <div class="lb-meta">${item.xp} XP</div>
             </div>
           `;
         }).join('');
+
+        list.innerHTML = enriched.map((item, idx) => {
+          const isMe = state.currentUser && item.acc.username === state.currentUser;
+          const roleClass = item.acc.role === 'admin' ? 'admin' : 'user';
+          const adminControls = state.isAdmin ? `
+            <div class="lb-admin-actions">
+              <button type="button" class="btn btn-sm" data-action="admin-xp-delta" data-username="${escapeHtml(item.acc.username)}" data-delta="25">+25 XP</button>
+              <button type="button" class="btn btn-sm" data-action="admin-xp-delta" data-username="${escapeHtml(item.acc.username)}" data-delta="-25">-25 XP</button>
+              <button type="button" class="btn btn-sm" data-action="admin-streak-inc" data-username="${escapeHtml(item.acc.username)}">+1 Streak</button>
+            </div>
+          ` : '';
+
+          return `
+            <div class="lb-row ${isMe ? 'is-me' : ''}">
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="lb-rank">#${idx + 1}</span>
+                  <div style="min-width:0;flex:1;">
+                    <strong>${escapeHtml(item.acc.username)}</strong>
+                    <span class="role-badge ${roleClass}">${item.acc.role === 'admin' ? 'Admin' : 'Nutzer'}</span>
+                    ${isMe ? '<span class="badge-done" style="margin-left:4px;">Du</span>' : ''}
+                    <div class="lb-meta">${item.done} Lektionen · 🔥 ${item.streak}</div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${item.pct}%;"></div></div>
+                  </div>
+                </div>
+                ${adminControls}
+              </div>
+              <strong style="white-space:nowrap;">${item.xp} XP</strong>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function populateLessonPathSelect(appKey) {
+        const key = normalizeAppKey(appKey, 'mathy');
+        const paths = state.pathsByApp[key] || [];
+        const sel = document.getElementById('lesson-path-select');
+        if (!sel) return;
+        if (!paths.length) {
+          sel.innerHTML = '<option value="">Zuerst Lernpfad anlegen</option>';
+          return;
+        }
+        sel.innerHTML = paths.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`).join('');
       }
 
       function renderAdminStudio() {
@@ -1448,19 +1752,23 @@
         `).join('');
 
         const tbody = document.getElementById('admin-users-tbody');
-        tbody.innerHTML = Object.values(state.accounts || {}).map(acc => `
-          <tr>
-            <td>${escapeHtml(acc.username)}</td>
-            <td>${escapeHtml(acc.role)}</td>
-            <td>${Number(acc.xp || 0)}</td>
-            <td>${Number(acc.streak || 0)}</td>
-            <td>
-              ${acc.username === 'admin'
-                ? '<span class="lb-meta">Geschützt</span>'
-                : `<button type="button" class="btn btn-danger btn-sm" data-action="admin-delete-user" data-username="${escapeHtml(acc.username)}">Löschen</button>`}
-            </td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = Object.values(state.accounts || {}).map(acc => {
+          const appMetrics = getUserAppMetrics(acc, state.activeApp);
+          return `
+            <tr>
+              <td>${escapeHtml(acc.username)}</td>
+              <td>${escapeHtml(acc.role)}</td>
+              <td>${appMetrics.xp}</td>
+              <td>${Number(acc.streak || 0)}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-sm" data-action="admin-xp-delta" data-username="${escapeHtml(acc.username)}" data-delta="50">+50</button>
+                ${acc.username === 'admin'
+                  ? '<span class="lb-meta" style="margin-left:4px;">Geschützt</span>'
+                  : `<button type="button" class="btn btn-danger btn-sm" data-action="admin-delete-user" data-username="${escapeHtml(acc.username)}">Löschen</button>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
 
         ['curriculum', 'apps', 'users', 'backup'].forEach(tab => {
           document.getElementById(`admin-panel-${tab}`).hidden = state.activeAdminTab !== tab;
@@ -1468,18 +1776,6 @@
         document.querySelectorAll('#admin-studio-drawer [data-action="admin-tab"]').forEach(btn => {
           btn.classList.toggle('is-active', btn.dataset.tab === state.activeAdminTab);
         });
-      }
-
-      function populateLessonPathSelect(appKey) {
-        const key = normalizeAppKey(appKey, 'mathy');
-        const paths = state.pathsByApp[key] || [];
-        const sel = document.getElementById('lesson-path-select');
-        if (!sel) return;
-        if (!paths.length) {
-          sel.innerHTML = '<option value="">Zuerst Lernpfad anlegen</option>';
-          return;
-        }
-        sel.innerHTML = paths.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`).join('');
       }
 
       function updateUI() {
@@ -1526,8 +1822,7 @@
         document.getElementById('lesson-explanation').textContent = lesson.explanation || '';
         document.getElementById('lesson-question').textContent = lesson.question || lesson.title;
         document.getElementById('lesson-answer-input').value = '';
-        const fb = document.getElementById('lesson-feedback');
-        fb.hidden = true;
+        document.getElementById('lesson-feedback').hidden = true;
         openOverlay('lesson-modal');
       }
 
@@ -1567,7 +1862,6 @@
         showToast('JSON-Backup importiert.', true);
       }
 
-      // Event Delegation
       document.addEventListener('click', event => {
         const actionEl = event.target.closest('[data-action]');
         if (!actionEl) {
@@ -1660,6 +1954,87 @@
             showToast(`Konto „${target}“ gelöscht.`, true);
             break;
           }
+          case 'admin-xp-delta': {
+            if (!state.isAdmin) return;
+            const username = String(actionEl.dataset.username || '').toLowerCase();
+            const delta = Number(actionEl.dataset.delta || 0);
+            const acc = state.accounts[username];
+            if (!acc) return;
+            ensureAccountAppStats(acc);
+            const appKey = normalizeAppKey(state.activeApp);
+            const prev = Number(acc.appStats[appKey]?.xp || 0);
+            acc.appStats[appKey] = {
+              xp: Math.max(0, prev + delta),
+              completedCount: Number(acc.appStats[appKey]?.completedCount || 0)
+            };
+            recomputeAccountTotals(acc);
+            acc.updatedAt = Date.now();
+            if (state.currentUser === username) state.xp = acc.xp;
+            saveAllPersistence();
+            updateUI();
+            showToast(`${username}: ${delta >= 0 ? '+' : ''}${delta} XP (${appKey}).`, true);
+            break;
+          }
+          case 'admin-streak-inc': {
+            if (!state.isAdmin) return;
+            const username = String(actionEl.dataset.username || '').toLowerCase();
+            const acc = state.accounts[username];
+            if (!acc) return;
+            acc.streak = Math.max(0, Number(acc.streak || 0) + 1);
+            acc.updatedAt = Date.now();
+            if (state.currentUser === username) state.streak = acc.streak;
+            saveAllPersistence();
+            updateUI();
+            showToast(`${username}: Streak auf ${acc.streak} erhöht.`, true);
+            break;
+          }
+          case 'admin-add-demo-user': {
+            if (!state.isAdmin) return;
+            const suffix = Math.floor(100 + Math.random() * 899);
+            const demoName = `schueler_${suffix}`;
+            const appKey = normalizeAppKey(state.activeApp);
+            state.accounts[demoName] = {
+              username: demoName,
+              passwordHash: simpleHash('demo123'),
+              role: 'user',
+              xp: 40,
+              streak: 2,
+              completedLessons: {},
+              appStats: { [appKey]: { xp: 40, completedCount: 0 } },
+              updatedAt: Date.now()
+            };
+            saveAllPersistence();
+            updateUI();
+            showToast(`Demo-Nutzer „${demoName}“ angelegt.`, true);
+            break;
+          }
+          case 'admin-reset-lb-ask': {
+            if (!state.isAdmin) return;
+            lbUi.confirmReset = true;
+            renderLeaderboard();
+            break;
+          }
+          case 'admin-reset-lb-cancel': {
+            lbUi.confirmReset = false;
+            renderLeaderboard();
+            break;
+          }
+          case 'admin-reset-lb-confirm': {
+            if (!state.isAdmin) return;
+            const appKey = normalizeAppKey(state.activeApp);
+            Object.values(state.accounts || {}).forEach(acc => {
+              ensureAccountAppStats(acc);
+              acc.appStats[appKey] = { xp: 0, completedCount: 0 };
+              recomputeAccountTotals(acc);
+              acc.updatedAt = Date.now();
+            });
+            lbUi.confirmReset = false;
+            syncCurrentUserFromAccounts();
+            saveAllPersistence();
+            updateUI();
+            showToast(`Bestenliste für „${appKey}“ zurückgesetzt.`, true);
+            break;
+          }
           case 'export-json':
             exportBackupJson();
             break;
@@ -1704,6 +2079,7 @@
             xp: 0,
             streak: 1,
             completedLessons: {},
+            appStats: {},
             updatedAt: Date.now()
           };
           state.currentUser = username;
@@ -1753,8 +2129,19 @@
         markLessonCompleted(state.activeLessonApp, lesson.id);
 
         if (state.currentUser) {
-          state.xp += reward;
+          const acc = state.accounts[state.currentUser];
+          ensureAccountAppStats(acc);
+          const appKey = normalizeAppKey(state.activeLessonApp);
+          const prevAppXp = Number(acc.appStats[appKey]?.xp || 0);
+          acc.appStats[appKey] = {
+            xp: prevAppXp + reward,
+            completedCount: Number(acc.appStats[appKey]?.completedCount || 0) + 1
+          };
+          acc.completedLessons = Object.assign({}, state.completedLessons);
+          recomputeAccountTotals(acc);
+          state.xp = acc.xp;
           state.streak = Math.max(1, state.streak);
+          acc.streak = state.streak;
           saveAllPersistence();
           updateUI();
           fb.textContent = `Richtig! +${reward} XP in ${state.activeLessonApp} gespeichert.`;
@@ -1763,6 +2150,26 @@
         }
         fb.className = 'feedback ok';
         fb.hidden = false;
+      });
+
+      document.getElementById('lb-search').addEventListener('input', event => {
+        lbUi.search = event.target.value || '';
+        renderLeaderboard();
+      });
+
+      document.getElementById('lb-scope').addEventListener('change', event => {
+        lbUi.scope = event.target.value === 'all' ? 'all' : 'app';
+        renderLeaderboard();
+      });
+
+      document.getElementById('lb-role').addEventListener('change', event => {
+        lbUi.role = event.target.value || 'all';
+        renderLeaderboard();
+      });
+
+      document.getElementById('lb-sort').addEventListener('change', event => {
+        lbUi.sort = event.target.value || 'xp';
+        renderLeaderboard();
       });
 
       document.getElementById('lesson-app-select').addEventListener('change', event => {
