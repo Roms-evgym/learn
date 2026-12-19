@@ -1307,65 +1307,12 @@
         return token;
       }
 
-      function setGitHubPatForSession(token) {
-        const normalized = normalizeGitHubToken(token);
-        if (normalized) {
-          window.__MATHY_GITHUB_PAT__ = normalized;
-          window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__ = normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER);
-        } else {
-          try {
-            delete window.__MATHY_GITHUB_PAT__;
-            delete window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__;
-          } catch (_err) {
-            window.__MATHY_GITHUB_PAT__ = "";
-            window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__ = "";
-          }
-        }
-        renderDiagnostics();
-        return Boolean(normalized);
-      }
-
       function getGitHubToken() {
-        const sourceToken = normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER);
-        const configOverrideToken = normalizeGitHubToken(
-          ghConfig && typeof ghConfig.sessionPat === "string" ? ghConfig.sessionPat : ""
-        );
-        const runtimeToken = normalizeGitHubToken(window.__MATHY_GITHUB_PAT__);
-        const snapToken = normalizeGitHubToken(window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__);
-
-        // If the user edited GITHUB_PAT_PLACEHOLDER in the source file after setting a session
-        // override, let the newly edited source token take precedence instead of a stale override.
-        if (sourceToken && sourceToken !== snapToken) {
-          try {
-            delete window.__MATHY_GITHUB_PAT__;
-            delete window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__;
-          } catch (_err) {
-            window.__MATHY_GITHUB_PAT__ = "";
-            window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__ = "";
-          }
-          return sourceToken;
-        }
-
-        if (runtimeToken) {
-          return runtimeToken;
-        }
-        if (configOverrideToken) {
-          return configOverrideToken;
-        }
-        return sourceToken;
+        return normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER);
       }
 
       function getGitHubTokenSource() {
-        const sourceToken = normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER);
-        const runtimeToken = normalizeGitHubToken(window.__MATHY_GITHUB_PAT__);
-        const snapToken = normalizeGitHubToken(window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__);
-        if (runtimeToken && (!sourceToken || sourceToken === snapToken)) {
-          return "session-override";
-        }
-        if (sourceToken) {
-          return "constant";
-        }
-        return "placeholder";
+        return getGitHubToken() ? "constant" : "placeholder";
       }
 
       function getGitHubTokenKind(token) {
@@ -1385,8 +1332,7 @@
           if (!token) {
             return (
               "GitHub " + operation + " fehlgeschlagen (HTTP 401): Kein gültiger Token aktiv. " +
-              "GITHUB_PAT_PLACEHOLDER steht noch auf 'PAT_HIER'. Entweder lokal im Code ersetzen " +
-              "oder per window.mathySetGitHubPat('github_pat_...') setzen."
+              "GITHUB_PAT_PLACEHOLDER steht noch auf 'PAT_HIER'. Bitte lokal in Mathy.html ersetzen."
             );
           }
           return (
@@ -1503,58 +1449,6 @@
           tokenType: kind,
           tokenLength: token.length
         };
-      }
-
-      async function checkGitHubAuth() {
-        const token = getGitHubToken();
-        const kind = getGitHubTokenKind(token);
-        if (!token) {
-          const info = {
-            ok: false,
-            status: 401,
-            login: null,
-            tokenType: kind,
-            tokenLength: 0,
-            message: "Kein gültiger Token aktiv (GITHUB_PAT_PLACEHOLDER ist 'PAT_HIER')."
-          };
-          console.warn("[Mathy GitHub Auth]", info);
-          return info;
-        }
-
-        try {
-          const req = await githubRequest("https://api.github.com/user", {
-            method: "GET",
-            operation: "Auth-Check"
-          });
-          const login = req.data && req.data.login ? String(req.data.login) : null;
-          const info = {
-            ok: req.ok,
-            status: req.status,
-            login: login,
-            tokenType: req.tokenType,
-            tokenLength: req.tokenLength,
-            message: req.ok
-              ? "Authentifiziert als " + (login || "unbekannt") + (req.usedFallbackScheme ? " (token-Schema)" : "")
-              : (req.detail || "Bad credentials")
-          };
-          if (req.ok) {
-            console.info("[Mathy GitHub Auth]", info);
-          } else {
-            console.warn("[Mathy GitHub Auth]", info);
-          }
-          return info;
-        } catch (err) {
-          const info = {
-            ok: false,
-            status: Number(err && err.status) || 0,
-            login: null,
-            tokenType: kind,
-            tokenLength: token.length,
-            message: err && err.message ? err.message : String(err)
-          };
-          console.error("[Mathy GitHub Auth]", info);
-          return info;
-        }
       }
 
       function hasGitHubRepoConfig() {
@@ -1687,7 +1581,7 @@
         if (!req.ok) {
           const extraNote =
             req.status === 401 && getGitHubTokenKind(token) === "fine-grained"
-              ? "Hinweis: Prüfe mit window.mathyCheckGitHubAuth() in der Konsole, ob /user den Token akzeptiert."
+              ? "Hinweis: Prüfe Fine-Grained-PAT-Berechtigungen, Ablaufdatum und Resource-Owner-Zuordnung."
               : req.status === 404
                 ? "Hinweis: Prüfe Owner, Repo, Branch und Resource-Owner-Zuordnung des PAT."
                 : "";
@@ -2003,8 +1897,6 @@
         out.textContent = JSON.stringify(diag, null, 2);
       }
 
-      window.mathySetGitHubPat = setGitHubPatForSession;
-      window.mathyCheckGitHubAuth = checkGitHubAuth;
       function updateUI() {
         applyAdminGating();
         renderHeaderAndNav();
