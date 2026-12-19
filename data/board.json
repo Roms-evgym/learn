@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797707564479,
+  "updatedAt": 1797707629292,
   "activeApp": "math",
   "activePath": "core",
   "curriculum": {
@@ -59,6 +59,6 @@
     "branch": "main",
     "path": "data/board.json",
     "enabled": true,
-    "updatedAt": 1797707554180
+    "updatedAt": 1797707629291
   }
 }
