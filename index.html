@@ -14,10 +14,10 @@
       --bg-0: #060913;
       --bg-1: #0b1224;
       --bg-2: #111b33;
-      --glass: rgba(15, 24, 46, 0.72);
-      --glass-strong: rgba(18, 30, 58, 0.9);
+      --glass: rgba(15, 24, 46, 0.74);
+      --glass-strong: rgba(18, 30, 58, 0.92);
       --border: rgba(125, 211, 252, 0.18);
-      --border-strong: rgba(56, 189, 248, 0.42);
+      --border-strong: rgba(56, 189, 248, 0.45);
       --text: #e6f0ff;
       --muted: #93a7c8;
       --accent: #38bdf8;
@@ -29,8 +29,8 @@
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 9px;
-      --shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border);
-      --glow: 0 0 24px rgba(56, 189, 248, 0.22);
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.48), 0 0 0 1px var(--border);
+      --glow: 0 0 24px rgba(56, 189, 248, 0.24);
     }
 
     *,
@@ -61,12 +61,12 @@
       z-index: 30;
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      background: rgba(7, 12, 24, 0.82);
+      background: rgba(7, 12, 24, 0.84);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 12px 18px;
       display: flex;
@@ -105,7 +105,7 @@
     }
 
     .container {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 20px 18px 56px;
       display: grid;
@@ -159,7 +159,7 @@
     }
 
     .kpi {
-      background: rgba(9, 16, 33, 0.72);
+      background: rgba(9, 16, 33, 0.75);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px 16px;
@@ -323,6 +323,37 @@
     .btn[aria-busy="true"] {
       opacity: 0.72;
       cursor: wait;
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    label.btn:focus-within {
+      outline: 2px solid var(--neon);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22);
+    }
+
+    .btn-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      animation: mathy-spin 0.75s linear infinite;
+      flex: 0 0 auto;
+    }
+
+    @keyframes mathy-spin {
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     .field {
@@ -524,7 +555,7 @@
   </header>
 
   <main class="container">
-    <!-- Legacy Dashboard KPIs & Quick Actions -->
+    <!-- Dashboard KPIs & Quick Actions -->
     <section class="card" aria-label="Dashboard">
       <div class="card-header">
         <div>
@@ -617,7 +648,7 @@
       <div id="adminControls" data-admin-only="true" hidden aria-hidden="true" style="display: grid; gap: 16px;">
         <div class="row-actions">
           <button type="button" class="btn" data-action="export-json" data-admin-only="true">JSON exportieren</button>
-          <label class="btn" for="importJsonFile" data-admin-only="true" style="cursor: pointer;">JSON importieren</label>
+          <label class="btn" for="importJsonFile" data-action="import-json-trigger" data-admin-only="true" style="cursor: pointer;">JSON importieren</label>
           <input id="importJsonFile" type="file" accept="application/json,.json" hidden />
           <button type="button" class="btn" data-action="retry-queue" data-admin-only="true">Queue erneut senden</button>
           <button type="button" class="btn btn-danger" data-action="flush-queue" data-admin-only="true">Outbox leeren</button>
@@ -740,14 +771,10 @@
               </label>
               <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#fde68a;margin-top:6px;">
                 <input id="ghSyncConfigWithRemote" type="checkbox" style="width:auto;" />
-                <span>Token &amp; Sync-Config mit-syncen (Klartext-Warnung!)</span>
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--muted);margin-top:6px;">
-                <input id="ghAllowRemoteTokenOverwrite" type="checkbox" style="width:auto;" />
-                <span>Beim Pull einen abweichenden Remote-Token lokal überschreiben</span>
+                <span>Sync-Config (ohne Token) mit-syncen</span>
               </label>
               <p class="muted" style="margin-top:6px;">
-                Sicherheitshinweis: Ein im JSON-Snapshot mit-gesyncter PAT ist im Ziel-Repo im Klartext sichtbar (auch in der Git-Historie). Nur für private Test-Repos nutzen.
+                Sicherheitshinweis: Tokens (PAT) werden <strong>niemals</strong> an GitHub gepusht, exportiert oder in der Outbox gespeichert und bleiben ausschließlich lokal im Browser.
               </p>
             </div>
             <div class="row-actions" style="grid-column: 1 / -1;">
@@ -755,7 +782,8 @@
               <button type="button" class="btn" data-action="test-gh-config" data-admin-only="true">Verbindung testen</button>
               <button type="button" class="btn" data-action="pull-cloud" data-admin-only="true">Jetzt pullen</button>
               <button type="button" class="btn" data-action="push-cloud" data-admin-only="true">Jetzt pushen</button>
-              <button type="button" class="btn" data-action="push-config-now" data-admin-only="true">Config jetzt mit-pushen</button>
+              <button type="button" class="btn" data-action="push-config-now" data-admin-only="true">Config (ohne Token) pushen</button>
+              <button type="button" class="btn btn-danger" data-action="rotate-token-purge-queue" data-admin-only="true">Token rotieren &amp; Queue bereinigen</button>
               <button type="button" class="btn btn-danger" data-action="clear-local-token" data-admin-only="true">Token lokal löschen</button>
             </div>
           </form>
@@ -817,7 +845,7 @@
       const COOKIE_STATE_KEY = "mathy_state_b64";
       const ADMIN_PASSCODE = "1314";
       const SYNC_INTERVAL_MS = 10000;
-      const ACTION_GUARD_TTL_MS = 4000;
+      const ACTION_GUARD_TTL_MS = 4500;
 
       const DEFAULT_CURRICULUM = {
         apps: {
@@ -892,6 +920,15 @@
         return cleaned || (fallbackPrefix + "-" + Date.now().toString(36));
       }
 
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
       /**
        * EOF-safe JSON parser: trims input, ignores empty responses, never throws.
        */
@@ -906,382 +943,138 @@
         }
       }
 
-      function normalizeCurriculum(raw) {
-        const fallback = cloneDefaultCurriculum();
-        if (!raw || typeof raw !== "object") return fallback;
-        const srcApps = raw.apps && typeof raw.apps === "object" ? raw.apps : raw;
-        if (!srcApps || typeof srcApps !== "object") return fallback;
+      const SECRET_KEY_RE = /^(token|pat|accesstoken|access_token|secret|authorization|auth|credentials|password|apikey|api_key)$/i;
+      const SECRET_VALUE_RE = /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{10,}\b|\bgithub_pat_[A-Za-z0-9_]{20,}\b/i;
 
-        const apps = {};
-        let appIdx = 0;
-        for (const [appKey, appVal] of Object.entries(srcApps)) {
-          if (!appVal || typeof appVal !== "object") continue;
-          const appId = String(appVal.id || appKey || "app-" + appIdx).slice(0, 32);
-          const rawPaths = appVal.paths && typeof appVal.paths === "object" ? appVal.paths : {};
-          const paths = {};
-          let pathIdx = 0;
-
-          for (const [pathKey, pathVal] of Object.entries(rawPaths)) {
-            if (!pathVal || typeof pathVal !== "object") continue;
-            const pathId = String(pathVal.id || pathKey || "path-" + pathIdx).slice(0, 32);
-            const rawLessons = Array.isArray(pathVal.lessons) ? pathVal.lessons : [];
-            const lessons = rawLessons
-              .filter(l => l && typeof l === "object")
-              .map((l, lIdx) => ({
-                id: String(l.id || "lesson-" + lIdx).slice(0, 40),
-                title: String(l.title || "Lektion " + (lIdx + 1)).slice(0, 70),
-                points: Math.max(1, Math.min(500, Number(l.points) || 50)),
-                type: ["practice", "quiz", "challenge"].includes(l.type) ? l.type : "practice",
-                prompt: String(l.prompt || "").slice(0, 160),
-                answer: String(l.answer || "").slice(0, 80),
-                hint: String(l.hint || "").slice(0, 140),
-                order: Number.isFinite(Number(l.order)) ? Number(l.order) : lIdx
-              }))
-              .sort((a, b) => a.order - b.order)
-              .map((l, i) => Object.assign({}, l, { order: i }));
-
-            paths[pathId] = {
-              id: pathId,
-              title: String(pathVal.title || "Pfad " + (pathIdx + 1)).slice(0, 60),
-              active: pathVal.active !== false,
-              order: Number.isFinite(Number(pathVal.order)) ? Number(pathVal.order) : pathIdx,
-              lessons
-            };
-            pathIdx += 1;
-          }
-
-          if (Object.keys(paths).length === 0) {
-            paths.core = { id: "core", title: "Grundlagen", active: true, order: 0, lessons: [] };
-          }
-
-          apps[appId] = {
-            id: appId,
-            name: String(appVal.name || appId).slice(0, 40),
-            active: appVal.active !== false,
-            order: Number.isFinite(Number(appVal.order)) ? Number(appVal.order) : appIdx,
-            paths
-          };
-          appIdx += 1;
+      function containsSecretPattern(value) {
+        if (typeof value === "string") return SECRET_VALUE_RE.test(value);
+        if (!value || typeof value !== "object") return false;
+        if (Array.isArray(value)) return value.some(containsSecretPattern);
+        for (const [k, v] of Object.entries(value)) {
+          if (SECRET_KEY_RE.test(String(k)) && typeof v === "string" && v.trim()) return true;
+          if (containsSecretPattern(v)) return true;
         }
-
-        return Object.keys(apps).length > 0 ? { apps } : fallback;
+        return false;
       }
 
+      function stripSecrets(obj) {
+        if (Array.isArray(obj)) {
+          return obj.map(stripSecrets);
+        }
+        if (!obj || typeof obj !== "object") {
+          return typeof obj === "string" && SECRET_VALUE_RE.test(obj) ? "[REDACTED]" : obj;
+        }
+        const out = {};
+        for (const [key, val] of Object.entries(obj)) {
+          if (SECRET_KEY_RE.test(String(key))) continue;
+          if (typeof val === "string" && SECRET_VALUE_RE.test(val)) continue;
+          out[key] = stripSecrets(val);
+        }
+        return out;
+      }
+
+      function sanitizeOutboxQueue(queue) {
+        if (!Array.isArray(queue)) return [];
+        return queue
+          .filter(item => !containsSecretPattern(item))
+          .map(item => stripSecrets(item))
+          .slice(0, 100);
+      }
+
+      function readCookie(name) {
+        try {
+          const parts = document.cookie ? document.cookie.split(";") : [];
+          for (const part of parts) {
+            const idx = part.indexOf("=");
+            if (idx === -1) continue;
+            const k = part.slice(0, idx).trim();
+            if (k === name) return decodeURIComponent(part.slice(idx + 1));
+          }
+        } catch (_e) {}
+        return "";
+      }
+
+      function writeCookie(name, value) {
+        try {
+          const encoded = encodeURIComponent(String(value || "").slice(0, 3200));
+          document.cookie = name + "=" + encoded + "; path=/; max-age=2592000; SameSite=Lax";
+        } catch (_e) {}
+      }
+
+      function encodeUtf8Base64(text) {
+        const bytes = new TextEncoder().encode(String(text || ""));
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 1) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      function decodeGitHubContent(base64) {
+        if (typeof base64 !== "string" || !base64.trim()) return "";
+        const clean = base64.replace(/\s+/g, "");
+        const bin = atob(clean);
+        const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      // =========================================================================
+      // State, Session & GitHub Config
+      // =========================================================================
       function createDefaultState() {
         return {
+          version: 2,
           updatedAt: Date.now(),
-          classes: {
-            "cls-7a": { id: "cls-7a", name: "7A Mathematik", members: ["admin"] }
-          },
+          activeApp: "math",
+          activePath: "core",
+          curriculum: cloneDefaultCurriculum(),
           users: {
             admin: {
               username: "admin",
               role: "admin",
               bonusPoints: 0,
-              completed: {},
-              classIds: ["cls-7a"]
+              completedLessons: [],
+              updatedAt: Date.now()
             }
           },
+          classes: [
+            { id: "cls-7a", name: "7A Mathematik", members: ["admin"], updatedAt: Date.now() }
+          ],
           queue: [],
-          curriculum: cloneDefaultCurriculum()
+          syncConfig: null
         };
       }
 
-      function normalizeState(raw) {
-        const base = createDefaultState();
-        if (!raw || typeof raw !== "object") return base;
-        const classes = {};
-        if (raw.classes && typeof raw.classes === "object") {
-          for (const [id, cls] of Object.entries(raw.classes)) {
-            if (!cls || typeof cls !== "object") continue;
-            classes[id] = {
-              id: String(cls.id || id),
-              name: String(cls.name || "Klasse").slice(0, 50),
-              members: Array.isArray(cls.members) ? cls.members.map(String) : []
-            };
-          }
-        }
-        const users = {};
-        if (raw.users && typeof raw.users === "object") {
-          for (const [uname, u] of Object.entries(raw.users)) {
-            if (!u || typeof u !== "object") continue;
-            const key = String(u.username || uname).toLowerCase();
-            users[key] = {
-              username: key,
-              role: ["admin", "teacher", "user"].includes(u.role) ? u.role : "user",
-              bonusPoints: Number(u.bonusPoints) || 0,
-              completed: u.completed && typeof u.completed === "object" ? Object.assign({}, u.completed) : {},
-              classIds: Array.isArray(u.classIds) ? u.classIds.map(String) : []
-            };
-          }
-        }
-        if (!users.admin) users.admin = base.users.admin;
-        const queue = Array.isArray(raw.queue) ? raw.queue.slice(0, 100) : [];
-        const curriculum = normalizeCurriculum(raw.curriculum || (raw.apps ? { apps: raw.apps } : null));
-        return {
-          updatedAt: Number(raw.updatedAt) || Date.now(),
-          classes: Object.keys(classes).length > 0 ? classes : base.classes,
-          users,
-          queue,
-          curriculum
-        };
-      }
-
-      // Memory persistence layer
       let state = createDefaultState();
-      let session = {
-        username: null,
-        activeApp: "math",
-        activePath: "core",
-        adminAppId: "math",
-        adminPathId: "core",
-        activeTab: "lessons",
-        authMode: "login",
-        leaderboardClass: "",
-        editingClassId: null
-      };
+      let session = { username: "", role: "guest" };
       let ghConfig = {
         owner: "",
         repo: "",
         branch: "main",
         path: "data/board.json",
         token: "",
-        enabled: true,
+        enabled: false,
         syncConfigWithRemote: false,
         allowRemoteTokenOverwrite: false,
         updatedAt: 0
       };
-      let ghRemoteSha = null;
+      let ghRemoteSha = "";
+      let activeTab = "lessons";
+      let authMode = "login";
+      let adminSelectedAppId = "math";
+      let adminSelectedPathId = "core";
       let syncTimerId = null;
       let syncInFlight = false;
-
-      // Defensive Set-based re-entrancy guard with TTL auto-release
-      const inFlightActions = new Set();
-      const inFlightTimers = new Map();
-
-      function acquireActionGuard(key) {
-        if (inFlightActions.has(key)) return false;
-        inFlightActions.add(key);
-        const existingTimer = inFlightTimers.get(key);
-        if (existingTimer) clearTimeout(existingTimer);
-        const tid = setTimeout(() => {
-          inFlightActions.delete(key);
-          inFlightTimers.delete(key);
-        }, ACTION_GUARD_TTL_MS);
-        inFlightTimers.set(key, tid);
-        return true;
-      }
-
-      function releaseActionGuard(key) {
-        inFlightActions.delete(key);
-        const tid = inFlightTimers.get(key);
-        if (tid) {
-          clearTimeout(tid);
-          inFlightTimers.delete(key);
-        }
-      }
-
-      function setButtonState(el, opts) {
-        if (!el || !opts) return;
-        if (typeof opts.hidden === "boolean") {
-          el.hidden = opts.hidden;
-          el.setAttribute("aria-hidden", opts.hidden ? "true" : "false");
-        }
-        if (typeof opts.disabled === "boolean") {
-          el.disabled = opts.disabled;
-          el.setAttribute("aria-disabled", opts.disabled ? "true" : "false");
-        }
-        if (typeof opts.busy === "boolean") {
-          el.dataset.busy = opts.busy ? "1" : "0";
-          el.setAttribute("aria-busy", opts.busy ? "true" : "false");
-        }
-        if (typeof opts.pressed === "boolean") {
-          el.setAttribute("aria-pressed", opts.pressed ? "true" : "false");
-        }
-        if (typeof opts.label === "string") {
-          el.textContent = opts.label;
-        }
-      }
-
-      function showToast(message, isOk) {
-        const stack = document.getElementById("toastStack");
-        if (!stack) return;
-        const t = document.createElement("div");
-        t.className = "toast " + (isOk ? "ok" : "err");
-        t.textContent = String(message || "");
-        stack.appendChild(t);
-        setTimeout(() => {
-          if (t.parentNode) t.parentNode.removeChild(t);
-        }, 3200);
-      }
-
-      function setFeedback(id, msg, isErr) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.hidden = false;
-        el.textContent = String(msg || "");
-        el.className = "inline-msg " + (isErr ? "err" : "ok");
-      }
+      let lastSyncError = "";
 
       function getCurrentUser() {
-        if (!session.username) return null;
-        return state.users[session.username.toLowerCase()] || null;
+        if (!session || !session.username) return null;
+        return state.users[session.username] || null;
       }
 
       function isAdminUser() {
         const u = getCurrentUser();
         return Boolean(u && u.role === "admin");
-      }
-
-      function getSortedApps(includeInactive) {
-        const appsObj = (state.curriculum && state.curriculum.apps) || {};
-        return Object.values(appsObj)
-          .filter(a => includeInactive || a.active !== false)
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
-      }
-
-      function getSortedPaths(appObj, includeInactive) {
-        if (!appObj || !appObj.paths) return [];
-        return Object.values(appObj.paths)
-          .filter(p => includeInactive || p.active !== false)
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title));
-      }
-
-      function ensureValidCurriculumSelection() {
-        const allApps = getSortedApps(true);
-        if (allApps.length === 0) state.curriculum = cloneDefaultCurriculum();
-        const activeApps = getSortedApps(false);
-        const appPool = activeApps.length > 0 ? activeApps : getSortedApps(true);
-        if (!state.curriculum.apps[session.activeApp] || (!isAdminUser() && activeApps.length > 0 && state.curriculum.apps[session.activeApp].active === false)) {
-          session.activeApp = appPool[0].id;
-        }
-        const currentApp = state.curriculum.apps[session.activeApp] || appPool[0];
-        const paths = getSortedPaths(currentApp, isAdminUser());
-        const fallbackPaths = paths.length > 0 ? paths : getSortedPaths(currentApp, true);
-        if (!session.activePath || !currentApp.paths[session.activePath]) {
-          session.activePath = fallbackPaths[0] ? fallbackPaths[0].id : "core";
-        }
-        if (!session.adminAppId || !state.curriculum.apps[session.adminAppId]) {
-          session.adminAppId = session.activeApp;
-        }
-        const adminApp = state.curriculum.apps[session.adminAppId] || currentApp;
-        const adminPaths = getSortedPaths(adminApp, true);
-        if (!session.adminPathId || !adminApp.paths[session.adminPathId]) {
-          session.adminPathId = adminPaths[0] ? adminPaths[0].id : "core";
-        }
-      }
-
-      function getLessonCompletionKey(appId, pathId, lessonId) {
-        return appId + "::" + pathId + "::" + lessonId;
-      }
-
-      function isLessonCompleted(user, appId, pathId, lessonId) {
-        if (!user || !user.completed) return false;
-        return Boolean(user.completed[appId + "::" + pathId + "::" + lessonId] || user.completed[appId + "::" + lessonId]);
-      }
-
-      function computePoints(user) {
-        if (!user) return 0;
-        let total = Number(user.bonusPoints) || 0;
-        const appsObj = (state.curriculum && state.curriculum.apps) || {};
-        if (user.completed) {
-          for (const [appId, app] of Object.entries(appsObj)) {
-            const pathsObj = (app && app.paths) || {};
-            for (const [pathId, pathObj] of Object.entries(pathsObj)) {
-              const lessons = Array.isArray(pathObj && pathObj.lessons) ? pathObj.lessons : [];
-              for (const lesson of lessons) {
-                if (isLessonCompleted(user, appId, pathId, lesson.id)) {
-                  total += Number(lesson.points) || 0;
-                }
-              }
-            }
-          }
-        }
-        return total;
-      }
-
-      // Triple-layer persistence: localStorage + cookie + memory
-      function writeCookie(name, value) {
-        try {
-          const encoded = encodeURIComponent(value).slice(0, 3600);
-          document.cookie = name + "=" + encoded + "; path=/; max-age=2592000; SameSite=Lax";
-        } catch (_e) {}
-      }
-
-      function readCookie(name) {
-        try {
-          const parts = document.cookie ? document.cookie.split("; ") : [];
-          for (const part of parts) {
-            const idx = part.indexOf("=");
-            if (idx > -1 && part.slice(0, idx) === name) {
-              return decodeURIComponent(part.slice(idx + 1));
-            }
-          }
-        } catch (_e) {}
-        return "";
-      }
-
-      function savePersistence() {
-        state.updatedAt = Date.now();
-        const serialized = JSON.stringify(state);
-        try {
-          localStorage.setItem(STORAGE_STATE_KEY, serialized);
-        } catch (_e) {}
-        try {
-          sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
-        } catch (_e) {}
-        writeCookie(COOKIE_STATE_KEY, serialized);
-      }
-
-      function loadPersistence() {
-        let parsed = null;
-        try {
-          const rawLs = localStorage.getItem(STORAGE_STATE_KEY);
-          parsed = safeJsonParse(rawLs, null);
-        } catch (_e) {}
-        if (!parsed) {
-          const rawCookie = readCookie(COOKIE_STATE_KEY);
-          parsed = safeJsonParse(rawCookie, null);
-        }
-        if (parsed) {
-          state = normalizeState(parsed);
-        }
-        try {
-          const rawSess = sessionStorage.getItem(STORAGE_SESSION_KEY);
-          const sessParsed = safeJsonParse(rawSess, null);
-          if (sessParsed && typeof sessParsed === "object") {
-            session = Object.assign({}, session, sessParsed);
-          }
-        } catch (_e) {}
-        try {
-          const rawGh = localStorage.getItem(STORAGE_GH_KEY);
-          const ghParsed = safeJsonParse(rawGh, null);
-          if (ghParsed && typeof ghParsed === "object") {
-            ghConfig = Object.assign({}, ghConfig, ghParsed);
-          }
-        } catch (_e) {}
-        if (!ghConfig.token) {
-          const cookieGh = safeJsonParse(readCookie(STORAGE_GH_KEY), null);
-          if (cookieGh && typeof cookieGh === "object") {
-            ghConfig = Object.assign({}, ghConfig, cookieGh);
-          }
-        }
-        ghConfig.enabled = ghConfig.enabled !== false;
-        ghConfig.syncConfigWithRemote = Boolean(ghConfig.syncConfigWithRemote);
-        ghConfig.allowRemoteTokenOverwrite = Boolean(ghConfig.allowRemoteTokenOverwrite);
-        ghConfig.updatedAt = Number(ghConfig.updatedAt) || 0;
-      }
-
-      function saveGhConfig() {
-        ghConfig.updatedAt = Number(ghConfig.updatedAt) || Date.now();
-        try {
-          localStorage.setItem(STORAGE_GH_KEY, JSON.stringify(ghConfig));
-        } catch (_e) {}
-        // Respect opt-out flag for token in cookie layer
-        const cookieSafeConfig = Object.assign({}, ghConfig, {
-          token: ghConfig.syncConfigWithRemote ? (ghConfig.token || "") : ""
-        });
-        writeCookie(STORAGE_GH_KEY, JSON.stringify(cookieSafeConfig));
       }
 
       function buildRemoteSyncConfigBlock() {
@@ -1291,1063 +1084,1395 @@
           repo: String(ghConfig.repo || "").trim(),
           branch: String(ghConfig.branch || "main").trim() || "main",
           path: String(ghConfig.path || "data/board.json").trim() || "data/board.json",
-          token: String(ghConfig.token || "").trim(),
           enabled: ghConfig.enabled !== false,
           updatedAt: Number(ghConfig.updatedAt) || Date.now()
         };
       }
 
-      function applyRemoteSyncConfigIfAllowed(remoteState, options) {
-        const forceApply = Boolean(options && options.forceApply);
-        const remoteCfg = remoteState && remoteState.syncConfig && typeof remoteState.syncConfig === "object"
-          ? remoteState.syncConfig
-          : null;
-        if (!remoteCfg) return { applied: false, tokenSkipped: false };
-        if (!forceApply && !ghConfig.syncConfigWithRemote) {
-          return { applied: false, tokenSkipped: false, notice: "Remote enthält syncConfig (Opt-In deaktiviert)." };
+      function sanitizeSyncPayload(sourceState, includeConfig) {
+        const cleanState = stripSecrets(sourceState || {});
+        const safeConfig = includeConfig ? buildRemoteSyncConfigBlock() : null;
+        return Object.assign({}, cleanState, {
+          updatedAt: Date.now(),
+          queue: sanitizeOutboxQueue(cleanState.queue),
+          syncConfig: safeConfig
+        });
+      }
+
+      function saveGhConfig() {
+        ghConfig.updatedAt = Number(ghConfig.updatedAt) || Date.now();
+        const localConfigCopy = Object.assign({}, ghConfig);
+        try {
+          localStorage.setItem(STORAGE_GH_KEY, JSON.stringify(localConfigCopy));
+        } catch (_e) {}
+        const cookieSafeConfig = stripSecrets(localConfigCopy);
+        writeCookie(STORAGE_GH_KEY, JSON.stringify(cookieSafeConfig));
+      }
+
+      function loadGhConfig() {
+        let parsed = null;
+        try {
+          parsed = safeJsonParse(localStorage.getItem(STORAGE_GH_KEY) || "", null);
+        } catch (_e) {}
+        if (!parsed) {
+          const cookieRaw = readCookie(STORAGE_GH_KEY);
+          if (cookieRaw) {
+            try {
+              parsed = safeJsonParse(decodeGitHubContent(cookieRaw), null) || safeJsonParse(cookieRaw, null);
+            } catch (_e) {
+              parsed = safeJsonParse(cookieRaw, null);
+            }
+          }
         }
-
-        const remoteTs = Number(remoteCfg.updatedAt) || 0;
-        const localTs = Number(ghConfig.updatedAt) || 0;
-        if (!forceApply && remoteTs <= localTs) {
-          return { applied: false, tokenSkipped: false };
+        if (parsed && typeof parsed === "object") {
+          ghConfig = Object.assign({}, ghConfig, {
+            owner: String(parsed.owner || "").trim(),
+            repo: String(parsed.repo || "").trim(),
+            branch: String(parsed.branch || "main").trim() || "main",
+            path: String(parsed.path || "data/board.json").trim() || "data/board.json",
+            token: String(parsed.token || "").trim(),
+            enabled: Boolean(parsed.enabled),
+            syncConfigWithRemote: Boolean(parsed.syncConfigWithRemote),
+            allowRemoteTokenOverwrite: false,
+            updatedAt: Number(parsed.updatedAt) || 0
+          });
         }
+      }
 
-        const nextOwner = String(remoteCfg.owner || ghConfig.owner || "").trim();
-        const nextRepo = String(remoteCfg.repo || ghConfig.repo || "").trim();
-        const nextBranch = String(remoteCfg.branch || ghConfig.branch || "main").trim() || "main";
-        const nextPath = String(remoteCfg.path || ghConfig.path || "data/board.json").trim() || "data/board.json";
-        const nextEnabled = remoteCfg.enabled !== false;
+      function savePersistence() {
+        state.queue = sanitizeOutboxQueue(state.queue);
+        state.updatedAt = Number(state.updatedAt) || Date.now();
+        const cleanState = stripSecrets(state);
+        const serialized = JSON.stringify(cleanState);
+        try {
+          localStorage.setItem(STORAGE_STATE_KEY, serialized);
+        } catch (_e) {}
+        try {
+          localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session || { username: "", role: "guest" }));
+        } catch (_e) {}
+        try {
+          const compact = JSON.stringify({
+            updatedAt: cleanState.updatedAt,
+            activeApp: cleanState.activeApp,
+            activePath: cleanState.activePath
+          });
+          writeCookie(COOKIE_STATE_KEY, encodeUtf8Base64(compact));
+        } catch (_e) {}
+      }
 
-        let tokenSkipped = false;
-        let nextToken = ghConfig.token || "";
-        const remoteToken = String(remoteCfg.token || "").trim();
-        if (remoteToken && remoteToken !== nextToken) {
-          if (ghConfig.allowRemoteTokenOverwrite || forceApply) {
-            nextToken = remoteToken;
+      function loadPersistence() {
+        let loaded = null;
+        try {
+          loaded = safeJsonParse(localStorage.getItem(STORAGE_STATE_KEY) || "", null);
+        } catch (_e) {}
+        if (loaded && typeof loaded === "object") {
+          const def = createDefaultState();
+          state = Object.assign({}, def, stripSecrets(loaded), {
+            curriculum: loaded.curriculum && loaded.curriculum.apps ? loaded.curriculum : cloneDefaultCurriculum(),
+            users: loaded.users && typeof loaded.users === "object" ? loaded.users : def.users,
+            classes: Array.isArray(loaded.classes) ? loaded.classes : def.classes,
+            queue: sanitizeOutboxQueue(loaded.queue)
+          });
+        }
+        try {
+          const sess = safeJsonParse(localStorage.getItem(STORAGE_SESSION_KEY) || "", null);
+          if (sess && typeof sess === "object" && sess.username && state.users[sess.username]) {
+            session = { username: sess.username, role: state.users[sess.username].role || "user" };
+          }
+        } catch (_e) {}
+        loadGhConfig();
+      }
+
+      function resetLocalCache() {
+        try {
+          localStorage.removeItem(STORAGE_STATE_KEY);
+          localStorage.removeItem(STORAGE_SESSION_KEY);
+          localStorage.removeItem(STORAGE_GH_KEY);
+        } catch (_e) {}
+        writeCookie(COOKIE_STATE_KEY, "");
+        writeCookie(STORAGE_GH_KEY, "");
+        state = createDefaultState();
+        session = { username: "", role: "guest" };
+        ghConfig.token = "";
+        ghRemoteSha = "";
+        savePersistence();
+        saveGhConfig();
+      }
+
+      function enqueueAction(type, payload) {
+        const safeItem = stripSecrets({
+          id: type + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+          type: type,
+          payload: payload || {},
+          ts: Date.now()
+        });
+        state.queue = sanitizeOutboxQueue((state.queue || []).concat([safeItem]));
+      }
+
+      // =========================================================================
+      // Feedback & Toast Helpers
+      // =========================================================================
+      function setFeedback(id, text, isError) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(text || "");
+        el.hidden = false;
+        el.classList.toggle("err", Boolean(isError));
+        el.classList.toggle("ok", !isError && Boolean(text));
+      }
+
+      function showToast(text, isOk) {
+        const stack = document.getElementById("toastStack");
+        if (!stack) return;
+        const toast = document.createElement("div");
+        toast.className = "toast " + (isOk ? "ok" : "err");
+        toast.textContent = String(text || "");
+        stack.appendChild(toast);
+        window.setTimeout(function () {
+          if (toast.isConnected) toast.remove();
+        }, 3200);
+      }
+
+      function setSyncStatus(label, level) {
+        const pill = document.getElementById("syncStatusPill");
+        if (!pill) return;
+        pill.textContent = String(label || "Sync");
+        pill.classList.remove("ok", "warn", "err");
+        if (level) pill.classList.add(level);
+      }
+
+      // =========================================================================
+      // Hardened Button State & In-Flight Guard System
+      // =========================================================================
+      const inFlightActions = new Set();
+      const inFlightTimers = new Map();
+
+      function captureButtonLabelSlot(el) {
+        if (!el || el.tagName === "INPUT") return null;
+        let labelSlot = el.querySelector("[data-btn-label]");
+        if (!labelSlot) {
+          const existingNodes = Array.from(el.childNodes);
+          labelSlot = document.createElement("span");
+          labelSlot.setAttribute("data-btn-label", "1");
+          labelSlot.className = "btn-label";
+          if (existingNodes.length === 0) {
+            el.appendChild(labelSlot);
           } else {
-            tokenSkipped = true;
+            const textParts = [];
+            const keepNodes = [];
+            for (const node of existingNodes) {
+              if (node.nodeType === Node.TEXT_NODE) {
+                const t = node.textContent;
+                if (t && t.trim()) textParts.push(t.trim());
+              } else {
+                keepNodes.push(node);
+              }
+            }
+            el.textContent = "";
+            for (const kn of keepNodes) el.appendChild(kn);
+            labelSlot.textContent = textParts.join(" ");
+            el.appendChild(labelSlot);
+          }
+          if (!el.dataset.defaultLabel) {
+            el.dataset.defaultLabel = labelSlot.textContent || "";
+          }
+        }
+        return labelSlot;
+      }
+
+      /**
+       * Non-destructive button state helper: updates disabled, aria-disabled,
+       * aria-busy, aria-pressed, data-busy, spinner, and label slot.
+       */
+      function setButtonState(el, opts) {
+        if (!el) return;
+        const options = opts || {};
+        const isBusy = Boolean(options.busy);
+        const isDisabled = Boolean(options.disabled || isBusy);
+        const hasPressed = typeof options.pressed === "boolean";
+
+        if (el.tagName === "BUTTON" || el.tagName === "INPUT" || el.tagName === "SELECT") {
+          el.disabled = isDisabled;
+        }
+        el.setAttribute("aria-disabled", isDisabled ? "true" : "false");
+        el.setAttribute("aria-busy", isBusy ? "true" : "false");
+        if (isBusy) {
+          el.dataset.busy = "1";
+        } else {
+          delete el.dataset.busy;
+        }
+        if (hasPressed) {
+          el.setAttribute("aria-pressed", options.pressed ? "true" : "false");
+        }
+
+        if (el.tagName !== "INPUT") {
+          const slot = captureButtonLabelSlot(el);
+          if (slot) {
+            if (typeof options.label === "string" && options.label.length > 0) {
+              slot.textContent = options.label;
+            } else if (!isBusy && el.dataset.defaultLabel && !slot.textContent) {
+              slot.textContent = el.dataset.defaultLabel;
+            }
+
+            let spinner = el.querySelector("[data-btn-spinner]");
+            if (isBusy) {
+              if (!spinner) {
+                spinner = document.createElement("span");
+                spinner.setAttribute("data-btn-spinner", "1");
+                spinner.className = "btn-spinner";
+                spinner.setAttribute("aria-hidden", "true");
+                el.insertBefore(spinner, slot);
+              }
+            } else if (spinner) {
+              spinner.remove();
+            }
+          }
+        } else if (typeof options.label === "string") {
+          el.value = options.label;
+        }
+      }
+
+      function acquireActionGuard(key, controlEl, busyLabel) {
+        if (inFlightActions.has(key)) {
+          return { acquired: false, release: function () {} };
+        }
+        inFlightActions.add(key);
+        if (controlEl) {
+          setButtonState(controlEl, { busy: true, disabled: true, label: busyLabel });
+        }
+
+        let released = false;
+        const timerId = window.setTimeout(function () {
+          release();
+        }, ACTION_GUARD_TTL_MS);
+        inFlightTimers.set(key, timerId);
+
+        function release() {
+          if (released) return;
+          released = true;
+          const t = inFlightTimers.get(key);
+          if (t !== undefined) {
+            window.clearTimeout(t);
+            inFlightTimers.delete(key);
+          }
+          inFlightActions.delete(key);
+          if (controlEl && controlEl.isConnected) {
+            setButtonState(controlEl, {
+              busy: false,
+              disabled: false,
+              label: controlEl.dataset.defaultLabel || undefined
+            });
           }
         }
 
-        ghConfig = Object.assign({}, ghConfig, {
-          owner: nextOwner,
-          repo: nextRepo,
-          branch: nextBranch,
-          path: nextPath,
-          enabled: nextEnabled,
-          token: nextToken,
-          syncConfigWithRemote: true,
-          updatedAt: Math.max(remoteTs, Date.now())
-        });
-        saveGhConfig();
-        return { applied: true, tokenSkipped };
+        return { acquired: true, release: release };
       }
 
-      function hasGitHubConfig() {
+      function applyAdminGating() {
+        const isAdmin = isAdminUser();
+        const gated = document.querySelectorAll("[data-admin-only='true']");
+        gated.forEach(function (node) {
+          if (isAdmin) {
+            node.hidden = false;
+            node.setAttribute("aria-hidden", "false");
+            if (node.tagName === "BUTTON" || node.tagName === "INPUT" || node.tagName === "SELECT") {
+              node.disabled = false;
+              node.setAttribute("aria-disabled", "false");
+            }
+          } else {
+            node.hidden = true;
+            node.setAttribute("aria-hidden", "true");
+            if (node.tagName === "BUTTON" || node.tagName === "INPUT" || node.tagName === "SELECT") {
+              node.disabled = true;
+              node.setAttribute("aria-disabled", "true");
+            }
+          }
+        });
+        if (!isAdmin && activeTab === "admin") {
+          activeTab = "lessons";
+        }
+      }
+
+      // =========================================================================
+      // GitHub Contents API Sync (Initial-Pull, 10s Auto-Sync, SHA Retry, 409 Purge)
+      // =========================================================================
+      function hasGitHubRepoConfig() {
         return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path);
       }
 
       function isAutoSyncEnabled() {
-        return hasGitHubConfig() && ghConfig.enabled !== false;
-      }
-
-      function saveGhConfig() {
-        try {
-          localStorage.setItem(STORAGE_GH_KEY, JSON.stringify(ghConfig));
-        } catch (_e) {}
-      }
-
-      function hasGitHubConfig() {
-        return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path);
-      }
-
-      function mergeStates(localState, remoteState, options) {
-        const forceRemote = Boolean(options && options.forceRemote);
-        const classes = forceRemote
-          ? Object.assign({}, localState.classes, remoteState.classes)
-          : Object.assign({}, remoteState.classes, localState.classes);
-
-        const users = Object.assign({}, localState.users);
-        for (const [k, u] of Object.entries(remoteState.users || {})) {
-          const prev = users[k];
-          if (!prev) {
-            users[k] = u;
-          } else {
-            users[k] = {
-              username: k,
-              role: forceRemote ? (u.role || prev.role) : (u.role === "admin" || prev.role === "admin" ? "admin" : u.role || prev.role),
-              bonusPoints: forceRemote
-                ? (Number(u.bonusPoints) || 0)
-                : Math.max(Number(prev.bonusPoints) || 0, Number(u.bonusPoints) || 0),
-              completed: forceRemote
-                ? Object.assign({}, u.completed)
-                : Object.assign({}, prev.completed, u.completed),
-              classIds: Array.from(new Set([].concat(prev.classIds || [], u.classIds || [])))
-            };
-          }
-        }
-
-        const queue = forceRemote ? (remoteState.queue || []) : ((localState.queue && localState.queue.length > 0) ? localState.queue : (remoteState.queue || []));
-        const remoteTs = Number(remoteState.updatedAt) || 0;
-        const localTs = Number(localState.updatedAt) || 0;
-        const useRemoteCurriculum = forceRemote || remoteTs >= localTs;
-        const curriculum = useRemoteCurriculum
-          ? normalizeCurriculum(remoteState.curriculum)
-          : normalizeCurriculum(localState.curriculum);
-        const syncConfig = remoteState.syncConfig && typeof remoteState.syncConfig === "object"
-          ? remoteState.syncConfig
-          : (localState.syncConfig || null);
-
-        return {
-          updatedAt: forceRemote ? Math.max(remoteTs, Date.now()) : Math.max(localTs, remoteTs),
-          classes,
-          users,
-          queue,
-          curriculum,
-          syncConfig
-        };
+        return Boolean(ghConfig.enabled && hasGitHubRepoConfig());
       }
 
       function formatHttpDiagnostic(status, rawText) {
         const parsed = safeJsonParse(rawText, null);
-        const msg = parsed && parsed.message ? parsed.message : String(rawText || "").slice(0, 140);
+        const msg = parsed && parsed.message ? parsed.message : String(rawText || "").slice(0, 180);
         if (status === 403) return "GitHub 403: Zugriff verweigert (PAT-Rechte 'Contents: Read & Write', Repo-Freigabe oder Branch-Protection prüfen) – " + msg;
         if (status === 404) return "GitHub 404: Repo, Branch oder Datei-Pfad nicht gefunden – " + msg;
         if (status === 409 || status === 422) return "GitHub " + status + ": SHA-Konflikt / Validierung – " + msg;
         return "GitHub HTTP " + status + ": " + msg;
       }
 
-      function decodeGitHubBase64Utf8(base64) {
-        if (typeof base64 !== "string") return "";
-        const cleanB64 = base64.replace(/\s+/g, "");
-        if (!cleanB64) return "";
-        const binary = atob(cleanB64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        return new TextDecoder("utf-8").decode(bytes);
+      function isPushProtectionError(status, rawText) {
+        if (status !== 409 && status !== 422) return false;
+        const combined = String(rawText || "").toLowerCase();
+        return (
+          combined.includes("secret detected") ||
+          combined.includes("rule violations") ||
+          combined.includes("push protection") ||
+          combined.includes("secret scanning")
+        );
+      }
+
+      function sleepBackoff(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      function buildContentsUrl() {
+        const owner = encodeURIComponent(String(ghConfig.owner || "").trim());
+        const repo = encodeURIComponent(String(ghConfig.repo || "").trim());
+        const branch = encodeURIComponent(String(ghConfig.branch || "main").trim() || "main");
+        const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
+        const ts = Date.now();
+        return "https://api.github.com/repos/" + owner + "/" + repo + "/contents/" + cleanPath + "?ref=" + branch + "&_ts=" + ts;
       }
 
       async function ghPullState() {
-        if (!hasGitHubConfig()) return null;
-        const branch = encodeURIComponent(ghConfig.branch || "main");
-        const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
-        const path = cleanPath.split("/").map(encodeURIComponent).join("/");
-        const cacheBust = "_ts=" + Date.now();
-        const url = "https://api.github.com/repos/" + encodeURIComponent(ghConfig.owner) + "/" + encodeURIComponent(ghConfig.repo) + "/contents/" + path + "?ref=" + branch + "&" + cacheBust;
+        if (!hasGitHubRepoConfig()) return null;
         const headers = { Accept: "application/vnd.github+json" };
-        if (ghConfig.token && ghConfig.token.trim()) {
-          headers.Authorization = "Bearer " + ghConfig.token.trim();
+        if (ghConfig.token) {
+          headers.Authorization = "Bearer " + ghConfig.token;
         }
-
-        const res = await fetch(url, { headers, cache: "no-store" });
+        const res = await fetch(buildContentsUrl(), { headers: headers, cache: "no-store" });
         const rawText = await res.text();
-        if (res.status === 404) return null;
-        if (!res.ok) throw new Error(formatHttpDiagnostic(res.status, rawText));
-
-        const meta = safeJsonParse(rawText, null);
-        if (!meta || Array.isArray(meta) || typeof meta !== "object") return null;
-        ghRemoteSha = meta.sha || null;
-
-        if (!meta.content) return null;
-        const decoded = decodeGitHubBase64Utf8(meta.content);
-        if (!decoded.trim()) return null;
-        const remoteJson = safeJsonParse(decoded, null);
-        if (!remoteJson || typeof remoteJson !== "object") return null;
-        const normalized = normalizeState(remoteJson);
-        if (remoteJson.syncConfig && typeof remoteJson.syncConfig === "object") {
-          normalized.syncConfig = remoteJson.syncConfig;
+        if (res.status === 404) {
+          ghRemoteSha = "";
+          return null;
         }
-        return normalized;
+        if (!res.ok) {
+          throw new Error(formatHttpDiagnostic(res.status, rawText));
+        }
+        const meta = safeJsonParse(rawText, null);
+        if (!meta || Array.isArray(meta) || !meta.content) return null;
+        ghRemoteSha = String(meta.sha || "");
+        const decoded = decodeGitHubContent(meta.content);
+        if (!decoded.trim()) return null;
+        const remoteObj = safeJsonParse(decoded, null);
+        if (!remoteObj || typeof remoteObj !== "object") return null;
+        return stripSecrets(remoteObj);
       }
 
-      function encodeUtf8Base64(text) {
-        const bytes = new TextEncoder().encode(text);
-        let bin = "";
-        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        return btoa(bin);
+      function mergeRemoteState(remoteState, forceRemote) {
+        if (!remoteState || typeof remoteState !== "object") return;
+        const remoteTs = Number(remoteState.updatedAt) || 0;
+        const localTs = Number(state.updatedAt) || 0;
+        const shouldReplace = Boolean(forceRemote || remoteTs > localTs);
+
+        if (remoteState.syncConfig && typeof remoteState.syncConfig === "object") {
+          const safeRemoteCfg = stripSecrets(remoteState.syncConfig);
+          if (ghConfig.syncConfigWithRemote || forceRemote) {
+            const cfgTs = Number(safeRemoteCfg.updatedAt) || 0;
+            if (forceRemote || cfgTs > (Number(ghConfig.updatedAt) || 0)) {
+              ghConfig = Object.assign({}, ghConfig, {
+                owner: String(safeRemoteCfg.owner || ghConfig.owner || "").trim(),
+                repo: String(safeRemoteCfg.repo || ghConfig.repo || "").trim(),
+                branch: String(safeRemoteCfg.branch || ghConfig.branch || "main").trim() || "main",
+                path: String(safeRemoteCfg.path || ghConfig.path || "data/board.json").trim() || "data/board.json",
+                enabled: safeRemoteCfg.enabled !== false,
+                updatedAt: Math.max(cfgTs, Date.now())
+              });
+              saveGhConfig();
+            }
+          }
+        }
+
+        if (shouldReplace) {
+          if (remoteState.curriculum && remoteState.curriculum.apps) {
+            state.curriculum = remoteState.curriculum;
+          }
+          if (remoteState.users && typeof remoteState.users === "object") {
+            state.users = Object.assign({}, state.users, remoteState.users);
+          }
+          if (Array.isArray(remoteState.classes)) {
+            state.classes = remoteState.classes;
+          }
+          if (remoteState.activeApp && state.curriculum.apps[remoteState.activeApp]) {
+            state.activeApp = remoteState.activeApp;
+          }
+          state.updatedAt = Math.max(remoteTs, localTs);
+          if (forceRemote) {
+            state.queue = [];
+          }
+          savePersistence();
+        }
+      }
+
+      async function pullAndApplyRemote(forceRemote) {
+        if (!hasGitHubRepoConfig()) return null;
+        const remote = await ghPullState();
+        if (remote) {
+          mergeRemoteState(remote, Boolean(forceRemote));
+          updateUI();
+        }
+        return remote;
       }
 
       async function ghPushWithRetry(attempt, options) {
-        if (!hasGitHubConfig() || !ghConfig.token) {
-          throw new Error("GitHub Owner, Repo, Pfad oder Token fehlt.");
+        const opts = options || {};
+        const retryCount = Number(attempt) || 0;
+        if (!hasGitHubRepoConfig()) {
+          throw new Error("GitHub Owner, Repo oder Pfad fehlt.");
         }
-        if (attempt === 0) {
-          await ghPullState().catch(() => null);
+        if (!ghConfig.token) {
+          throw new Error("Kein lokales PAT gesetzt – Push übersprungen.");
         }
-        const includeConfig = Boolean((options && options.includeConfig) || ghConfig.syncConfigWithRemote);
-        const snapshot = Object.assign({}, state, {
-          updatedAt: Date.now(),
-          syncConfig: includeConfig ? buildRemoteSyncConfigBlock() : null
-        });
 
-        const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
-        const path = cleanPath.split("/").map(encodeURIComponent).join("/");
-        const url = "https://api.github.com/repos/" + encodeURIComponent(ghConfig.owner) + "/" + encodeURIComponent(ghConfig.repo) + "/contents/" + path;
-        const payload = {
-          message: "Mathy sync " + new Date().toISOString(),
-          content: encodeUtf8Base64(JSON.stringify(snapshot, null, 2)),
-          branch: ghConfig.branch || "main"
+        const includeConfig = Boolean(opts.includeConfig || ghConfig.syncConfigWithRemote);
+        const payloadObj = sanitizeSyncPayload(state, includeConfig);
+        if (containsSecretPattern(payloadObj)) {
+          throw new Error("Sicherheits-Guard: Secret im Sync-Payload erkannt und blockiert.");
+        }
+
+        const jsonBody = JSON.stringify(payloadObj, null, 2);
+        const putBody = {
+          message: "Mathy sync (" + new Date().toISOString() + ")",
+          content: encodeUtf8Base64(jsonBody),
+          branch: String(ghConfig.branch || "main").trim() || "main"
         };
-        if (ghRemoteSha) payload.sha = ghRemoteSha;
+        if (ghRemoteSha) {
+          putBody.sha = ghRemoteSha;
+        }
+
+        const owner = encodeURIComponent(String(ghConfig.owner || "").trim());
+        const repo = encodeURIComponent(String(ghConfig.repo || "").trim());
+        const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
+        const url = "https://api.github.com/repos/" + owner + "/" + repo + "/contents/" + cleanPath;
 
         const res = await fetch(url, {
           method: "PUT",
           headers: {
             Accept: "application/vnd.github+json",
-            Authorization: "Bearer " + ghConfig.token.trim(),
+            Authorization: "Bearer " + ghConfig.token,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(putBody)
         });
         const rawText = await res.text();
-        if ((res.status === 409 || res.status === 422) && attempt < 2) {
-          ghRemoteSha = null;
-          await ghPullState().catch(() => null);
-          return ghPushWithRetry(attempt + 1, options);
-        }
-        if (!res.ok) {
-          throw new Error(formatHttpDiagnostic(res.status, rawText));
-        }
-        const body = safeJsonParse(rawText, null);
-        if (body && body.content && body.content.sha) {
-          ghRemoteSha = body.content.sha;
-        }
-        return true;
-      }
 
-      function updateSyncPill(mode, text) {
-        const pill = document.getElementById("syncStatusPill");
-        const btn = document.getElementById("syncNowBtn");
-        const qLen = (state.queue && state.queue.length) || 0;
-        const label = text || (qLen > 0 ? "Sync · Queue (" + qLen + ")" : "Sync");
-        if (pill) {
-          pill.textContent = label;
-          pill.className = "pill " + (mode || (qLen > 0 ? "warn" : "ok"));
-        }
-        if (btn) {
-          setButtonState(btn, { label: qLen > 0 ? "Sync · Queue (" + qLen + ")" : "Sync" });
-        }
-        const kpiQueue = document.getElementById("kpiQueue");
-        if (kpiQueue) kpiQueue.textContent = String(qLen);
-      }
-
-      async function pullAndApplyRemote(forceRemote) {
-        if (!hasGitHubConfig()) {
-          updateSyncPill("warn", "Sync (lokal)");
-          if (isAdminUser()) setFeedback("ghFeedback", "Pull übersprungen: Owner, Repo oder Pfad fehlt.", true);
-          return null;
-        }
-        const remote = await ghPullState();
-        if (!remote) {
-          updateSyncPill("warn", "Sync (leer/404)");
-          if (isAdminUser()) setFeedback("ghFeedback", "Pull: Remote-Datei nicht gefunden oder leer.", true);
-          return null;
-        }
-        state = mergeStates(state, remote, { forceRemote: Boolean(forceRemote) });
-        const cfgResult = applyRemoteSyncConfigIfAllowed(remote, { forceApply: Boolean(forceRemote) });
-        savePersistence();
-        updateUI();
-        updateSyncPill("ok");
-        const shaShort = ghRemoteSha ? String(ghRemoteSha).slice(0, 7) : "neu";
-        if (isAdminUser()) {
-          let msg = "Pull OK (SHA " + shaShort + ").";
-          if (cfgResult.applied) {
-            msg += cfgResult.tokenSkipped
-              ? " Sync-Config übernommen (Remote-Token wegen Schutz nicht überschrieben)."
-              : " Sync-Config & Token übernommen.";
-          } else if (cfgResult.notice) {
-            msg += " " + cfgResult.notice;
+        if (res.ok) {
+          const parsed = safeJsonParse(rawText, null);
+          if (parsed && parsed.content && parsed.content.sha) {
+            ghRemoteSha = String(parsed.content.sha);
           }
-          setFeedback("ghFeedback", msg, Boolean(cfgResult.tokenSkipped));
+          lastSyncError = "";
+          return parsed;
         }
-        return remote;
+
+        if (isPushProtectionError(res.status, rawText)) {
+          state.queue = [];
+          if (state.syncConfig) state.syncConfig = stripSecrets(state.syncConfig);
+          savePersistence();
+          const diag = "Auto-Sync: " + formatHttpDiagnostic(res.status, rawText) + " – Queue geleert (Token bleiben strikt lokal).";
+          lastSyncError = diag;
+          throw new Error(diag);
+        }
+
+        if ((res.status === 409 || res.status === 422) && retryCount < 2) {
+          await sleepBackoff(350 * (retryCount + 1));
+          const remote = await ghPullState();
+          if (remote) mergeRemoteState(remote, false);
+          return ghPushWithRetry(retryCount + 1, opts);
+        }
+
+        const diag = formatHttpDiagnostic(res.status, rawText);
+        lastSyncError = diag;
+        throw new Error(diag);
       }
 
       async function syncNow(forcePush) {
-        if (!hasGitHubConfig()) {
-          updateSyncPill("warn", "Sync (lokal)");
+        if (syncInFlight) return;
+        if (!hasGitHubRepoConfig()) {
+          setSyncStatus("Sync · Lokal", "");
           return;
         }
-        updateSyncPill("warn", "Sync...");
+        syncInFlight = true;
+        setSyncStatus("Sync · Läuft...", "warn");
         try {
-          const remote = await pullAndApplyRemote(false);
-          if (ghConfig.token && (forcePush || (state.queue && state.queue.length > 0) || state.updatedAt > (remote ? remote.updatedAt : 0))) {
-            await ghPushWithRetry(0);
-            state.queue = [];
-            savePersistence();
+          state.queue = sanitizeOutboxQueue(state.queue);
+          if (state.queue.length > 0 || forcePush) {
+            if (ghConfig.token) {
+              await ghPushWithRetry(0);
+              state.queue = [];
+              savePersistence();
+            } else {
+              await pullAndApplyRemote(false);
+            }
+          } else {
+            await pullAndApplyRemote(false);
           }
-          updateSyncPill("ok");
+          setSyncStatus(state.queue.length > 0 ? "Sync · Queue (" + state.queue.length + ")" : "Sync · OK", "ok");
         } catch (err) {
-          state.queue = Array.isArray(state.queue) ? state.queue : [];
-          state.queue.push({ at: Date.now(), reason: String(err && err.message ? err.message : err) });
-          savePersistence();
-          updateSyncPill("err");
-          setFeedback("globalFeedback", err && err.message ? err.message : String(err), true);
-          if (isAdminUser()) setFeedback("ghFeedback", err && err.message ? err.message : String(err), true);
-          throw err;
+          const msg = (err && err.message) ? err.message : String(err);
+          setSyncStatus("Sync · Fehler", "err");
+          setFeedback("globalFeedback", msg, true);
+          if (isAdminUser()) setFeedback("ghFeedback", msg, true);
+        } finally {
+          syncInFlight = false;
+          updateKpis();
         }
       }
 
-      async function autoSyncTick() {
-        if (syncInFlight || document.hidden) return;
-        if (!isAutoSyncEnabled()) return;
-        syncInFlight = true;
-        try {
-          const remote = await pullAndApplyRemote(false);
-          if (remote && ghConfig.token && state.queue && state.queue.length > 0) {
-            await ghPushWithRetry(0);
-            state.queue = [];
-            savePersistence();
-          }
-          updateSyncPill("ok");
-        } catch (err) {
-          updateSyncPill("err");
-          if (isAdminUser()) {
-            setFeedback("ghFeedback", "Auto-Sync: " + (err && err.message ? err.message : String(err)), true);
-          }
-        } finally {
-          syncInFlight = false;
+      function stopAutoSync() {
+        if (syncTimerId !== null) {
+          window.clearInterval(syncTimerId);
+          syncTimerId = null;
         }
       }
 
       function startAutoSync() {
         stopAutoSync();
-        syncTimerId = setInterval(() => {
-          void autoSyncTick();
+        syncTimerId = window.setInterval(function () {
+          if (document.hidden || syncInFlight) return;
+          if (!isAutoSyncEnabled()) return;
+          void syncNow(false);
         }, SYNC_INTERVAL_MS);
       }
 
-      function stopAutoSync() {
-        if (syncTimerId !== null) {
-          clearInterval(syncTimerId);
-          syncTimerId = null;
-        }
-      }
-
-      // Rendering
-      function renderTopbarAuth() {
-        const user = getCurrentUser();
-        const pill = document.getElementById("sessionUserPill");
-        const loginBtn = document.getElementById("loginBtn");
-        const regBtn = document.getElementById("registerBtn");
-        const logoutBtn = document.getElementById("logoutBtn");
-        if (user) {
-          pill.textContent = user.username + " (" + user.role + ")";
-          setButtonState(loginBtn, { hidden: true, disabled: true });
-          setButtonState(regBtn, { hidden: true, disabled: true });
-          setButtonState(logoutBtn, { hidden: false, disabled: false });
-        } else {
-          pill.textContent = "Gast";
-          setButtonState(loginBtn, { hidden: false, disabled: false });
-          setButtonState(regBtn, { hidden: false, disabled: false });
-          setButtonState(logoutBtn, { hidden: true, disabled: true });
-        }
-      }
-
-      function renderTabsAndApps() {
-        const isAdmin = isAdminUser();
-        ensureValidCurriculumSelection();
-        if (!isAdmin && session.activeTab === "admin") {
-          session.activeTab = "lessons";
-        }
-        document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
-          const isCtrl = el.tagName === "BUTTON" || el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "LABEL";
-          if (isCtrl) {
-            setButtonState(el, { hidden: !isAdmin, disabled: !isAdmin });
-          } else {
-            el.hidden = !isAdmin;
-            el.setAttribute("aria-hidden", isAdmin ? "false" : "true");
-          }
-        });
-
-        const switcher = document.getElementById("appSwitcherNav");
-        if (switcher) {
-          switcher.textContent = "";
-          for (const app of getSortedApps(isAdmin)) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "btn";
-            btn.dataset.action = "switch-app";
-            btn.dataset.appId = app.id;
-            setButtonState(btn, {
-              pressed: app.id === session.activeApp,
-              disabled: false,
-              label: app.name + (app.active === false ? " (aus)" : "")
-            });
-            switcher.appendChild(btn);
-          }
-        }
-
-        document.querySelectorAll('[data-action="switch-tab"]').forEach(btn => {
-          if (btn.dataset.tab === "admin" && !isAdmin) return;
-          setButtonState(btn, { pressed: btn.dataset.tab === session.activeTab, disabled: false });
-        });
-
-        document.querySelectorAll("[data-panel]").forEach(panel => {
-          const active = panel.dataset.panel === session.activeTab && (panel.dataset.panel !== "admin" || isAdmin);
-          panel.hidden = !active;
-          panel.setAttribute("aria-hidden", active ? "false" : "true");
-        });
-      }
-
-      function renderDashboard() {
-        const user = getCurrentUser();
-        const pts = user ? computePoints(user) : 0;
-        const doneCount = user && user.completed ? Object.values(user.completed).filter(Boolean).length : 0;
-        document.getElementById("kpiPoints").textContent = String(pts);
-        document.getElementById("kpiCompleted").textContent = String(doneCount);
-        document.getElementById("kpiClasses").textContent = String(Object.keys(state.classes || {}).length);
-        document.getElementById("kpiQueue").textContent = String((state.queue && state.queue.length) || 0);
-        document.getElementById("dashboardSubtitle").textContent = user
-          ? "Angemeldet als " + user.username + " (" + user.role + ") · Auto-Sync alle 10s"
-          : "Gast-Ansicht · Bitte einloggen für Fortschritt & Klassen";
-      }
-
-      function renderLessons() {
-        ensureValidCurriculumSelection();
-        const appsObj = state.curriculum.apps;
-        const app = appsObj[session.activeApp] || Object.values(appsObj)[0];
-        const user = getCurrentUser();
-        const paths = getSortedPaths(app, false);
-        const pathBar = document.getElementById("pathSwitcherBar");
-        if (pathBar) {
-          pathBar.textContent = "";
-          for (const p of paths) {
-            const pBtn = document.createElement("button");
-            pBtn.type = "button";
-            pBtn.className = "btn";
-            pBtn.dataset.action = "switch-path";
-            pBtn.dataset.pathId = p.id;
-            setButtonState(pBtn, { pressed: p.id === session.activePath, disabled: false, label: p.title });
-            pathBar.appendChild(pBtn);
-          }
-        }
-        const currentPath = (app && app.paths && app.paths[session.activePath]) || paths[0] || { id: "core", title: "Grundlagen", lessons: [] };
-        session.activePath = currentPath.id;
-        document.getElementById("appHeading").textContent = (app ? app.name : "Mathe") + " – " + currentPath.title;
-
-        const list = document.getElementById("lessonsList");
-        list.textContent = "";
-        const lessons = Array.isArray(currentPath.lessons) ? currentPath.lessons : [];
-        let doneCount = 0;
-
-        for (const lesson of lessons) {
-          const isDone = isLessonCompleted(user, app.id, currentPath.id, lesson.id);
-          if (isDone) doneCount += 1;
-
-          const card = document.createElement("article");
-          card.className = "lesson-card" + (isDone ? " done" : "");
-
-          const top = document.createElement("div");
-          top.className = "card-header";
-          top.style.marginBottom = "0";
-
-          const h = document.createElement("h3");
-          h.textContent = lesson.title;
-          const b = document.createElement("span");
-          b.className = "badge";
-          b.textContent = (Number(lesson.points) || 50) + " Pkt · " + (lesson.type || "practice");
-          top.appendChild(h);
-          top.appendChild(b);
-          card.appendChild(top);
-
-          if (lesson.prompt) {
-            const p = document.createElement("p");
-            p.className = "muted";
-            p.textContent = "Aufgabe: " + lesson.prompt;
-            card.appendChild(p);
-          }
-          if (lesson.hint) {
-            const hint = document.createElement("p");
-            hint.className = "muted";
-            hint.textContent = "Hinweis: " + lesson.hint;
-            card.appendChild(hint);
-          }
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn " + (isDone ? "btn-success" : "btn-primary");
-          btn.dataset.action = "toggle-lesson";
-          btn.dataset.appId = app.id;
-          btn.dataset.pathId = currentPath.id;
-          btn.dataset.lessonId = lesson.id;
-          setButtonState(btn, { pressed: isDone, disabled: false, label: isDone ? "Abgeschlossen" : "Als erledigt markieren" });
-          card.appendChild(btn);
-          list.appendChild(card);
-        }
-
-        document.getElementById("appProgressLabel").textContent = doneCount + " / " + lessons.length + " Lektionen abgeschlossen";
-      }
-
-      function renderClasses() {
-        const wrap = document.getElementById("classesWrap");
-        if (!wrap) return;
-        wrap.textContent = "";
-        const user = getCurrentUser();
-        const classes = Object.values(state.classes || {});
-        if (classes.length === 0) {
-          wrap.innerHTML = '<p class="muted">Noch keine Klassen vorhanden.</p>';
-          return;
-        }
-
-        const tableWrap = document.createElement("div");
-        tableWrap.className = "table-wrap";
-        const table = document.createElement("table");
-        table.innerHTML = "<thead><tr><th>Klasse</th><th>Mitglieder</th><th>Aktionen</th></tr></thead>";
-        const tbody = document.createElement("tbody");
-
-        for (const cls of classes) {
-          const tr = document.createElement("tr");
-          const tdName = document.createElement("td");
-          if (session.editingClassId === cls.id) {
-            const inp = document.createElement("input");
-            inp.type = "text";
-            inp.id = "inlineRenameClass-" + cls.id;
-            inp.value = cls.name;
-            inp.maxLength = 50;
-            tdName.appendChild(inp);
-          } else {
-            tdName.textContent = cls.name;
-          }
-
-          const tdMembers = document.createElement("td");
-          tdMembers.textContent = String((cls.members || []).length);
-
-          const tdAct = document.createElement("td");
-          const row = document.createElement("div");
-          row.className = "row-actions";
-
-          if (session.editingClassId === cls.id) {
-            const saveBtn = document.createElement("button");
-            saveBtn.type = "button";
-            saveBtn.className = "btn btn-success";
-            saveBtn.dataset.action = "save-rename-class";
-            saveBtn.dataset.classId = cls.id;
-            saveBtn.textContent = "Speichern";
-            const cancelBtn = document.createElement("button");
-            cancelBtn.type = "button";
-            cancelBtn.className = "btn";
-            cancelBtn.dataset.action = "cancel-rename-class";
-            cancelBtn.textContent = "Abbrechen";
-            row.appendChild(saveBtn);
-            row.appendChild(cancelBtn);
-          } else {
-            const renBtn = document.createElement("button");
-            renBtn.type = "button";
-            renBtn.className = "btn";
-            renBtn.dataset.action = "start-rename-class";
-            renBtn.dataset.classId = cls.id;
-            renBtn.textContent = "Umbenennen";
-            row.appendChild(renBtn);
-          }
-
-          if (user) {
-            const isMember = Array.isArray(cls.members) && cls.members.includes(user.username);
-            const joinBtn = document.createElement("button");
-            joinBtn.type = "button";
-            joinBtn.className = "btn btn-primary";
-            joinBtn.dataset.action = isMember ? "leave-class" : "join-class";
-            joinBtn.dataset.classId = cls.id;
-            joinBtn.textContent = isMember ? "Verlassen" : "Beitreten";
-            row.appendChild(joinBtn);
-          }
-
-          if (isAdminUser()) {
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "btn btn-danger";
-            delBtn.dataset.action = "delete-class";
-            delBtn.dataset.classId = cls.id;
-            delBtn.dataset.adminOnly = "true";
-            delBtn.textContent = "Löschen";
-            row.appendChild(delBtn);
-          }
-
-          tdAct.appendChild(row);
-          tr.appendChild(tdName);
-          tr.appendChild(tdMembers);
-          tr.appendChild(tdAct);
-          tbody.appendChild(tr);
-        }
-
-        table.appendChild(tbody);
-        tableWrap.appendChild(table);
-        wrap.appendChild(tableWrap);
-      }
-
-      function renderLeaderboard() {
-        const sel = document.getElementById("leaderboardClassFilter");
-        const wrap = document.getElementById("leaderboardWrap");
-        if (!sel || !wrap) return;
-
-        const prevVal = session.leaderboardClass || "";
-        sel.textContent = "";
-        const optAll = document.createElement("option");
-        optAll.value = "";
-        optAll.textContent = "Alle Klassen";
-        sel.appendChild(optAll);
-
-        for (const cls of Object.values(state.classes || {})) {
-          const o = document.createElement("option");
-          o.value = cls.id;
-          o.textContent = cls.name;
-          if (cls.id === prevVal) o.selected = true;
-          sel.appendChild(o);
-        }
-
-        const filterCls = sel.value;
-        const rows = Object.values(state.users || {})
-          .filter(u => !filterCls || (Array.isArray(u.classIds) && u.classIds.includes(filterCls)))
-          .map(u => ({ username: u.username, role: u.role, points: computePoints(u) }))
-          .sort((a, b) => b.points - a.points || a.username.localeCompare(b.username));
-
-        wrap.textContent = "";
-        const tableWrap = document.createElement("div");
-        tableWrap.className = "table-wrap";
-        const table = document.createElement("table");
-        table.innerHTML = "<thead><tr><th>#</th><th>Benutzer</th><th>Rolle</th><th>Punkte</th></tr></thead>";
-        const tbody = document.createElement("tbody");
-        rows.forEach((r, i) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = "<td>" + (i + 1) + "</td><td></td><td></td><td>" + r.points + "</td>";
-          tr.children[1].textContent = r.username;
-          tr.children[2].textContent = r.role;
-          tbody.appendChild(tr);
-        });
-        table.appendChild(tbody);
-        tableWrap.appendChild(table);
-        wrap.appendChild(tableWrap);
-      }
-
-      function renderCurriculumAdmin() {
-        if (!isAdminUser()) return;
-        ensureValidCurriculumSelection();
-
-        const apps = getSortedApps(true);
-        const appCountEl = document.getElementById("adminAppCount");
-        if (appCountEl) appCountEl.textContent = apps.length + " Apps";
-
-        const appsWrap = document.getElementById("adminAppsWrap");
-        if (appsWrap) {
-          appsWrap.textContent = "";
-          const tableWrap = document.createElement("div");
-          tableWrap.className = "table-wrap";
-          const table = document.createElement("table");
-          table.innerHTML = "<thead><tr><th>App</th><th>Status</th><th>Pfade</th><th>Aktionen</th></tr></thead>";
-          const tbody = document.createElement("tbody");
-
-          for (const app of apps) {
-            const tr = document.createElement("tr");
-            const tdName = document.createElement("td");
-            const nameInput = document.createElement("input");
-            nameInput.type = "text";
-            nameInput.id = "appRenameInput-" + app.id;
-            nameInput.value = app.name;
-            nameInput.maxLength = 40;
-            tdName.appendChild(nameInput);
-
-            const tdStatus = document.createElement("td");
-            tdStatus.textContent = app.active !== false ? "Aktiv" : "Inaktiv";
-
-            const tdPaths = document.createElement("td");
-            tdPaths.textContent = String(Object.keys(app.paths || {}).length);
-
-            const tdAct = document.createElement("td");
-            const row = document.createElement("div");
-            row.className = "row-actions";
-
-            const selBtn = document.createElement("button");
-            selBtn.type = "button";
-            selBtn.className = "btn";
-            selBtn.dataset.action = "admin-select-app";
-            selBtn.dataset.appId = app.id;
-            selBtn.dataset.adminOnly = "true";
-            setButtonState(selBtn, { pressed: session.adminAppId === app.id, label: "Auswählen" });
-
-            const renBtn = document.createElement("button");
-            renBtn.type = "button";
-            renBtn.className = "btn btn-primary";
-            renBtn.dataset.action = "admin-rename-app";
-            renBtn.dataset.appId = app.id;
-            renBtn.dataset.adminOnly = "true";
-            renBtn.textContent = "Umbenennen";
-
-            const togBtn = document.createElement("button");
-            togBtn.type = "button";
-            togBtn.className = "btn";
-            togBtn.dataset.action = "admin-toggle-app";
-            togBtn.dataset.appId = app.id;
-            togBtn.dataset.adminOnly = "true";
-            togBtn.textContent = app.active !== false ? "Deaktivieren" : "Aktivieren";
-
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "btn btn-danger";
-            delBtn.dataset.action = "admin-delete-app";
-            delBtn.dataset.appId = app.id;
-            delBtn.dataset.adminOnly = "true";
-            setButtonState(delBtn, { disabled: apps.length <= 1, label: "Löschen" });
-
-            row.appendChild(selBtn);
-            row.appendChild(renBtn);
-            row.appendChild(togBtn);
-            row.appendChild(delBtn);
-            tdAct.appendChild(row);
-
-            tr.appendChild(tdName);
-            tr.appendChild(tdStatus);
-            tr.appendChild(tdPaths);
-            tr.appendChild(tdAct);
-            tbody.appendChild(tr);
-          }
-          table.appendChild(tbody);
-          tableWrap.appendChild(table);
-          appsWrap.appendChild(tableWrap);
-        }
-
-        const selectedApp = state.curriculum.apps[session.adminAppId] || apps[0];
-        document.getElementById("adminSelectedAppLabel").textContent = "App: " + (selectedApp ? selectedApp.name : "-");
-        const paths = getSortedPaths(selectedApp, true);
-
-        const pathsWrap = document.getElementById("adminPathsWrap");
-        if (pathsWrap) {
-          pathsWrap.textContent = "";
-          const tableWrap = document.createElement("div");
-          tableWrap.className = "table-wrap";
-          const table = document.createElement("table");
-          table.innerHTML = "<thead><tr><th>Pfad</th><th>Status</th><th>Lektionen</th><th>Aktionen</th></tr></thead>";
-          const tbody = document.createElement("tbody");
-
-          paths.forEach((p, idx) => {
-            const tr = document.createElement("tr");
-            const tdTitle = document.createElement("td");
-            const input = document.createElement("input");
-            input.type = "text";
-            input.id = "pathRenameInput-" + p.id;
-            input.value = p.title;
-            input.maxLength = 60;
-            tdTitle.appendChild(input);
-
-            const tdSt = document.createElement("td");
-            tdSt.textContent = p.active !== false ? "Aktiv" : "Inaktiv";
-
-            const tdCnt = document.createElement("td");
-            tdCnt.textContent = String((p.lessons || []).length);
-
-            const tdAct = document.createElement("td");
-            const row = document.createElement("div");
-            row.className = "row-actions";
-
-            const selBtn = document.createElement("button");
-            selBtn.type = "button";
-            selBtn.className = "btn";
-            selBtn.dataset.action = "admin-select-path";
-            selBtn.dataset.pathId = p.id;
-            selBtn.dataset.adminOnly = "true";
-            setButtonState(selBtn, { pressed: session.adminPathId === p.id, label: "Auswählen" });
-
-            const renBtn = document.createElement("button");
-            renBtn.type = "button";
-            renBtn.className = "btn btn-primary";
-            renBtn.dataset.action = "admin-rename-path";
-            renBtn.dataset.pathId = p.id;
-            renBtn.dataset.adminOnly = "true";
-            renBtn.textContent = "Speichern";
-
-            const upBtn = document.createElement("button");
-            upBtn.type = "button";
-            upBtn.className = "btn";
-            upBtn.dataset.action = "admin-move-path";
-            upBtn.dataset.pathId = p.id;
-            upBtn.dataset.dir = "-1";
-            upBtn.dataset.adminOnly = "true";
-            setButtonState(upBtn, { disabled: idx === 0, label: "↑" });
-
-            const dnBtn = document.createElement("button");
-            dnBtn.type = "button";
-            dnBtn.className = "btn";
-            dnBtn.dataset.action = "admin-move-path";
-            dnBtn.dataset.pathId = p.id;
-            dnBtn.dataset.dir = "1";
-            dnBtn.dataset.adminOnly = "true";
-            setButtonState(dnBtn, { disabled: idx === paths.length - 1, label: "↓" });
-
-            const togBtn = document.createElement("button");
-            togBtn.type = "button";
-            togBtn.className = "btn";
-            togBtn.dataset.action = "admin-toggle-path";
-            togBtn.dataset.pathId = p.id;
-            togBtn.dataset.adminOnly = "true";
-            togBtn.textContent = p.active !== false ? "Aus" : "An";
-
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "btn btn-danger";
-            delBtn.dataset.action = "admin-delete-path";
-            delBtn.dataset.pathId = p.id;
-            delBtn.dataset.adminOnly = "true";
-            setButtonState(delBtn, { disabled: paths.length <= 1, label: "Löschen" });
-
-            row.appendChild(selBtn);
-            row.appendChild(renBtn);
-            row.appendChild(upBtn);
-            row.appendChild(dnBtn);
-            row.appendChild(togBtn);
-            row.appendChild(delBtn);
-            tdAct.appendChild(row);
-
-            tr.appendChild(tdTitle);
-            tr.appendChild(tdSt);
-            tr.appendChild(tdCnt);
-            tr.appendChild(tdAct);
-            tbody.appendChild(tr);
-          });
-          table.appendChild(tbody);
-          tableWrap.appendChild(table);
-          pathsWrap.appendChild(tableWrap);
-        }
-
-        const selectedPath = (selectedApp && selectedApp.paths && selectedApp.paths[session.adminPathId]) || paths[0];
-        document.getElementById("adminSelectedPathLabel").textContent = "Pfad: " + (selectedPath ? selectedPath.title : "-");
-        const lessons = Array.isArray(selectedPath && selectedPath.lessons) ? selectedPath.lessons : [];
-
-        const lessonsWrap = document.getElementById("adminLessonsWrap");
-        if (lessonsWrap) {
-          lessonsWrap.textContent = "";
-          const tableWrap = document.createElement("div");
-          tableWrap.className = "table-wrap";
-          const table = document.createElement("table");
-          table.innerHTML = "<thead><tr><th>Lektion</th><th>Typ</th><th>XP</th><th>Aufgabe / Lösung</th><th>Aktionen</th></tr></thead>";
-          const tbody = document.createElement("tbody");
-
-          lessons.forEach((l, idx) => {
-            const tr = document.createElement("tr");
-            const tdTitle = document.createElement("td");
-            const tInp = document.createElement("input");
-            tInp.type = "text";
-            tInp.id = "lessonTitle-" + l.id;
-            tInp.value = l.title;
-            tInp.maxLength = 70;
-            tdTitle.appendChild(tInp);
-
-            const tdType = document.createElement("td");
-            const typeSel = document.createElement("select");
-            typeSel.id = "lessonType-" + l.id;
-            for (const optVal of ["practice", "quiz", "challenge"]) {
-              const o = document.createElement("option");
-              o.value = optVal;
-              o.textContent = optVal;
-              if (l.type === optVal) o.selected = true;
-              typeSel.appendChild(o);
-            }
-            tdType.appendChild(typeSel);
-
-            const tdPts = document.createElement("td");
-            const pInp = document.createElement("input");
-            pInp.type = "number";
-            pInp.id = "lessonPoints-" + l.id;
-            pInp.min = "5";
-            pInp.max = "500";
-            pInp.step = "5";
-            pInp.value = String(Number(l.points) || 50);
-            pInp.style.width = "84px";
-            tdPts.appendChild(pInp);
-
-            const tdMeta = document.createElement("td");
-            const qInp = document.createElement("input");
-            qInp.type = "text";
-            qInp.id = "lessonPrompt-" + l.id;
-            qInp.value = l.prompt || "";
-            qInp.placeholder = "Frage";
-            const aInp = document.createElement("input");
-            aInp.type = "text";
-            aInp.id = "lessonAnswer-" + l.id;
-            aInp.value = l.answer || "";
-            aInp.placeholder = "Antwort";
-            aInp.style.marginTop = "4px";
-            tdMeta.appendChild(qInp);
-            tdMeta.appendChild(aInp);
-
-            const tdAct = document.createElement("td");
-            const row = document.createElement("div");
-            row.className = "row-actions";
-
-            const saveBtn = document.createElement("button");
-            saveBtn.type = "button";
-            saveBtn.className = "btn btn-primary";
-            saveBtn.dataset.action = "admin-save-lesson";
-            saveBtn.dataset.lessonId = l.id;
-            saveBtn.dataset.adminOnly = "true";
-            saveBtn.textContent = "Speichern";
-
-            const upBtn = document.createElement("button");
-            upBtn.type = "button";
-            upBtn.className = "btn";
-            upBtn.dataset.action = "admin-move-lesson";
-            upBtn.dataset.lessonId = l.id;
-            upBtn.dataset.dir = "-1";
-            upBtn.dataset.adminOnly = "true";
-            setButtonState(upBtn, { disabled: idx === 0, label: "↑" });
-
-            const dnBtn = document.createElement("button");
-            dnBtn.type = "button";
-            dnBtn.className = "btn";
-            dnBtn.dataset.action = "admin-move-lesson";
-            dnBtn.dataset.lessonId = l.id;
-            dnBtn.dataset.dir = "1";
-            dnBtn.dataset.adminOnly = "true";
-            setButtonState(dnBtn, { disabled: idx === lessons.length - 1, label: "↓" });
-
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "btn btn-danger";
-            delBtn.dataset.action = "admin-delete-lesson";
-            delBtn.dataset.lessonId = l.id;
-            delBtn.dataset.adminOnly = "true";
-            delBtn.textContent = "Löschen";
-
-            row.appendChild(saveBtn);
-            row.appendChild(upBtn);
-            row.appendChild(dnBtn);
-            row.appendChild(delBtn);
-            tdAct.appendChild(row);
-
-            tr.appendChild(tdTitle);
-            tr.appendChild(tdType);
-            tr.appendChild(tdPts);
-            tr.appendChild(tdMeta);
-            tr.appendChild(tdAct);
-            tbody.appendChild(tr);
-          });
-          table.appendChild(tbody);
-          tableWrap.appendChild(table);
-          lessonsWrap.appendChild(tableWrap);
-        }
-      }
-
-      function renderAdmin() {
-        if (!isAdminUser()) return;
-        document.getElementById("ghOwner").value = ghConfig.owner || "";
-        document.getElementById("ghRepo").value = ghConfig.repo || "";
-        document.getElementById("ghBranch").value = ghConfig.branch || "main";
-        document.getElementById("ghPath").value = ghConfig.path || "data/board.json";
-        document.getElementById("ghToken").value = ghConfig.token || "";
-        document.getElementById("ghEnabled").checked = ghConfig.enabled !== false;
-        document.getElementById("ghSyncConfigWithRemote").checked = Boolean(ghConfig.syncConfigWithRemote);
-        document.getElementById("ghAllowRemoteTokenOverwrite").checked = Boolean(ghConfig.allowRemoteTokenOverwrite);
-
-        renderCurriculumAdmin();
-
-        const usersWrap = document.getElementById("adminUsersWrap");
-        if (!usersWrap) return;
-        usersWrap.textContent = "";
-        const tableWrap = document.createElement("div");
-        tableWrap.className = "table-wrap";
-        const table = document.createElement("table");
-        table.innerHTML = "<thead><tr><th>Benutzer</th><th>Rolle</th><th>Bonus-XP</th><th>Gesamt</th><th>Aktionen</th></tr></thead>";
-        const tbody = document.createElement("tbody");
-
-        for (const u of Object.values(state.users || {})) {
-          const tr = document.createElement("tr");
-          const tdName = document.createElement("td");
-          tdName.textContent = u.username;
-
-          const tdRole = document.createElement("td");
-          const sel = document.createElement("select");
-          sel.id = "roleSelect-" + u.username;
-          for (const r of ["user", "teacher", "admin"]) {
-            const o = document.createElement("option");
-            o.value = r;
-            o.textContent = r;
-            if (u.role === r) o.selected = true;
-            sel.appendChild(o);
-          }
-          tdRole.appendChild(sel);
-
-          const tdBonus = document.createElement("td");
-          tdBonus.textContent = String(Number(u.bonusPoints) || 0);
-
-          const tdTotal = document.createElement("td");
-          tdTotal.textContent = String(computePoints(u));
-
-          const tdAct = document.createElement("td");
-          const row = document.createElement("div");
-          row.className = "row-actions";
-
-          const saveRoleBtn = document.createElement("button");
-          saveRoleBtn.type = "button";
-          saveRoleBtn.className = "btn";
-          saveRoleBtn.dataset.action = "admin-set-role";
-          saveRoleBtn.dataset.username = u.username;
-          saveRoleBtn.dataset.adminOnly = "true";
-          saveRoleBtn.textContent = "Rolle";
-
-          const plusBtn = document.createElement("button");
-          plusBtn.type = "button";
-          plusBtn.className = "btn btn-success";
-          plusBtn.dataset.action = "adjust-points";
-          plusBtn.dataset.username = u.username;
-          plusBtn.dataset.delta = "25";
-          plusBtn.dataset.adminOnly = "true";
-          plusBtn.textContent = "+25 XP";
-
-          row.appendChild(saveRoleBtn);
-          row.appendChild(plusBtn);
-          tdAct.appendChild(row);
-
-          tr.appendChild(tdName);
-          tr.appendChild(tdRole);
-          tr.appendChild(tdBonus);
-          tr.appendChild(tdTotal);
-          tr.appendChild(tdAct);
-          tbody.appendChild(tr);
-        }
-        table.appendChild(tbody);
-        tableWrap.appendChild(table);
-        usersWrap.appendChild(tableWrap);
-      }
-
-      function updateUI() {
-        renderTopbarAuth();
-        renderTabsAndApps();
-        renderDashboard();
-        renderLessons();
-        renderClasses();
-        renderLeaderboard();
-        renderAdmin();
-        updateSyncPill();
-      }
-
+      // =========================================================================
+      // Domain Logic: Auth, Lessons, Classes, Curriculum CRUD
+      // =========================================================================
       function openAuthModal(mode) {
-        session.authMode = mode === "register" ? "register" : "login";
+        setAuthModalMode(mode || "login");
         const modal = document.getElementById("authModal");
-        const title = document.getElementById("authModalTitle");
-        const roleField = document.getElementById("authRoleField");
-        const submitBtn = document.getElementById("authSubmitBtn");
-        const loginBtn = document.getElementById("authModeLoginBtn");
-        const regBtn = document.getElementById("authModeRegisterBtn");
-        const fb = document.getElementById("authFeedback");
-        if (fb) fb.hidden = true;
-
-        const isReg = session.authMode === "register";
-        title.textContent = isReg ? "Registrieren" : "Login";
-        roleField.hidden = !isReg;
-        submitBtn.textContent = isReg ? "Konto anlegen" : "Einloggen";
-        setButtonState(loginBtn, { pressed: !isReg });
-        setButtonState(regBtn, { pressed: isReg });
+        if (!modal) return;
         modal.hidden = false;
         modal.setAttribute("aria-hidden", "false");
+        const input = document.getElementById("authUsername");
+        if (input) input.focus();
       }
 
       function closeAuthModal() {
         const modal = document.getElementById("authModal");
+        if (!modal) return;
         modal.hidden = true;
         modal.setAttribute("aria-hidden", "true");
       }
 
+      function setAuthModalMode(mode) {
+        authMode = mode === "register" ? "register" : "login";
+        const title = document.getElementById("authModalTitle");
+        const submitBtn = document.getElementById("authSubmitBtn");
+        const roleField = document.getElementById("authRoleField");
+        const loginBtn = document.getElementById("authModeLoginBtn");
+        const regBtn = document.getElementById("authModeRegisterBtn");
+        if (title) title.textContent = authMode === "register" ? "Registrieren" : "Login";
+        if (submitBtn) setButtonState(submitBtn, { label: authMode === "register" ? "Konto erstellen" : "Einloggen" });
+        if (roleField) roleField.hidden = authMode !== "register";
+        if (loginBtn) setButtonState(loginBtn, { pressed: authMode === "login" });
+        if (regBtn) setButtonState(regBtn, { pressed: authMode === "register" });
+      }
+
+      async function handleAuthSubmit(form) {
+        const username = String(document.getElementById("authUsername").value || "").trim();
+        const password = String(document.getElementById("authPassword").value || "");
+        if (!username || !password) {
+          setFeedback("authFeedback", "Bitte Benutzername und Passwort eingeben.", true);
+          return;
+        }
+        const lower = username.toLowerCase();
+        if (authMode === "register") {
+          if (state.users[lower]) {
+            setFeedback("authFeedback", "Benutzer existiert bereits.", true);
+            return;
+          }
+          const roleSel = document.getElementById("authRole").value || "user";
+          const role = roleSel === "teacher" ? "teacher" : "user";
+          state.users[lower] = {
+            username: lower,
+            role: role,
+            bonusPoints: 0,
+            completedLessons: [],
+            updatedAt: Date.now()
+          };
+          session = { username: lower, role: role };
+          enqueueAction("register-user", { username: lower, role: role });
+          savePersistence();
+          closeAuthModal();
+          updateUI();
+          showToast("Registriert als " + lower, true);
+          return;
+        }
+
+        const existing = state.users[lower];
+        if (lower === "admin" || (existing && existing.role === "admin")) {
+          if (password !== ADMIN_PASSCODE) {
+            setFeedback("authFeedback", "Ungültiger Admin-Code.", true);
+            return;
+          }
+          state.users[lower] = Object.assign({
+            username: lower,
+            role: "admin",
+            bonusPoints: 0,
+            completedLessons: []
+          }, existing || {}, { role: "admin", updatedAt: Date.now() });
+        } else if (!existing) {
+          state.users[lower] = {
+            username: lower,
+            role: "user",
+            bonusPoints: 0,
+            completedLessons: [],
+            updatedAt: Date.now()
+          };
+        }
+        session = { username: lower, role: state.users[lower].role || "user" };
+        savePersistence();
+        closeAuthModal();
+        updateUI();
+        setFeedback("globalFeedback", "Eingeloggt als " + lower + " (" + session.role + ").", false);
+        showToast("Eingeloggt als " + lower, true);
+      }
+
+      function logoutUser() {
+        session = { username: "", role: "guest" };
+        savePersistence();
+      }
+
+      function getSortedApps() {
+        const apps = state.curriculum && state.curriculum.apps ? state.curriculum.apps : {};
+        return Object.values(apps).sort(function (a, b) {
+          return (Number(a.order) || 0) - (Number(b.order) || 0);
+        });
+      }
+
+      function getActiveApp() {
+        const apps = state.curriculum && state.curriculum.apps ? state.curriculum.apps : {};
+        if (state.activeApp && apps[state.activeApp]) return apps[state.activeApp];
+        const sorted = getSortedApps();
+        const first = sorted[0] || null;
+        if (first) state.activeApp = first.id;
+        return first;
+      }
+
+      function getSortedPaths(app) {
+        if (!app || !app.paths) return [];
+        return Object.values(app.paths).sort(function (a, b) {
+          return (Number(a.order) || 0) - (Number(b.order) || 0);
+        });
+      }
+
+      function getActivePath(app) {
+        if (!app) return null;
+        const paths = getSortedPaths(app);
+        if (state.activePath && app.paths && app.paths[state.activePath]) return app.paths[state.activePath];
+        const first = paths[0] || null;
+        if (first) state.activePath = first.id;
+        return first;
+      }
+
+      function findLessonById(lessonId) {
+        for (const app of getSortedApps()) {
+          for (const path of getSortedPaths(app)) {
+            const lessons = Array.isArray(path.lessons) ? path.lessons : [];
+            const found = lessons.find(l => l.id === lessonId);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+
+      function computeUserPoints(user) {
+        if (!user) return 0;
+        const done = Array.isArray(user.completedLessons) ? user.completedLessons : [];
+        let sum = Number(user.bonusPoints) || 0;
+        for (const id of done) {
+          const lesson = findLessonById(id);
+          sum += lesson ? (Number(lesson.points) || 0) : 25;
+        }
+        return sum;
+      }
+
+      function toggleLessonCompletion(lessonId) {
+        const user = getCurrentUser();
+        if (!user) {
+          openAuthModal("login");
+          showToast("Bitte zuerst einloggen.", false);
+          return;
+        }
+        const set = new Set(Array.isArray(user.completedLessons) ? user.completedLessons : []);
+        if (set.has(lessonId)) {
+          set.delete(lessonId);
+        } else {
+          set.add(lessonId);
+        }
+        user.completedLessons = Array.from(set);
+        user.updatedAt = Date.now();
+        enqueueAction("toggle-lesson", { username: user.username, lessonId: lessonId });
+        savePersistence();
+      }
+
+      function completeNextLesson() {
+        const user = getCurrentUser();
+        if (!user) {
+          openAuthModal("login");
+          showToast("Bitte zuerst einloggen.", false);
+          return;
+        }
+        const app = getActiveApp();
+        const path = getActivePath(app);
+        const lessons = path && Array.isArray(path.lessons) ? path.lessons : [];
+        const done = new Set(Array.isArray(user.completedLessons) ? user.completedLessons : []);
+        const next = lessons.find(l => !done.has(l.id));
+        if (!next) {
+          setFeedback("globalFeedback", "Alle Lektionen in diesem Pfad sind bereits erledigt.", false);
+          showToast("Pfad abgeschlossen.", true);
+          return;
+        }
+        done.add(next.id);
+        user.completedLessons = Array.from(done);
+        user.updatedAt = Date.now();
+        enqueueAction("complete-lesson", { username: user.username, lessonId: next.id });
+        savePersistence();
+        updateUI();
+        setFeedback("globalFeedback", "Lektion erledigt: " + next.title + " (+" + (next.points || 0) + " XP)", false);
+        showToast("+" + (next.points || 0) + " XP", true);
+      }
+
+      function handleCreateClassSubmit(form) {
+        const user = getCurrentUser();
+        if (!user) {
+          openAuthModal("login");
+          return;
+        }
+        const input = document.getElementById("newClassName");
+        const name = String(input && input.value ? input.value : "").trim();
+        if (!name) {
+          setFeedback("classFeedback", "Bitte einen Klassennamen eingeben.", true);
+          return;
+        }
+        const cls = {
+          id: slugifyId(name, "cls") + "-" + Date.now().toString(36).slice(-3),
+          name: name,
+          members: [user.username],
+          updatedAt: Date.now()
+        };
+        state.classes.push(cls);
+        enqueueAction("create-class", cls);
+        savePersistence();
+        if (input) input.value = "";
+        updateUI();
+        setFeedback("classFeedback", "Klasse '" + name + "' erstellt.", false);
+        showToast("Klasse erstellt.", true);
+      }
+
+      function handleClassAction(action, el) {
+        const classId = el.getAttribute("data-class-id");
+        const cls = state.classes.find(c => c.id === classId);
+        if (!cls) return;
+        const user = getCurrentUser();
+
+        if (action === "join-class") {
+          if (!user) { openAuthModal("login"); return; }
+          if (!cls.members.includes(user.username)) cls.members.push(user.username);
+          cls.updatedAt = Date.now();
+          savePersistence();
+          updateUI();
+          showToast("Klasse beigetreten.", true);
+        } else if (action === "leave-class") {
+          if (!user) { openAuthModal("login"); return; }
+          cls.members = cls.members.filter(m => m !== user.username);
+          cls.updatedAt = Date.now();
+          savePersistence();
+          updateUI();
+          showToast("Klasse verlassen.", true);
+        } else if (action === "rename-class") {
+          if (!isAdminUser()) { showToast("Admin-Rechte erforderlich.", false); return; }
+          const input = document.querySelector("[data-rename-input='" + CSS.escape(classId) + "']");
+          const nextName = input ? String(input.value || "").trim() : "";
+          if (!nextName) return;
+          cls.name = nextName;
+          cls.updatedAt = Date.now();
+          savePersistence();
+          updateUI();
+          showToast("Klasse umbenannt.", true);
+        } else if (action === "delete-class") {
+          if (!isAdminUser()) { showToast("Admin-Rechte erforderlich.", false); return; }
+          if (el.dataset.confirmPending !== "1") {
+            el.dataset.confirmPending = "1";
+            setButtonState(el, { label: "Wirklich löschen?" });
+            window.setTimeout(function () {
+              if (el.isConnected) {
+                delete el.dataset.confirmPending;
+                setButtonState(el, { label: "Löschen" });
+              }
+            }, 3500);
+            return;
+          }
+          state.classes = state.classes.filter(c => c.id !== classId);
+          savePersistence();
+          updateUI();
+          showToast("Klasse gelöscht.", true);
+        }
+      }
+
+      function adjustUserPoints(username, delta) {
+        const u = state.users[username];
+        if (!u) return;
+        u.bonusPoints = (Number(u.bonusPoints) || 0) + delta;
+        u.updatedAt = Date.now();
+        savePersistence();
+        updateUI();
+        showToast(username + ": " + (delta >= 0 ? "+" : "") + delta + " XP", true);
+      }
+
+      function setUserRole(username, role) {
+        const u = state.users[username];
+        if (!u) return;
+        u.role = ["admin", "teacher", "user"].includes(role) ? role : "user";
+        u.updatedAt = Date.now();
+        if (session.username === username) {
+          session.role = u.role;
+        }
+        savePersistence();
+        updateUI();
+        showToast("Rolle für " + username + " -> " + u.role, true);
+      }
+
+      // =========================================================================
+      // Curriculum-Studio CRUD (Apps, Paths, Lessons)
+      // =========================================================================
+      function handleCreateAppSubmit(form) {
+        const nameInput = document.getElementById("newAppName");
+        const slugInput = document.getElementById("newAppSlug");
+        const name = String(nameInput && nameInput.value ? nameInput.value : "").trim();
+        if (!name) {
+          setFeedback("curriculumFeedback", "Bitte einen App-Namen eingeben.", true);
+          return;
+        }
+        let id = slugifyId((slugInput && slugInput.value) || name, "app");
+        if (state.curriculum.apps[id]) id = id + "-" + Date.now().toString(36).slice(-2);
+        const apps = getSortedApps();
+        const order = apps.length;
+        const pathId = "core";
+        state.curriculum.apps[id] = {
+          id: id,
+          name: name,
+          active: true,
+          order: order,
+          paths: {
+            [pathId]: {
+              id: pathId,
+              title: "Grundlagen",
+              active: true,
+              order: 0,
+              lessons: []
+            }
+          }
+        };
+        adminSelectedAppId = id;
+        adminSelectedPathId = pathId;
+        state.activeApp = id;
+        state.activePath = pathId;
+        if (nameInput) nameInput.value = "";
+        if (slugInput) slugInput.value = "";
+        savePersistence();
+        updateUI();
+        setFeedback("curriculumFeedback", "App '" + name + "' angelegt.", false);
+        showToast("App angelegt.", true);
+      }
+
+      function handleCreatePathSubmit(form) {
+        const app = state.curriculum.apps[adminSelectedAppId] || getActiveApp();
+        if (!app) return;
+        const titleInput = document.getElementById("newPathTitle");
+        const title = String(titleInput && titleInput.value ? titleInput.value : "").trim();
+        if (!title) {
+          setFeedback("curriculumFeedback", "Bitte einen Pfad-Titel eingeben.", true);
+          return;
+        }
+        let id = slugifyId(title, "path");
+        if (app.paths[id]) id = id + "-" + Date.now().toString(36).slice(-2);
+        const paths = getSortedPaths(app);
+        app.paths[id] = {
+          id: id,
+          title: title,
+          active: true,
+          order: paths.length,
+          lessons: []
+        };
+        adminSelectedAppId = app.id;
+        adminSelectedPathId = id;
+        state.activeApp = app.id;
+        state.activePath = id;
+        if (titleInput) titleInput.value = "";
+        savePersistence();
+        updateUI();
+        setFeedback("curriculumFeedback", "Pfad '" + title + "' angelegt.", false);
+        showToast("Pfad angelegt.", true);
+      }
+
+      function handleCreateLessonSubmit(form) {
+        const app = state.curriculum.apps[adminSelectedAppId] || getActiveApp();
+        if (!app) return;
+        const path = (app.paths && app.paths[adminSelectedPathId]) || getActivePath(app);
+        if (!path) return;
+        const title = String(document.getElementById("newLessonTitle").value || "").trim();
+        if (!title) {
+          setFeedback("curriculumFeedback", "Bitte einen Lektions-Titel eingeben.", true);
+          return;
+        }
+        const points = Math.max(5, Math.min(500, Number(document.getElementById("newLessonPoints").value) || 50));
+        const type = document.getElementById("newLessonType").value || "practice";
+        const prompt = String(document.getElementById("newLessonPrompt").value || "").trim();
+        const answer = String(document.getElementById("newLessonAnswer").value || "").trim();
+        const hint = String(document.getElementById("newLessonHint").value || "").trim();
+
+        path.lessons = Array.isArray(path.lessons) ? path.lessons : [];
+        path.lessons.push({
+          id: slugifyId(title, "lesson") + "-" + Date.now().toString(36).slice(-3),
+          title: title,
+          points: points,
+          type: type,
+          prompt: prompt,
+          answer: answer,
+          hint: hint,
+          order: path.lessons.length
+        });
+        document.getElementById("newLessonTitle").value = "";
+        document.getElementById("newLessonPrompt").value = "";
+        document.getElementById("newLessonAnswer").value = "";
+        document.getElementById("newLessonHint").value = "";
+        savePersistence();
+        updateUI();
+        setFeedback("curriculumFeedback", "Lektion '" + title + "' angelegt.", false);
+        showToast("Lektion angelegt.", true);
+      }
+
+      function handleCurriculumAdminAction(action, el) {
+        const appId = el.getAttribute("data-app-id") || adminSelectedAppId;
+        const pathId = el.getAttribute("data-path-id") || adminSelectedPathId;
+        const lessonId = el.getAttribute("data-lesson-id") || "";
+        const dir = Number(el.getAttribute("data-dir")) || 0;
+        const app = state.curriculum.apps[appId];
+
+        if (action === "admin-select-app" && app) {
+          adminSelectedAppId = app.id;
+          const firstPath = getSortedPaths(app)[0];
+          adminSelectedPathId = firstPath ? firstPath.id : "";
+          state.activeApp = app.id;
+          state.activePath = adminSelectedPathId;
+          savePersistence();
+          updateUI();
+        } else if (action === "admin-select-path" && app && app.paths[pathId]) {
+          adminSelectedAppId = app.id;
+          adminSelectedPathId = pathId;
+          state.activeApp = app.id;
+          state.activePath = pathId;
+          savePersistence();
+          updateUI();
+        } else if (action === "admin-toggle-app" && app) {
+          app.active = app.active === false;
+          savePersistence();
+          updateUI();
+        } else if (action === "admin-toggle-path" && app && app.paths[pathId]) {
+          const p = app.paths[pathId];
+          p.active = p.active === false;
+          savePersistence();
+          updateUI();
+        } else if (action === "admin-rename-app" && app) {
+          const input = document.querySelector("[data-app-rename='" + CSS.escape(app.id) + "']");
+          const nextName = input ? String(input.value || "").trim() : "";
+          if (!nextName) return;
+          app.name = nextName;
+          savePersistence();
+          updateUI();
+          showToast("App umbenannt.", true);
+        } else if (action === "admin-rename-path" && app && app.paths[pathId]) {
+          const input = document.querySelector("[data-path-rename='" + CSS.escape(pathId) + "']");
+          const nextTitle = input ? String(input.value || "").trim() : "";
+          if (!nextTitle) return;
+          app.paths[pathId].title = nextTitle;
+          savePersistence();
+          updateUI();
+          showToast("Pfad umbenannt.", true);
+        } else if (action === "admin-move-app" && app) {
+          const sorted = getSortedApps();
+          const idx = sorted.findIndex(a => a.id === app.id);
+          const swapIdx = idx + dir;
+          if (idx < 0 || swapIdx < 0 || swapIdx >= sorted.length) return;
+          const tmp = sorted[idx].order;
+          sorted[idx].order = sorted[swapIdx].order;
+          sorted[swapIdx].order = tmp;
+          savePersistence();
+          updateUI();
+        } else if (action === "admin-move-path" && app && app.paths[pathId]) {
+          const sorted = getSortedPaths(app);
+          const idx = sorted.findIndex(p => p.id === pathId);
+          const swapIdx = idx + dir;
+          if (idx < 0 || swapIdx < 0 || swapIdx >= sorted.length) return;
+          const tmp = sorted[idx].order;
+          sorted[idx].order = sorted[swapIdx].order;
+          sorted[swapIdx].order = tmp;
+          savePersistence();
+          updateUI();
+        } else if (action === "admin-move-lesson" && app && app.paths[pathId]) {
+          const lessons = app.paths[pathId].lessons || [];
+          const idx = lessons.findIndex(l => l.id === lessonId);
+          const swapIdx = idx + dir;
+          if (idx < 0 || swapIdx < 0 || swapIdx >= lessons.length) return;
+          const tmp = lessons[idx];
+          lessons[idx] = lessons[swapIdx];
+          lessons[swapIdx] = tmp;
+          savePersistence();
+          updateUI();
+        } else if (action === "admin-delete-app" && app) {
+          if (Object.keys(state.curriculum.apps).length <= 1) {
+            setFeedback("curriculumFeedback", "Mindestens eine App muss erhalten bleiben.", true);
+            return;
+          }
+          delete state.curriculum.apps[app.id];
+          const nextApp = getSortedApps()[0];
+          adminSelectedAppId = nextApp ? nextApp.id : "";
+          adminSelectedPathId = nextApp ? (getSortedPaths(nextApp)[0]?.id || "") : "";
+          state.activeApp = adminSelectedAppId;
+          state.activePath = adminSelectedPathId;
+          savePersistence();
+          updateUI();
+          showToast("App gelöscht.", true);
+        } else if (action === "admin-delete-path" && app && app.paths[pathId]) {
+          if (Object.keys(app.paths).length <= 1) {
+            setFeedback("curriculumFeedback", "Mindestens ein Lernpfad muss erhalten bleiben.", true);
+            return;
+          }
+          delete app.paths[pathId];
+          adminSelectedPathId = getSortedPaths(app)[0]?.id || "";
+          state.activePath = adminSelectedPathId;
+          savePersistence();
+          updateUI();
+          showToast("Pfad gelöscht.", true);
+        } else if (action === "admin-delete-lesson" && app && app.paths[pathId]) {
+          app.paths[pathId].lessons = (app.paths[pathId].lessons || []).filter(l => l.id !== lessonId);
+          savePersistence();
+          updateUI();
+          showToast("Lektion gelöscht.", true);
+        }
+      }
+
+      // =========================================================================
+      // Rendering
+      // =========================================================================
+      function updateKpis() {
+        const user = getCurrentUser();
+        const ptsEl = document.getElementById("kpiPoints");
+        const compEl = document.getElementById("kpiCompleted");
+        const clsEl = document.getElementById("kpiClasses");
+        const qEl = document.getElementById("kpiQueue");
+        if (ptsEl) ptsEl.textContent = String(user ? computeUserPoints(user) : 0);
+        if (compEl) compEl.textContent = String(user && Array.isArray(user.completedLessons) ? user.completedLessons.length : 0);
+        if (clsEl) clsEl.textContent = String(Array.isArray(state.classes) ? state.classes.length : 0);
+        if (qEl) qEl.textContent = String(Array.isArray(state.queue) ? state.queue.length : 0);
+      }
+
+      function renderAppSwitcher() {
+        const nav = document.getElementById("appSwitcherNav");
+        if (!nav) return;
+        const activeApp = getActiveApp();
+        const apps = getSortedApps().filter(a => a.active !== false || (activeApp && a.id === activeApp.id));
+        nav.innerHTML = apps.map(function (app) {
+          const pressed = activeApp && activeApp.id === app.id;
+          return '<button type="button" class="btn" data-action="select-app" data-app="' + escapeHtml(app.id) + '" aria-pressed="' + (pressed ? "true" : "false") + '">' + escapeHtml(app.name) + '</button>';
+        }).join("");
+      }
+
+      function renderLessonsView() {
+        const app = getActiveApp();
+        const path = getActivePath(app);
+        const heading = document.getElementById("appHeading");
+        const progressLabel = document.getElementById("appProgressLabel");
+        const pathBar = document.getElementById("pathSwitcherBar");
+        const list = document.getElementById("lessonsList");
+        if (!heading || !progressLabel || !pathBar || !list) return;
+
+        const paths = getSortedPaths(app).filter(p => p.active !== false || (path && p.id === path.id));
+        pathBar.innerHTML = paths.map(function (p) {
+          const pressed = path && path.id === p.id;
+          return '<button type="button" class="btn" data-action="select-path" data-path="' + escapeHtml(p.id) + '" aria-pressed="' + (pressed ? "true" : "false") + '">' + escapeHtml(p.title) + '</button>';
+        }).join("");
+
+        const lessons = path && Array.isArray(path.lessons) ? path.lessons : [];
+        const user = getCurrentUser();
+        const doneSet = new Set(user && Array.isArray(user.completedLessons) ? user.completedLessons : []);
+        const doneCount = lessons.filter(l => doneSet.has(l.id)).length;
+
+        heading.textContent = (app ? app.name : "Mathe") + " – " + (path ? path.title : "Lernpfad");
+        progressLabel.textContent = doneCount + " / " + lessons.length + " Lektionen abgeschlossen";
+
+        if (lessons.length === 0) {
+          list.innerHTML = '<p class="muted">Keine Lektionen in diesem Pfad vorhanden.</p>';
+          return;
+        }
+
+        list.innerHTML = lessons.map(function (lesson) {
+          const isDone = doneSet.has(lesson.id);
+          return (
+            '<article class="lesson-card ' + (isDone ? "done" : "") + '">' +
+              '<div class="card-header" style="margin-bottom:0;">' +
+                '<div>' +
+                  '<span class="badge">' + escapeHtml(lesson.type || "practice") + ' · ' + escapeHtml(lesson.points || 0) + ' XP</span>' +
+                  '<h3 style="margin-top:6px;">' + escapeHtml(lesson.title) + '</h3>' +
+                '</div>' +
+                '<button type="button" class="btn ' + (isDone ? "btn-success" : "btn-primary") + '" data-action="toggle-lesson" data-lesson="' + escapeHtml(lesson.id) + '" aria-pressed="' + (isDone ? "true" : "false") + '">' +
+                  (isDone ? "Erledigt" : "Abschließen") +
+                '</button>' +
+              '</div>' +
+              (lesson.prompt ? '<p class="muted">Aufgabe: ' + escapeHtml(lesson.prompt) + '</p>' : "") +
+              (lesson.hint ? '<p class="muted">Hinweis: ' + escapeHtml(lesson.hint) + '</p>' : "") +
+            '</article>'
+          );
+        }).join("");
+      }
+
+      function renderClassesView() {
+        const wrap = document.getElementById("classesWrap");
+        if (!wrap) return;
+        const user = getCurrentUser();
+        const isAdmin = isAdminUser();
+        if (!state.classes.length) {
+          wrap.innerHTML = '<p class="muted">Noch keine Klassen vorhanden.</p>';
+          return;
+        }
+        const rows = state.classes.map(function (cls) {
+          const isMember = Boolean(user && Array.isArray(cls.members) && cls.members.includes(user.username));
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHtml(cls.name) + '</strong></td>' +
+              '<td>' + escapeHtml((cls.members || []).join(", ") || "-") + '</td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn" data-action="' + (isMember ? "leave-class" : "join-class") + '" data-class-id="' + escapeHtml(cls.id) + '">' + (isMember ? "Verlassen" : "Beitreten") + '</button>' +
+                  (isAdmin
+                    ? '<input type="text" data-rename-input="' + escapeHtml(cls.id) + '" value="' + escapeHtml(cls.name) + '" style="width:140px;" />' +
+                      '<button type="button" class="btn" data-action="rename-class" data-class-id="' + escapeHtml(cls.id) + '" data-admin-only="true">Umbenennen</button>' +
+                      '<button type="button" class="btn btn-danger" data-action="delete-class" data-class-id="' + escapeHtml(cls.id) + '" data-admin-only="true">Löschen</button>'
+                    : "") +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join("");
+        wrap.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Klasse</th><th>Mitglieder</th><th>Aktionen</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      }
+
+      function renderLeaderboardView() {
+        const select = document.getElementById("leaderboardClassFilter");
+        const wrap = document.getElementById("leaderboardWrap");
+        if (!select || !wrap) return;
+        const currentFilter = select.value || "all";
+        select.innerHTML = '<option value="all">Alle Klassen</option>' + state.classes.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '"' + (currentFilter === c.id ? " selected" : "") + '>' + escapeHtml(c.name) + '</option>';
+        }).join("");
+
+        const selectedClass = state.classes.find(c => c.id === currentFilter);
+        const allowedSet = selectedClass ? new Set(selectedClass.members || []) : null;
+
+        const rows = Object.values(state.users || {})
+          .filter(u => !allowedSet || allowedSet.has(u.username))
+          .map(u => ({ username: u.username, role: u.role || "user", points: computeUserPoints(u) }))
+          .sort((a, b) => b.points - a.points);
+
+        if (!rows.length) {
+          wrap.innerHTML = '<p class="muted">Keine Einträge.</p>';
+          return;
+        }
+        wrap.innerHTML =
+          '<div class="table-wrap"><table><thead><tr><th>#</th><th>Benutzer</th><th>Rolle</th><th>Punkte</th></tr></thead><tbody>' +
+          rows.map(function (r, idx) {
+            return '<tr><td>' + (idx + 1) + '</td><td>' + escapeHtml(r.username) + '</td><td>' + escapeHtml(r.role) + '</td><td><strong>' + r.points + '</strong></td></tr>';
+          }).join("") +
+          '</tbody></table></div>';
+      }
+
+      function renderAdminStudio() {
+        if (!isAdminUser()) return;
+        const apps = getSortedApps();
+        const appCountEl = document.getElementById("adminAppCount");
+        if (appCountEl) appCountEl.textContent = apps.length + " Apps";
+
+        const activeApp = state.curriculum.apps[adminSelectedAppId] || apps[0] || null;
+        if (activeApp) adminSelectedAppId = activeApp.id;
+
+        const appsWrap = document.getElementById("adminAppsWrap");
+        if (appsWrap) {
+          appsWrap.innerHTML =
+            '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>' +
+            apps.map(function (a, i) {
+              const isSel = activeApp && activeApp.id === a.id;
+              return (
+                '<tr>' +
+                  '<td><code>' + escapeHtml(a.id) + '</code></td>' +
+                  '<td><input type="text" data-app-rename="' + escapeHtml(a.id) + '" value="' + escapeHtml(a.name) + '" style="width:150px;" /></td>' +
+                  '<td><span class="pill ' + (a.active !== false ? "ok" : "warn") + '">' + (a.active !== false ? "Aktiv" : "Inaktiv") + '</span></td>' +
+                  '<td><div class="row-actions">' +
+                    '<button type="button" class="btn" data-action="admin-select-app" data-app-id="' + escapeHtml(a.id) + '" aria-pressed="' + (isSel ? "true" : "false") + '" data-admin-only="true">Auswählen</button>' +
+                    '<button type="button" class="btn" data-action="admin-rename-app" data-app-id="' + escapeHtml(a.id) + '" data-admin-only="true">Speichern</button>' +
+                    '<button type="button" class="btn" data-action="admin-toggle-app" data-app-id="' + escapeHtml(a.id) + '" data-admin-only="true">' + (a.active !== false ? "Deaktivieren" : "Aktivieren") + '</button>' +
+                    '<button type="button" class="btn" data-action="admin-move-app" data-app-id="' + escapeHtml(a.id) + '" data-dir="-1" ' + (i === 0 ? "disabled" : "") + ' data-admin-only="true">↑</button>' +
+                    '<button type="button" class="btn" data-action="admin-move-app" data-app-id="' + escapeHtml(a.id) + '" data-dir="1" ' + (i === apps.length - 1 ? "disabled" : "") + ' data-admin-only="true">↓</button>' +
+                    '<button type="button" class="btn btn-danger" data-action="admin-delete-app" data-app-id="' + escapeHtml(a.id) + '" data-admin-only="true">Löschen</button>' +
+                  '</div></td>' +
+                '</tr>'
+              );
+            }).join("") +
+            '</tbody></table></div>';
+        }
+
+        const paths = getSortedPaths(activeApp);
+        const activePath = (activeApp && activeApp.paths && activeApp.paths[adminSelectedPathId]) || paths[0] || null;
+        if (activePath) adminSelectedPathId = activePath.id;
+
+        const selAppLbl = document.getElementById("adminSelectedAppLabel");
+        if (selAppLbl) selAppLbl.textContent = "App: " + (activeApp ? activeApp.name : "-");
+
+        const pathsWrap = document.getElementById("adminPathsWrap");
+        if (pathsWrap && activeApp) {
+          pathsWrap.innerHTML =
+            '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Titel</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>' +
+            paths.map(function (p, i) {
+              const isSel = activePath && activePath.id === p.id;
+              return (
+                '<tr>' +
+                  '<td><code>' + escapeHtml(p.id) + '</code></td>' +
+                  '<td><input type="text" data-path-rename="' + escapeHtml(p.id) + '" value="' + escapeHtml(p.title) + '" style="width:180px;" /></td>' +
+                  '<td><span class="pill ' + (p.active !== false ? "ok" : "warn") + '">' + (p.active !== false ? "Aktiv" : "Inaktiv") + '</span></td>' +
+                  '<td><div class="row-actions">' +
+                    '<button type="button" class="btn" data-action="admin-select-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" aria-pressed="' + (isSel ? "true" : "false") + '" data-admin-only="true">Auswählen</button>' +
+                    '<button type="button" class="btn" data-action="admin-rename-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-admin-only="true">Speichern</button>' +
+                    '<button type="button" class="btn" data-action="admin-toggle-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-admin-only="true">' + (p.active !== false ? "Deaktivieren" : "Aktivieren") + '</button>' +
+                    '<button type="button" class="btn" data-action="admin-move-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-dir="-1" ' + (i === 0 ? "disabled" : "") + ' data-admin-only="true">↑</button>' +
+                    '<button type="button" class="btn" data-action="admin-move-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-dir="1" ' + (i === paths.length - 1 ? "disabled" : "") + ' data-admin-only="true">↓</button>' +
+                    '<button type="button" class="btn btn-danger" data-action="admin-delete-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-admin-only="true">Löschen</button>' +
+                  '</div></td>' +
+                '</tr>'
+              );
+            }).join("") +
+            '</tbody></table></div>';
+        }
+
+        const selPathLbl = document.getElementById("adminSelectedPathLabel");
+        if (selPathLbl) selPathLbl.textContent = "Pfad: " + (activePath ? activePath.title : "-");
+
+        const lessonsWrap = document.getElementById("adminLessonsWrap");
+        if (lessonsWrap && activeApp && activePath) {
+          const lessons = Array.isArray(activePath.lessons) ? activePath.lessons : [];
+          lessonsWrap.innerHTML =
+            '<div class="table-wrap"><table><thead><tr><th>Titel</th><th>Typ</th><th>XP</th><th>Aktionen</th></tr></thead><tbody>' +
+            lessons.map(function (l, i) {
+              return (
+                '<tr>' +
+                  '<td><strong>' + escapeHtml(l.title) + '</strong></td>' +
+                  '<td>' + escapeHtml(l.type || "practice") + '</td>' +
+                  '<td>' + escapeHtml(l.points || 0) + '</td>' +
+                  '<td><div class="row-actions">' +
+                    '<button type="button" class="btn" data-action="admin-move-lesson" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(activePath.id) + '" data-lesson-id="' + escapeHtml(l.id) + '" data-dir="-1" ' + (i === 0 ? "disabled" : "") + ' data-admin-only="true">↑</button>' +
+                    '<button type="button" class="btn" data-action="admin-move-lesson" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(activePath.id) + '" data-lesson-id="' + escapeHtml(l.id) + '" data-dir="1" ' + (i === lessons.length - 1 ? "disabled" : "") + ' data-admin-only="true">↓</button>' +
+                    '<button type="button" class="btn btn-danger" data-action="admin-delete-lesson" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(activePath.id) + '" data-lesson-id="' + escapeHtml(l.id) + '" data-admin-only="true">Löschen</button>' +
+                  '</div></td>' +
+                '</tr>'
+              );
+            }).join("") +
+            '</tbody></table></div>';
+        }
+
+        const usersWrap = document.getElementById("adminUsersWrap");
+        if (usersWrap) {
+          const users = Object.values(state.users || {});
+          usersWrap.innerHTML =
+            '<div class="table-wrap"><table><thead><tr><th>Benutzer</th><th>Rolle</th><th>Punkte</th><th>Aktionen</th></tr></thead><tbody>' +
+            users.map(function (u) {
+              return (
+                '<tr>' +
+                  '<td>' + escapeHtml(u.username) + '</td>' +
+                  '<td>' + escapeHtml(u.role || "user") + '</td>' +
+                  '<td>' + computeUserPoints(u) + '</td>' +
+                  '<td><div class="row-actions">' +
+                    '<button type="button" class="btn" data-action="adjust-points" data-username="' + escapeHtml(u.username) + '" data-delta="25" data-admin-only="true">+25 XP</button>' +
+                    '<button type="button" class="btn" data-action="adjust-points" data-username="' + escapeHtml(u.username) + '" data-delta="-25" data-admin-only="true">-25 XP</button>' +
+                    '<button type="button" class="btn" data-action="admin-set-role" data-username="' + escapeHtml(u.username) + '" data-role="admin" data-admin-only="true">Admin</button>' +
+                    '<button type="button" class="btn" data-action="admin-set-role" data-username="' + escapeHtml(u.username) + '" data-role="user" data-admin-only="true">User</button>' +
+                  '</div></td>' +
+                '</tr>'
+              );
+            }).join("") +
+            '</tbody></table></div>';
+        }
+
+        const setVal = function (id, val) {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.value = val;
+        };
+        const setChk = function (id, val) {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.checked = Boolean(val);
+        };
+        setVal("ghOwner", ghConfig.owner || "");
+        setVal("ghRepo", ghConfig.repo || "");
+        setVal("ghBranch", ghConfig.branch || "main");
+        setVal("ghPath", ghConfig.path || "data/board.json");
+        setVal("ghToken", ghConfig.token || "");
+        setChk("ghEnabled", ghConfig.enabled);
+        setChk("ghSyncConfigWithRemote", ghConfig.syncConfigWithRemote);
+      }
+
+      function updateUI() {
+        applyAdminGating();
+
+        const user = getCurrentUser();
+        const userPill = document.getElementById("sessionUserPill");
+        const loginBtn = document.getElementById("loginBtn");
+        const registerBtn = document.getElementById("registerBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        if (userPill) {
+          userPill.textContent = user ? (user.username + " (" + (user.role || "user") + ")") : "Gast";
+        }
+        if (loginBtn) {
+          loginBtn.hidden = Boolean(user);
+          loginBtn.setAttribute("aria-hidden", user ? "true" : "false");
+        }
+        if (registerBtn) {
+          registerBtn.hidden = Boolean(user);
+          registerBtn.setAttribute("aria-hidden", user ? "true" : "false");
+        }
+        if (logoutBtn) {
+          logoutBtn.hidden = !user;
+          logoutBtn.setAttribute("aria-hidden", user ? "false" : "true");
+        }
+
+        document.querySelectorAll("[data-action='switch-tab'][data-tab]").forEach(function (btn) {
+          const tab = btn.getAttribute("data-tab");
+          setButtonState(btn, { pressed: tab === activeTab });
+        });
+
+        document.querySelectorAll("[data-panel]").forEach(function (panel) {
+          const isMatch = panel.getAttribute("data-panel") === activeTab;
+          panel.hidden = !isMatch;
+          panel.setAttribute("aria-hidden", isMatch ? "false" : "true");
+        });
+
+        renderAppSwitcher();
+        renderLessonsView();
+        renderClassesView();
+        renderLeaderboardView();
+        if (isAdminUser()) {
+          renderAdminStudio();
+        }
+        updateKpis();
+      }
+
+      // =========================================================================
+      // Single Bound Delegation Layer (Click, Change, Submit)
+      // =========================================================================
       const ADMIN_ACTIONS = new Set([
         "export-json",
+        "import-json-trigger",
         "flush-queue",
         "retry-queue",
         "adjust-points",
@@ -2357,95 +2482,116 @@
         "test-gh-config",
         "reset-curriculum-preset",
         "push-config-now",
+        "rotate-token-purge-queue",
         "clear-local-token",
         "admin-select-app",
-        "admin-rename-app",
-        "admin-toggle-app",
-        "admin-delete-app",
         "admin-select-path",
-        "admin-rename-path",
-        "admin-move-path",
+        "admin-toggle-app",
         "admin-toggle-path",
-        "admin-delete-path",
-        "admin-save-lesson",
+        "admin-move-app",
+        "admin-move-path",
         "admin-move-lesson",
+        "admin-delete-app",
+        "admin-delete-path",
         "admin-delete-lesson",
-        "delete-class"
+        "admin-rename-app",
+        "admin-rename-path",
+        "admin-edit-lesson"
       ]);
 
-      async function handleAction(el) {
-        const action = String(el.dataset.action || "");
+      function resolveActionElement(target) {
+        if (!target || typeof target.closest !== "function") return null;
+        return target.closest("[data-action], [data-tab], [data-app]");
+      }
+
+      function isControlBlocked(el) {
+        if (!el) return true;
+        if (el.disabled || el.getAttribute("aria-disabled") === "true" || el.dataset.busy === "1") {
+          return true;
+        }
+        if (el.closest("[hidden], [aria-hidden='true']")) {
+          return true;
+        }
+        return false;
+      }
+
+      async function executeDelegatedAction(actionEl) {
+        const action =
+          actionEl.getAttribute("data-action") ||
+          (actionEl.hasAttribute("data-tab") ? "switch-tab" : "") ||
+          (actionEl.hasAttribute("data-app") ? "select-app" : "");
+
         if (!action) return;
 
         if (ADMIN_ACTIONS.has(action) && !isAdminUser()) {
-          setFeedback("globalFeedback", "Nur Admins dürfen diese Aktion ausführen.", true);
-          showToast("Nur für Admins zugänglich.", false);
+          applyAdminGating();
+          setFeedback("globalFeedback", "Zugriff verweigert: Admin-Rolle erforderlich.", true);
+          showToast("Admin-Rechte erforderlich.", false);
           return;
         }
 
-        const guardKey = action + "::" + (el.id || el.dataset.classId || el.dataset.appId || el.dataset.pathId || el.dataset.lessonId || "");
-        if (!acquireActionGuard(guardKey)) return;
+        const guardKey = [
+          action,
+          actionEl.getAttribute("data-tab") || "",
+          actionEl.getAttribute("data-app") || "",
+          actionEl.getAttribute("data-lesson") || "",
+          actionEl.getAttribute("data-class-id") || "",
+          actionEl.id || ""
+        ].join(":");
 
-        const isButton = el.tagName === "BUTTON";
-        if (isButton) setButtonState(el, { busy: true, disabled: true });
+        const busyLabelMap = {
+          "sync-now": "Synct...",
+          "force-sync": "Synct...",
+          "pull-cloud": "Pullt...",
+          "push-cloud": "Pusht...",
+          "push-config-now": "Pusht Config...",
+          "test-gh-config": "Testet...",
+          "retry-queue": "Sendet..."
+        };
+
+        const guard = acquireActionGuard(
+          guardKey,
+          actionEl.tagName === "BUTTON" ? actionEl : null,
+          busyLabelMap[action]
+        );
+        if (!guard.acquired) return;
 
         try {
-          if (action === "open-auth") {
-            openAuthModal(el.dataset.authMode || "login");
-          } else if (action === "close-auth") {
-            closeAuthModal();
-          } else if (action === "switch-auth-mode") {
-            openAuthModal(el.dataset.authMode || "login");
-          } else if (action === "logout") {
-            session.username = null;
-            if (session.activeTab === "admin") session.activeTab = "lessons";
-            savePersistence();
+          if (action === "switch-tab") {
+            const nextTab = actionEl.getAttribute("data-tab") || "lessons";
+            if (nextTab === "admin" && !isAdminUser()) {
+              applyAdminGating();
+              showToast("Admin-Tab ist nur für Admins verfügbar.", false);
+              return;
+            }
+            activeTab = nextTab;
             updateUI();
-            showToast("Ausgeloggt.", true);
-          } else if (action === "switch-tab") {
-            const tab = String(el.dataset.tab || "lessons");
-            if (tab === "admin" && !isAdminUser()) return;
-            session.activeTab = tab;
-            updateUI();
-          } else if (action === "switch-app") {
-            const appId = String(el.dataset.appId || "math");
-            if (state.curriculum.apps[appId]) {
-              session.activeApp = appId;
-              const paths = getSortedPaths(state.curriculum.apps[appId], isAdminUser());
-              session.activePath = paths[0] ? paths[0].id : "core";
+            setFeedback("globalFeedback", "Ansicht: " + nextTab, false);
+          } else if (action === "select-app") {
+            const appId = actionEl.getAttribute("data-app");
+            if (appId && state.curriculum.apps[appId]) {
+              state.activeApp = appId;
+              state.activePath = "";
+              savePersistence();
+              updateUI();
+              showToast("App: " + state.curriculum.apps[appId].name, true);
+            }
+          } else if (action === "select-path") {
+            const pathId = actionEl.getAttribute("data-path");
+            if (pathId) {
+              state.activePath = pathId;
+              savePersistence();
               updateUI();
             }
-          } else if (action === "switch-path") {
-            const pathId = String(el.dataset.pathId || "");
-            const appObj = state.curriculum.apps[session.activeApp];
-            if (appObj && appObj.paths && appObj.paths[pathId]) {
-              session.activePath = pathId;
-              renderLessons();
+          } else if (action === "toggle-lesson") {
+            const lessonId = actionEl.getAttribute("data-lesson");
+            if (lessonId) {
+              toggleLessonCompletion(lessonId);
+              updateUI();
+              showToast("Lektion aktualisiert.", true);
             }
-          } else if (action === "sync-now" || action === "force-sync") {
-            await syncNow(true);
-            setFeedback("globalFeedback", "Synchronisierung abgeschlossen.", false);
-            showToast("Sync erfolgreich.", true);
           } else if (action === "quick-next-lesson") {
-            const user = getCurrentUser();
-            if (!user) {
-              openAuthModal("login");
-              showToast("Bitte zuerst einloggen.", false);
-              return;
-            }
-            ensureValidCurriculumSelection();
-            const app = state.curriculum.apps[session.activeApp];
-            const pathObj = app && app.paths && app.paths[session.activePath];
-            const next = (pathObj && pathObj.lessons || []).find(l => !isLessonCompleted(user, app.id, pathObj.id, l.id));
-            if (!next) {
-              setFeedback("globalFeedback", "Alle Lektionen sind bereits erledigt.", false);
-              return;
-            }
-            user.completed[getLessonCompletionKey(app.id, pathObj.id, next.id)] = true;
-            savePersistence();
-            updateUI();
-            if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            showToast("Abgeschlossen: " + next.title, true);
+            completeNextLesson();
           } else if (action === "demo-xp") {
             const user = getCurrentUser();
             if (!user) {
@@ -2454,295 +2600,70 @@
               return;
             }
             user.bonusPoints = (Number(user.bonusPoints) || 0) + 15;
+            user.updatedAt = Date.now();
+            enqueueAction("demo-xp", { username: user.username, delta: 15 });
             savePersistence();
             updateUI();
-            if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            showToast("+15 Demo-XP gutgeschrieben.", true);
+            setFeedback("globalFeedback", "+15 Demo-XP für " + user.username + ".", false);
+            showToast("+15 Demo-XP", true);
+          } else if (action === "sync-now" || action === "force-sync") {
+            await syncNow(true);
+            setFeedback("globalFeedback", "Sync abgeschlossen.", false);
+            showToast("Sync abgeschlossen.", true);
           } else if (action === "reset-local-cache") {
-            const btn = document.getElementById("resetCacheBtn");
-            if (btn && btn.dataset.armed !== "1") {
-              btn.dataset.armed = "1";
-              setButtonState(btn, { label: "Cache wirklich reset?" });
-              setFeedback("globalFeedback", "Erneut klicken, um den lokalen Cache zurückzusetzen.", true);
-              setTimeout(() => {
-                if (btn) {
-                  delete btn.dataset.armed;
-                  setButtonState(btn, { label: "Lokalen Cache reset" });
+            if (actionEl.dataset.confirmPending !== "1") {
+              actionEl.dataset.confirmPending = "1";
+              setButtonState(actionEl, { label: "Wirklich reset?" });
+              window.setTimeout(function () {
+                if (actionEl.isConnected) {
+                  delete actionEl.dataset.confirmPending;
+                  setButtonState(actionEl, { label: "Lokalen Cache reset" });
                 }
-              }, 4500);
+              }, 3500);
+              setFeedback("globalFeedback", "Erneut klicken, um den lokalen Cache zu löschen.", true);
               return;
             }
-            if (btn) delete btn.dataset.armed;
-            try { localStorage.removeItem(STORAGE_STATE_KEY); } catch (_e) {}
-            state = createDefaultState();
-            session.username = null;
-            session.activeTab = "lessons";
-            savePersistence();
+            delete actionEl.dataset.confirmPending;
+            resetLocalCache();
             updateUI();
-            showToast("Lokaler Cache zurückgesetzt.", true);
-          } else if (action === "toggle-lesson") {
-            const user = getCurrentUser();
-            if (!user) {
-              openAuthModal("login");
-              showToast("Bitte zuerst einloggen.", false);
-              return;
-            }
-            const appId = String(el.dataset.appId || session.activeApp);
-            const pathId = String(el.dataset.pathId || session.activePath);
-            const lessonId = String(el.dataset.lessonId || "");
-            const key = getLessonCompletionKey(appId, pathId, lessonId);
-            if (isLessonCompleted(user, appId, pathId, lessonId)) {
-              delete user.completed[key];
-              delete user.completed[appId + "::" + lessonId];
-            } else {
-              user.completed[key] = true;
-            }
-            savePersistence();
+            setFeedback("globalFeedback", "Lokaler Cache zurückgesetzt.", false);
+            showToast("Lokaler Cache gelöscht.", true);
+          } else if (action === "open-auth") {
+            openAuthModal(actionEl.getAttribute("data-auth-mode") || "login");
+          } else if (action === "switch-auth-mode") {
+            setAuthModalMode(actionEl.getAttribute("data-auth-mode") || "login");
+          } else if (action === "close-auth") {
+            closeAuthModal();
+          } else if (action === "logout") {
+            logoutUser();
             updateUI();
-            if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-          } else if (action === "start-rename-class") {
-            session.editingClassId = String(el.dataset.classId || "");
-            renderClasses();
-          } else if (action === "cancel-rename-class") {
-            session.editingClassId = null;
-            renderClasses();
-          } else if (action === "save-rename-class") {
-            const cid = String(el.dataset.classId || "");
-            const inp = document.getElementById("inlineRenameClass-" + cid);
-            const nextName = inp ? inp.value.trim().slice(0, 50) : "";
-            if (nextName && state.classes[cid]) {
-              state.classes[cid].name = nextName;
-              session.editingClassId = null;
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-              showToast("Klasse umbenannt.", true);
-            }
-          } else if (action === "join-class" || action === "leave-class") {
-            const user = getCurrentUser();
-            const cid = String(el.dataset.classId || "");
-            const cls = state.classes[cid];
-            if (user && cls) {
-              cls.members = Array.isArray(cls.members) ? cls.members : [];
-              user.classIds = Array.isArray(user.classIds) ? user.classIds : [];
-              if (action === "join-class") {
-                if (!cls.members.includes(user.username)) cls.members.push(user.username);
-                if (!user.classIds.includes(cid)) user.classIds.push(cid);
-              } else {
-                cls.members = cls.members.filter(m => m !== user.username);
-                user.classIds = user.classIds.filter(id => id !== cid);
-              }
-              savePersistence();
-              updateUI();
-            }
-          } else if (action === "delete-class") {
-            const cid = String(el.dataset.classId || "");
-            if (state.classes[cid]) {
-              delete state.classes[cid];
-              savePersistence();
-              updateUI();
-              showToast("Klasse gelöscht.", true);
-            }
-          } else if (action === "admin-set-role") {
-            const uname = String(el.dataset.username || "").toLowerCase();
-            const sel = document.getElementById("roleSelect-" + uname);
-            if (state.users[uname] && sel) {
-              state.users[uname].role = sel.value;
-              savePersistence();
-              updateUI();
-              showToast("Rolle aktualisiert.", true);
-            }
-          } else if (action === "adjust-points") {
-            const uname = String(el.dataset.username || "").toLowerCase();
-            const delta = Number(el.dataset.delta) || 0;
-            if (state.users[uname]) {
-              state.users[uname].bonusPoints = (Number(state.users[uname].bonusPoints) || 0) + delta;
-              savePersistence();
-              updateUI();
-              showToast("Punkte angepasst.", true);
-            }
-          } else if (action === "reset-curriculum-preset") {
-            const btn = document.getElementById("resetCurriculumBtn");
-            if (btn && btn.dataset.confirmArmed !== "1") {
-              btn.dataset.confirmArmed = "1";
-              setButtonState(btn, { label: "Wirklich Preset laden?" });
-              setFeedback("curriculumFeedback", "Erneut klicken, um das Preset zu laden.", true);
-              setTimeout(() => {
-                if (btn) {
-                  delete btn.dataset.confirmArmed;
-                  setButtonState(btn, { label: "Curriculum-Preset laden" });
-                }
-              }, 5000);
-              return;
-            }
-            if (btn) delete btn.dataset.confirmArmed;
-            state.curriculum = cloneDefaultCurriculum();
-            session.activeApp = "math";
-            session.activePath = "core";
-            session.adminAppId = "math";
-            session.adminPathId = "core";
-            savePersistence();
-            updateUI();
-            if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            showToast("Curriculum-Preset geladen.", true);
-          } else if (action === "admin-select-app") {
-            const appId = String(el.dataset.appId || "");
-            if (state.curriculum.apps[appId]) {
-              session.adminAppId = appId;
-              const paths = getSortedPaths(state.curriculum.apps[appId], true);
-              session.adminPathId = paths[0] ? paths[0].id : "core";
-              renderCurriculumAdmin();
-            }
-          } else if (action === "admin-rename-app") {
-            const appId = String(el.dataset.appId || "");
-            const inp = document.getElementById("appRenameInput-" + appId);
-            if (inp && inp.value.trim() && state.curriculum.apps[appId]) {
-              state.curriculum.apps[appId].name = inp.value.trim().slice(0, 40);
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-              showToast("App umbenannt.", true);
-            }
-          } else if (action === "admin-toggle-app") {
-            const appId = String(el.dataset.appId || "");
-            const appObj = state.curriculum.apps[appId];
-            if (appObj) {
-              if (appObj.active !== false && getSortedApps(false).length <= 1) {
-                setFeedback("curriculumFeedback", "Mindestens eine App muss aktiv bleiben.", true);
-                return;
-              }
-              appObj.active = appObj.active === false;
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            }
-          } else if (action === "admin-delete-app") {
-            const appId = String(el.dataset.appId || "");
-            const apps = getSortedApps(true);
-            if (apps.length > 1 && state.curriculum.apps[appId]) {
-              delete state.curriculum.apps[appId];
-              const rem = getSortedApps(true);
-              session.adminAppId = rem[0].id;
-              session.activeApp = rem[0].id;
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            }
-          } else if (action === "admin-select-path") {
-            session.adminPathId = String(el.dataset.pathId || "");
-            renderCurriculumAdmin();
-          } else if (action === "admin-rename-path") {
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const pathId = String(el.dataset.pathId || "");
-            const inp = document.getElementById("pathRenameInput-" + pathId);
-            if (appObj && appObj.paths[pathId] && inp && inp.value.trim()) {
-              appObj.paths[pathId].title = inp.value.trim().slice(0, 60);
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            }
-          } else if (action === "admin-move-path") {
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const pathId = String(el.dataset.pathId || "");
-            const dir = Number(el.dataset.dir || 0);
-            const ordered = getSortedPaths(appObj, true);
-            const idx = ordered.findIndex(p => p.id === pathId);
-            const tIdx = idx + dir;
-            if (idx >= 0 && tIdx >= 0 && tIdx < ordered.length) {
-              const tmp = ordered[idx];
-              ordered[idx] = ordered[tIdx];
-              ordered[tIdx] = tmp;
-              ordered.forEach((p, i) => { p.order = i; });
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            }
-          } else if (action === "admin-toggle-path") {
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const pathId = String(el.dataset.pathId || "");
-            if (appObj && appObj.paths[pathId]) {
-              appObj.paths[pathId].active = appObj.paths[pathId].active === false;
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            }
-          } else if (action === "admin-delete-path") {
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const pathId = String(el.dataset.pathId || "");
-            const ordered = getSortedPaths(appObj, true);
-            if (ordered.length > 1 && appObj.paths[pathId]) {
-              delete appObj.paths[pathId];
-              session.adminPathId = getSortedPaths(appObj, true)[0].id;
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            }
-          } else if (action === "admin-save-lesson") {
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const pathObj = appObj && appObj.paths && appObj.paths[session.adminPathId];
-            const lessonId = String(el.dataset.lessonId || "");
-            const lesson = pathObj && (pathObj.lessons || []).find(item => item.id === lessonId);
-            if (lesson) {
-              const title = (document.getElementById("lessonTitle-" + lessonId)?.value || "").trim().slice(0, 70);
-              const typeVal = document.getElementById("lessonType-" + lessonId)?.value || "practice";
-              const ptsVal = Math.max(1, Math.min(500, Number(document.getElementById("lessonPoints-" + lessonId)?.value) || 50));
-              const promptVal = (document.getElementById("lessonPrompt-" + lessonId)?.value || "").trim().slice(0, 160);
-              const answerVal = (document.getElementById("lessonAnswer-" + lessonId)?.value || "").trim().slice(0, 80);
-              if (title) lesson.title = title;
-              lesson.type = ["practice", "quiz", "challenge"].includes(typeVal) ? typeVal : "practice";
-              lesson.points = ptsVal;
-              lesson.prompt = promptVal;
-              lesson.answer = answerVal;
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-              showToast("Lektion gespeichert.", true);
-            }
-          } else if (action === "admin-move-lesson") {
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const pathObj = appObj && appObj.paths && appObj.paths[session.adminPathId];
-            const lessonId = String(el.dataset.lessonId || "");
-            const dir = Number(el.dataset.dir || 0);
-            const lessons = pathObj && pathObj.lessons;
-            if (Array.isArray(lessons)) {
-              const idx = lessons.findIndex(item => item.id === lessonId);
-              const tIdx = idx + dir;
-              if (idx >= 0 && tIdx >= 0 && tIdx < lessons.length) {
-                const tmp = lessons[idx];
-                lessons[idx] = lessons[tIdx];
-                lessons[tIdx] = tmp;
-                lessons.forEach((item, i) => { item.order = i; });
-                savePersistence();
-                updateUI();
-                if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-              }
-            }
-          } else if (action === "admin-delete-lesson") {
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const pathObj = appObj && appObj.paths && appObj.paths[session.adminPathId];
-            const lessonId = String(el.dataset.lessonId || "");
-            if (pathObj && Array.isArray(pathObj.lessons)) {
-              pathObj.lessons = pathObj.lessons.filter(item => item.id !== lessonId).map((item, i) => Object.assign({}, item, { order: i }));
-              savePersistence();
-              updateUI();
-              if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            }
+            setFeedback("globalFeedback", "Abgemeldet.", false);
+            showToast("Abgemeldet.", true);
           } else if (action === "export-json") {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const safeExport = sanitizeSyncPayload(state, false);
+            delete safeExport.syncConfig;
+            const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
             a.download = "mathy-state.json";
             a.click();
             URL.revokeObjectURL(url);
+            setFeedback("globalFeedback", "JSON (ohne Secrets) exportiert.", false);
             showToast("JSON exportiert.", true);
+          } else if (action === "import-json-trigger") {
+            const fileInput = document.getElementById("importJsonFile");
+            if (fileInput) fileInput.click();
           } else if (action === "retry-queue") {
+            state.queue = sanitizeOutboxQueue(state.queue);
             await syncNow(true);
+            setFeedback("globalFeedback", "Queue erneut gesendet.", false);
             showToast("Queue erneut gesendet.", true);
           } else if (action === "flush-queue") {
             state.queue = [];
             savePersistence();
             updateUI();
+            setFeedback("globalFeedback", "Outbox geleert.", false);
             showToast("Outbox geleert.", true);
           } else if (action === "test-gh-config") {
             await ghPullState();
@@ -2754,6 +2675,7 @@
               setFeedback("globalFeedback", "Remote-Stand geladen & angewendet.", false);
               showToast("Pull erfolgreich.", true);
             } else {
+              setFeedback("ghFeedback", "Pull: Keine Remote-Daten gefunden.", true);
               showToast("Pull: Keine Remote-Daten.", false);
             }
           } else if (action === "push-cloud") {
@@ -2771,8 +2693,18 @@
             state.queue = [];
             savePersistence();
             updateUI();
-            setFeedback("ghFeedback", "Sync-Config & Token (Klartext-Warnung!) mit-gepusht.", true);
+            setFeedback("ghFeedback", "Sync-Config (ohne Token) mit-gepusht.", false);
             showToast("Config mit-gepusht.", true);
+          } else if (action === "rotate-token-purge-queue") {
+            ghConfig.token = "";
+            ghConfig.updatedAt = Date.now();
+            saveGhConfig();
+            state.queue = [];
+            if (state.syncConfig) state.syncConfig = stripSecrets(state.syncConfig);
+            savePersistence();
+            updateUI();
+            setFeedback("ghFeedback", "Queue bereinigt & lokales Token entfernt. Bitte neues Fine-Grained PAT eintragen.", true);
+            showToast("Token geleert & Queue bereinigt.", true);
           } else if (action === "clear-local-token") {
             ghConfig.token = "";
             ghConfig.updatedAt = Date.now();
@@ -2780,92 +2712,120 @@
             updateUI();
             setFeedback("ghFeedback", "Lokaler PAT wurde gelöscht.", false);
             showToast("Token lokal gelöscht.", true);
+          } else if (action === "reset-curriculum-preset") {
+            if (actionEl.dataset.confirmPending !== "1") {
+              actionEl.dataset.confirmPending = "1";
+              setButtonState(actionEl, { label: "Preset wirklich laden?" });
+              window.setTimeout(function () {
+                if (actionEl.isConnected) {
+                  delete actionEl.dataset.confirmPending;
+                  setButtonState(actionEl, { label: "Curriculum-Preset laden" });
+                }
+              }, 3500);
+              setFeedback("curriculumFeedback", "Erneut klicken, um das Standard-Curriculum zu laden.", true);
+              return;
+            }
+            delete actionEl.dataset.confirmPending;
+            state.curriculum = cloneDefaultCurriculum();
+            state.activeApp = "math";
+            state.activePath = "core";
+            adminSelectedAppId = "math";
+            adminSelectedPathId = "core";
+            enqueueAction("curriculum-preset-reset", { updatedAt: Date.now() });
+            savePersistence();
+            updateUI();
+            setFeedback("curriculumFeedback", "Curriculum-Preset wiederhergestellt.", false);
+            showToast("Preset geladen.", true);
+          } else if (action === "join-class" || action === "leave-class" || action === "delete-class" || action === "rename-class") {
+            handleClassAction(action, actionEl);
+          } else if (action === "adjust-points") {
+            adjustUserPoints(actionEl.getAttribute("data-username"), Number(actionEl.getAttribute("data-delta")) || 0);
+          } else if (action === "admin-set-role") {
+            setUserRole(actionEl.getAttribute("data-username"), actionEl.getAttribute("data-role") || "user");
+          } else if (action.indexOf("admin-") === 0) {
+            handleCurriculumAdminAction(action, actionEl);
           }
         } catch (err) {
-          const msg = err && err.message ? err.message : String(err);
+          const msg = (err && err.message) ? err.message : String(err);
           setFeedback("globalFeedback", msg, true);
-          if (isAdminUser()) setFeedback("ghFeedback", msg, true);
+          if (action.indexOf("gh") !== -1 || action.indexOf("cloud") !== -1 || action.indexOf("sync") !== -1 || action.indexOf("queue") !== -1 || action.indexOf("token") !== -1) {
+            setFeedback("ghFeedback", msg, true);
+          }
           showToast(msg, false);
         } finally {
-          releaseActionGuard(guardKey);
-          if (isButton) {
-            const stillAdminOnly = el.dataset.adminOnly === "true" && !isAdminUser();
-            setButtonState(el, { busy: false, disabled: stillAdminOnly });
-          }
+          guard.release();
         }
       }
 
-      document.addEventListener("click", (ev) => {
-        const target = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
-        if (!target) return;
-        if (target.dataset.adminOnly === "true" && !isAdminUser()) return;
-        void handleAction(target);
+      document.addEventListener("click", function (event) {
+        const actionEl = resolveActionElement(event.target);
+        if (!actionEl) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (isControlBlocked(actionEl)) return;
+        void executeDelegatedAction(actionEl);
       });
 
-      document.addEventListener("submit", async (ev) => {
-        const form = ev.target;
-        if (!form || !form.id) return;
-        ev.preventDefault();
-        try {
-          if (form.id === "authForm") {
-            const uname = document.getElementById("authUsername").value.trim().toLowerCase();
-            const pass = document.getElementById("authPassword").value;
-            if (!uname) return;
-
-            if (session.authMode === "login") {
-              if (uname === "admin" && pass === ADMIN_PASSCODE) {
-                if (!state.users.admin) {
-                  state.users.admin = { username: "admin", role: "admin", bonusPoints: 0, completed: {}, classIds: [] };
-                }
-                state.users.admin.role = "admin";
-                session.username = "admin";
-                savePersistence();
-                closeAuthModal();
-                updateUI();
-                showToast("Admin eingeloggt.", true);
-                return;
-              }
-              if (!state.users[uname]) {
-                setFeedback("authFeedback", "Benutzer nicht gefunden. Bitte registrieren.", true);
-                return;
-              }
-              session.username = uname;
-              savePersistence();
-              closeAuthModal();
-              updateUI();
-              showToast("Eingeloggt als " + uname + ".", true);
-            } else {
-              const roleVal = document.getElementById("authRole").value === "teacher" ? "teacher" : "user";
-              state.users[uname] = state.users[uname] || {
-                username: uname,
-                role: roleVal,
-                bonusPoints: 0,
-                completed: {},
-                classIds: []
-              };
-              state.users[uname].role = roleVal;
-              session.username = uname;
-              savePersistence();
-              closeAuthModal();
-              updateUI();
-              showToast("Registriert als " + uname + ".", true);
+      document.addEventListener("change", function (event) {
+        const target = event.target;
+        if (!target) return;
+        if (target.id === "leaderboardClassFilter") {
+          renderLeaderboardView();
+          return;
+        }
+        if (target.id === "importJsonFile") {
+          if (!isAdminUser()) {
+            target.value = "";
+            showToast("Admin-Rechte erforderlich.", false);
+            return;
+          }
+          const file = target.files && target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            const parsed = safeJsonParse(String(reader.result || ""), null);
+            if (!parsed || typeof parsed !== "object") {
+              setFeedback("globalFeedback", "Ungültige JSON-Datei.", true);
+              showToast("Ungültige JSON-Datei.", false);
+              return;
             }
-          } else if (form.id === "createClassForm") {
-            const name = document.getElementById("newClassName").value.trim().slice(0, 50);
-            if (!name) return;
-            const id = "cls-" + Date.now().toString(36);
-            const user = getCurrentUser();
-            state.classes[id] = { id, name, members: user ? [user.username] : [] };
-            if (user) {
-              user.classIds = Array.from(new Set([].concat(user.classIds || [], [id])));
-            }
-            document.getElementById("newClassName").value = "";
+            const clean = stripSecrets(parsed);
+            if (clean.curriculum && clean.curriculum.apps) state.curriculum = clean.curriculum;
+            if (clean.users && typeof clean.users === "object") state.users = Object.assign({}, state.users, clean.users);
+            if (Array.isArray(clean.classes)) state.classes = clean.classes;
+            state.updatedAt = Date.now();
             savePersistence();
             updateUI();
-            if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            showToast("Klasse erstellt.", true);
+            setFeedback("globalFeedback", "JSON importiert (Secrets entfernt).", false);
+            showToast("JSON importiert.", true);
+          };
+          reader.readAsText(file);
+          target.value = "";
+        }
+      });
+
+      document.addEventListener("submit", async function (event) {
+        const form = event.target;
+        if (!form || form.tagName !== "FORM") return;
+        event.preventDefault();
+        event.stopPropagation();
+
+        const submitBtn = form.querySelector("button[type='submit'], input[type='submit']");
+        const guardKey = "form:" + (form.id || "anon");
+        const guard = acquireActionGuard(guardKey, submitBtn, "Speichert...");
+        if (!guard.acquired) return;
+
+        try {
+          if (form.id === "authForm") {
+            await handleAuthSubmit(form);
+          } else if (form.id === "createClassForm") {
+            handleCreateClassSubmit(form);
           } else if (form.id === "ghSyncForm") {
-            if (!isAdminUser()) return;
+            if (!isAdminUser()) {
+              applyAdminGating();
+              showToast("Admin-Rechte erforderlich.", false);
+              return;
+            }
             ghConfig = {
               owner: document.getElementById("ghOwner").value.trim(),
               repo: document.getElementById("ghRepo").value.trim(),
@@ -2874,145 +2834,72 @@
               token: document.getElementById("ghToken").value.trim(),
               enabled: Boolean(document.getElementById("ghEnabled").checked),
               syncConfigWithRemote: Boolean(document.getElementById("ghSyncConfigWithRemote").checked),
-              allowRemoteTokenOverwrite: Boolean(document.getElementById("ghAllowRemoteTokenOverwrite").checked),
+              allowRemoteTokenOverwrite: false,
               updatedAt: Date.now()
             };
+            state.queue = sanitizeOutboxQueue(state.queue);
             saveGhConfig();
-            setFeedback("ghFeedback", ghConfig.syncConfigWithRemote
-              ? "Konfiguration gespeichert (Sync-Config mit-gesynct – Klartext-Warnung!)."
-              : "Konfiguration gespeichert (Sync-Config bleibt lokal).", ghConfig.syncConfigWithRemote);
+            setFeedback("ghFeedback", "Konfiguration gespeichert (PAT bleibt strikt lokal; Sync-Config wird ohne Token gesynct).", false);
             await syncNow(true);
+            if (isAutoSyncEnabled()) startAutoSync();
             showToast("GitHub-Config gespeichert & gesynct.", true);
           } else if (form.id === "appCreateForm") {
             if (!isAdminUser()) return;
-            const name = document.getElementById("newAppName").value.trim().slice(0, 40);
-            if (!name) return;
-            let appId = slugifyId(document.getElementById("newAppSlug").value, "app");
-            if (state.curriculum.apps[appId]) appId = appId + "-" + Date.now().toString(36).slice(-3);
-            state.curriculum.apps[appId] = {
-              id: appId,
-              name,
-              active: true,
-              order: getSortedApps(true).length,
-              paths: { core: { id: "core", title: "Grundlagen", active: true, order: 0, lessons: [] } }
-            };
-            session.adminAppId = appId;
-            session.adminPathId = "core";
-            document.getElementById("newAppName").value = "";
-            document.getElementById("newAppSlug").value = "";
-            savePersistence();
-            updateUI();
-            if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            showToast("App angelegt.", true);
+            handleCreateAppSubmit(form);
           } else if (form.id === "pathCreateForm") {
             if (!isAdminUser()) return;
-            ensureValidCurriculumSelection();
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const title = document.getElementById("newPathTitle").value.trim().slice(0, 60);
-            if (!appObj || !title) return;
-            const pathId = slugifyId(title, "path") + "-" + Date.now().toString(36).slice(-3);
-            appObj.paths[pathId] = { id: pathId, title, active: true, order: getSortedPaths(appObj, true).length, lessons: [] };
-            session.adminPathId = pathId;
-            document.getElementById("newPathTitle").value = "";
-            savePersistence();
-            updateUI();
-            if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            showToast("Pfad angelegt.", true);
+            handleCreatePathSubmit(form);
           } else if (form.id === "lessonCreateForm") {
             if (!isAdminUser()) return;
-            ensureValidCurriculumSelection();
-            const appObj = state.curriculum.apps[session.adminAppId];
-            const pathObj = appObj && appObj.paths && appObj.paths[session.adminPathId];
-            const title = document.getElementById("newLessonTitle").value.trim().slice(0, 70);
-            if (!pathObj || !title) return;
-            const points = Math.max(1, Math.min(500, Number(document.getElementById("newLessonPoints").value) || 50));
-            const typeVal = document.getElementById("newLessonType").value || "practice";
-            const prompt = document.getElementById("newLessonPrompt").value.trim().slice(0, 160);
-            const answer = document.getElementById("newLessonAnswer").value.trim().slice(0, 80);
-            const hint = document.getElementById("newLessonHint").value.trim().slice(0, 140);
-            pathObj.lessons = Array.isArray(pathObj.lessons) ? pathObj.lessons : [];
-            pathObj.lessons.push({
-              id: slugifyId(title, "lesson") + "-" + Date.now().toString(36).slice(-3),
-              title,
-              points,
-              type: ["practice", "quiz", "challenge"].includes(typeVal) ? typeVal : "practice",
-              prompt,
-              answer,
-              hint,
-              order: pathObj.lessons.length
-            });
-            document.getElementById("newLessonTitle").value = "";
-            document.getElementById("newLessonPrompt").value = "";
-            document.getElementById("newLessonAnswer").value = "";
-            document.getElementById("newLessonHint").value = "";
-            savePersistence();
-            updateUI();
-            if (hasGitHubConfig() && ghConfig.token) await ghPushWithRetry(0).catch(() => null);
-            showToast("Lektion angelegt.", true);
+            handleCreateLessonSubmit(form);
           }
         } catch (err) {
-          const msg = err && err.message ? err.message : String(err);
+          const msg = (err && err.message) ? err.message : String(err);
           setFeedback("globalFeedback", msg, true);
+          if (form.id === "ghSyncForm") setFeedback("ghFeedback", msg, true);
           showToast(msg, false);
-        }
-      });
-
-      document.getElementById("leaderboardClassFilter").addEventListener("change", (ev) => {
-        session.leaderboardClass = String(ev.target.value || "");
-        renderLeaderboard();
-      });
-
-      document.getElementById("importJsonFile").addEventListener("change", async (ev) => {
-        if (!isAdminUser()) return;
-        const file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-        try {
-          const text = await file.text();
-          const parsed = safeJsonParse(text, null);
-          if (!parsed || typeof parsed !== "object") {
-            setFeedback("curriculumFeedback", "Ungültige oder leere JSON-Datei.", true);
-            return;
-          }
-          state = normalizeState(parsed);
-          savePersistence();
-          updateUI();
-          showToast("JSON importiert.", true);
         } finally {
-          ev.target.value = "";
+          guard.release();
         }
       });
 
-      document.addEventListener("visibilitychange", () => {
+      document.addEventListener("visibilitychange", function () {
         if (!document.hidden && isAutoSyncEnabled()) {
-          void autoSyncTick();
+          void syncNow(false);
         }
       });
 
       window.addEventListener("beforeunload", stopAutoSync);
 
-      // Boot: local hydration -> UI -> initial GitHub pull-and-merge -> 10s auto-sync
+      // =========================================================================
+      // Boot Sequence: Load Persistence -> Initial Pull -> Render -> 10s Auto-Sync
+      // =========================================================================
       async function boot() {
         loadPersistence();
         updateUI();
-        if (hasGitHubConfig()) {
+
+        if (hasGitHubRepoConfig()) {
+          setSyncStatus("Sync · Pull...", "warn");
           try {
             await pullAndApplyRemote(false);
+            setSyncStatus(state.queue.length > 0 ? "Sync · Queue (" + state.queue.length + ")" : "Sync · OK", "ok");
           } catch (err) {
-            updateSyncPill("err");
-            setFeedback("globalFeedback", err && err.message ? err.message : String(err), true);
-            if (isAdminUser()) setFeedback("ghFeedback", err && err.message ? err.message : String(err), true);
-          }
-          if (isAutoSyncEnabled()) {
-            startAutoSync();
-          } else {
-            updateSyncPill("warn", "Sync (aus)");
+            const msg = (err && err.message) ? err.message : String(err);
+            setSyncStatus("Sync · Fehler", "err");
+            setFeedback("globalFeedback", "Initial-Pull: " + msg, true);
           }
         } else {
-          updateSyncPill("warn", "Sync (lokal)");
+          setSyncStatus("Sync · Lokal", "");
         }
+
+        startAutoSync();
       }
 
-      void boot();
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { void boot(); });
+      } else {
+        void boot();
+      }
     })();
   </script>
 </body>
