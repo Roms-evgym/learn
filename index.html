@@ -3,30 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mathy – Interaktive Lernplattform</title>
+  <title>Mathy – Lernplattform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f6f8fc;
       --surface: #ffffff;
-      --surface-2: #eef3f9;
+      --surface-2: #f0f4fa;
       --text: #0f172a;
-      --muted: #475569;
-      --border: #dbe3ee;
+      --muted: #64748b;
+      --border: #e2e8f0;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
       --success: #16a34a;
-      --success-soft: #f0fdf4;
+      --success-soft: #dcfce7;
       --danger: #dc2626;
-      --danger-soft: #fef2f2;
+      --danger-soft: #fee2e2;
       --warning: #d97706;
-      --warning-soft: #fffbeb;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --warning-soft: #fef3c7;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
       --radius: 16px;
-      --radius-sm: 10px;
     }
 
     * {
@@ -36,18 +35,17 @@
     html, body {
       margin: 0;
       padding: 0;
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
+      line-height: 1.5;
     }
 
-    body.overlay-open {
+    body.modal-open {
       overflow: hidden;
     }
 
-    .app-header {
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
@@ -56,10 +54,10 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .header-inner {
-      max-width: 1160px;
+    .topbar-inner {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -72,40 +70,53 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       letter-spacing: -0.02em;
-      cursor: pointer;
     }
 
     .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       display: grid;
       place-items: center;
-      font-size: 1.15rem;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-size: 1.1rem;
     }
 
-    .stats-bar {
+    .app-switcher {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-    }
-
-    .stat-pill {
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.875rem;
+    }
+
+    .app-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
       font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 0.88rem;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .app-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .app-tab.is-active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
     .header-actions {
@@ -115,32 +126,41 @@
       gap: 8px;
     }
 
-    button, input, select, textarea {
-      font-family: inherit;
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
     }
 
     .btn {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      border-radius: var(--radius-sm);
-      padding: 9px 14px;
-      font-size: 0.9rem;
       font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 11px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: all 0.15s ease;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background: var(--surface-2);
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -149,18 +169,8 @@
       color: #fff;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
-    }
-
-    .btn-admin {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #fff;
-    }
-
-    .btn-admin:hover {
-      background: #1e293b;
     }
 
     .btn-danger {
@@ -169,80 +179,92 @@
       color: var(--danger);
     }
 
-    .btn-danger:hover {
-      background: #fee2e2;
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 9px;
     }
 
-    .main-container {
-      max-width: 1160px;
+    .container {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 24px 20px 64px;
     }
 
     .hero {
-      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 26px;
-      margin-bottom: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      box-shadow: var(--shadow);
+      gap: 20px;
+      margin-bottom: 24px;
     }
 
     .hero h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 2.8vw, 2.1rem);
       letter-spacing: -0.02em;
     }
 
     .hero p {
       margin: 0;
-      color: var(--muted);
-      max-width: 640px;
-      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.85);
+      max-width: 620px;
     }
 
-    .sync-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--muted);
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      min-width: min(100%, 340px);
     }
 
-    .sync-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--success);
+    .stat-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .section-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin: 28px 0 14px;
-    }
-
-    .section-title h2 {
-      margin: 0;
-      font-size: 1.25rem;
-    }
-
-    .grid-paths {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 18px;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
     }
 
     .card {
@@ -250,10 +272,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
     }
 
     .card-header {
@@ -261,6 +281,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 14px;
     }
 
     .card-icon {
@@ -268,28 +289,36 @@
       height: 44px;
       border-radius: 12px;
       background: var(--primary-soft);
-      color: var(--primary);
       display: grid;
       place-items: center;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       flex-shrink: 0;
     }
 
     .card h3 {
       margin: 0 0 4px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
     .card p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.45;
+      font-size: 0.9rem;
+    }
+
+    .level-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .lesson-list {
-      display: flex;
-      flex-direction: column;
+      display: grid;
       gap: 8px;
     }
 
@@ -297,51 +326,75 @@
       width: 100%;
       justify-content: space-between;
       text-align: left;
-      padding: 11px 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
     }
 
     .lesson-btn.done {
-      background: var(--success-soft);
       border-color: #bbf7d0;
-      color: #14532d;
+      background: #f0fdf4;
     }
 
     .badge-done {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: #dcfce7;
-      color: #166534;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.76rem;
+      font-weight: 700;
     }
 
-    /* Overlays (Modals & Drawers) */
+    .leaderboard-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .lb-rank {
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 24px;
+    }
+
+    .lb-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
     .overlay {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(15, 23, 42, 0.56);
+      background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(4px);
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
     }
 
-    .overlay.open {
-      display: flex;
+    .overlay[hidden] {
+      display: none;
     }
 
-    .modal-panel {
-      width: 100%;
-      max-width: 560px;
+    .modal {
+      width: min(100%, 520px);
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
+      border-radius: 20px;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
       padding: 22px;
     }
@@ -351,475 +404,515 @@
       padding: 0;
     }
 
-    .drawer-panel {
-      width: 100%;
-      max-width: 520px;
+    .drawer {
+      width: min(100%, 720px);
       height: 100vh;
       max-height: 100vh;
       overflow-y: auto;
       background: var(--surface);
       border-left: 1px solid var(--border);
       padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      box-shadow: -20px 0 50px rgba(15, 23, 42, 0.2);
     }
 
-    .panel-header {
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
     }
 
-    .panel-header h2, .panel-header h3 {
+    .modal-head h2 {
       margin: 0;
       font-size: 1.2rem;
     }
 
-    .close-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 1.35rem;
-      line-height: 1;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-
-    .close-btn:hover {
-      background: #e2e8f0;
-    }
-
     .tabs {
       display: flex;
-      gap: 8px;
-      margin: 14px 0;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
     }
 
     .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface-2);
-      font-weight: 700;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .tab-btn.active {
+    .tab-btn.is-active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
     }
 
     .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
       margin-bottom: 12px;
     }
 
     .form-group label {
-      font-size: 0.88rem;
+      display: block;
+      font-size: 0.84rem;
       font-weight: 600;
+      margin-bottom: 5px;
     }
 
-    .form-group input, .form-group select, .form-group textarea {
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: var(--radius-sm);
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.95rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: var(--surface);
+      color: var(--text);
     }
 
-    .form-msg {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 12px;
+    .admin-grid {
+      display: grid;
+      gap: 14px;
     }
 
-    .form-msg.error {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .form-msg.ok {
-      background: var(--success-soft);
-      color: var(--success);
-      border: 1px solid #bbf7d0;
-    }
-
-    .exercise-box {
+    .admin-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
       background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
     }
 
-    .question-text {
-      font-size: 1.2rem;
-      font-weight: 700;
+    .table-wrap {
+      overflow-x: auto;
     }
 
-    .answer-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    .answer-row input {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      font-size: 1rem;
-    }
-
-    .leaderboard-table {
+    table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 0.92rem;
+      font-size: 0.86rem;
     }
 
-    .leaderboard-table th, .leaderboard-table td {
-      padding: 10px 8px;
+    th, td {
+      padding: 8px 10px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
 
-    .leaderboard-table th {
-      color: var(--muted);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
     }
 
-    .role-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: var(--primary-soft);
-      color: var(--primary);
+    .feedback.ok {
+      background: var(--success-soft);
+      color: var(--success);
     }
 
-    .role-badge.admin {
-      background: #0f172a;
-      color: #fff;
+    .feedback.err {
+      background: var(--danger-soft);
+      color: var(--danger);
     }
 
-    .admin-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      display: grid;
+      gap: 8px;
+      max-width: min(92vw, 360px);
     }
 
     .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      z-index: 90;
+      padding: 12px 14px;
+      border-radius: 12px;
       background: #0f172a;
       color: #fff;
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      border-left: 4px solid var(--primary);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .toast.is-error {
+      border-left-color: var(--danger);
     }
 
-    @media (max-width: 640px) {
-      .answer-row {
-        flex-direction: column;
-      }
+    .toast.is-success {
+      border-left-color: var(--success);
+    }
+
+    .calc-box {
+      display: grid;
+      gap: 10px;
+      max-width: 420px;
+    }
+
+    .calc-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand" data-action="go-home">
-        <div class="brand-badge">π</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">∑</span>
         <span>Mathy</span>
       </div>
 
-      <div class="stats-bar">
-        <span class="stat-pill" id="stat-xp">⚡ 0 XP</span>
-        <span class="stat-pill" id="stat-streak">🔥 0 Tage</span>
-        <span class="stat-pill" id="stat-lessons">✅ 0 Lektionen</span>
-      </div>
+      <nav id="app-switcher" class="app-switcher" aria-label="Apps wechseln"></nav>
 
       <div class="header-actions">
-        <button type="button" class="btn" data-action="open-leaderboard">🏆 Bestenliste</button>
-        <button type="button" class="btn btn-admin" id="header-admin-btn" data-action="open-admin-studio" hidden>🛠️ Admin-Studio</button>
-        <button type="button" class="btn btn-primary" id="header-user-btn" data-action="open-auth">👤 Gast</button>
-        <button type="button" class="btn btn-danger" id="header-logout-btn" data-action="logout" hidden>Abmelden</button>
+        <span id="user-chip" class="user-chip">Gast (nicht angemeldet)</span>
+        <button type="button" id="btn-open-auth" class="btn btn-primary btn-sm" data-action="open-auth">Anmelden</button>
+        <button type="button" id="btn-open-admin" class="btn btn-sm" data-action="open-admin" hidden>Admin-Studio</button>
+        <button type="button" id="btn-logout" class="btn btn-sm" data-action="logout" hidden>Abmelden</button>
       </div>
     </div>
   </header>
 
-  <main class="main-container">
+  <main class="container">
     <section class="hero">
       <div>
-        <h1>Mathematik meistern – Schritt für Schritt</h1>
-        <p>
-          Melde dich mit einem bestehenden Konto an (Standard-Admin: <strong>admin</strong> / <strong>1314</strong>) oder registriere ein neues Benutzerkonto. Dein Fortschritt und die Bestenliste bleiben über alle Neuladen-Vorgänge erhalten.
-        </p>
+        <h1 id="hero-title">Mathy – Lernpfade</h1>
+        <p id="hero-subtitle">Jede App verwaltet eigene Lernpfade, Lektionen und Fortschritte. Melde dich mit einem registrierten Konto an, um XP und Bestenliste zu sichern.</p>
       </div>
-      <div class="sync-status" id="sync-status">
-        <span class="sync-dot" id="sync-dot"></span>
-        <span id="sync-label">Speicher: Bereit</span>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">XP</div>
+          <div id="stat-xp" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Streak</div>
+          <div id="stat-streak" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Erledigt</div>
+          <div id="stat-done" class="stat-value">0</div>
+        </div>
       </div>
     </section>
 
-    <div class="section-title">
-      <h2>Lernpfade</h2>
-      <span id="session-hint" style="color: var(--muted); font-size: 0.9rem;">Gastmodus – zum Speichern von XP anmelden</span>
-    </div>
-    <div class="grid-paths" id="paths-container"></div>
+    <div id="view-mathy" class="main-grid">
+      <section>
+        <div class="section-title">
+          <span id="paths-heading">Lernpfade</span>
+          <span id="active-app-badge" class="level-tag">App: mathy</span>
+        </div>
+        <div id="paths-container"></div>
 
-    <div class="section-title" id="custom-apps-section" hidden>
-      <h2>Eigene Admin-Apps</h2>
+        <div id="view-tools" class="card" hidden>
+          <h3>Schnellrechner &amp; Tools</h3>
+          <p style="margin-bottom:12px;">Praktische Werkzeuge für den aktuellen App-Kontext (eigenständige Fortschritte über <code>tools::*</code>).</p>
+          <div class="calc-box">
+            <div class="calc-row">
+              <input id="calc-a" type="number" value="24" aria-label="Zahl A" />
+              <select id="calc-op" aria-label="Operator">
+                <option value="+">+</option>
+                <option value="-">-</option>
+                <option value="*">×</option>
+                <option value="/">÷</option>
+              </select>
+              <input id="calc-b" type="number" value="6" aria-label="Zahl B" />
+              <button type="button" class="btn btn-primary" data-action="calc-run">Berechnen</button>
+            </div>
+            <div id="calc-result" class="feedback ok" style="margin-top:0;">Ergebnis: 30</div>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="section-title">
+          <span>Bestenliste</span>
+          <span class="level-tag">Konten</span>
+        </div>
+        <div class="card">
+          <div id="leaderboard-list" class="leaderboard-list"></div>
+        </div>
+      </aside>
     </div>
-    <div class="grid-paths" id="custom-apps-container"></div>
   </main>
 
   <!-- Auth Modal -->
-  <div class="overlay" id="auth-modal" data-overlay="true" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="modal-panel">
-      <div class="panel-header">
+  <div id="auth-modal" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal">
+      <div class="modal-head">
         <h2 id="auth-modal-title">Konto</h2>
-        <button type="button" class="close-btn" data-action="close-overlay" aria-label="Schließen">&times;</button>
+        <button type="button" class="btn btn-sm" data-action="close-overlay" data-target="auth-modal" aria-label="Schließen">✕</button>
       </div>
-
       <div class="tabs">
-        <button type="button" class="tab-btn active" id="tab-login" data-action="auth-tab" data-tab="login">Anmelden</button>
-        <button type="button" class="tab-btn" id="tab-register" data-action="auth-tab" data-tab="register">Registrieren</button>
+        <button type="button" id="tab-login" class="tab-btn is-active" data-action="auth-tab" data-mode="login">Anmelden</button>
+        <button type="button" id="tab-register" class="tab-btn" data-action="auth-tab" data-mode="register">Registrieren</button>
       </div>
-
-      <div id="auth-message" class="form-msg" hidden></div>
 
       <form id="auth-form">
         <div class="form-group">
           <label for="auth-username">Benutzername</label>
-          <input id="auth-username" name="username" type="text" autocomplete="username" required placeholder="z. B. admin" />
+          <input id="auth-username" type="text" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label for="auth-password">Passwort</label>
-          <input id="auth-password" name="password" type="password" autocomplete="current-password" required placeholder="Passwort eingeben" />
+          <input id="auth-password" type="password" autocomplete="current-password" required />
         </div>
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
-          <button type="button" class="btn" data-action="close-overlay">Abbrechen</button>
-          <button type="submit" class="btn btn-primary" id="auth-submit-btn">Anmelden</button>
-        </div>
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width:100%;">Anmelden</button>
       </form>
+      <div id="auth-feedback" class="feedback err" hidden></div>
     </div>
   </div>
 
-  <!-- Leaderboard Modal -->
-  <div class="overlay" id="leaderboard-modal" data-overlay="true" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
-    <div class="modal-panel">
-      <div class="panel-header">
-        <h2 id="leaderboard-title">🏆 Bestenliste</h2>
-        <button type="button" class="close-btn" data-action="close-overlay" aria-label="Schließen">&times;</button>
+  <!-- Lesson Modal -->
+  <div id="lesson-modal" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="lesson-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="lesson-modal-title">Lektion</h2>
+        <button type="button" class="btn btn-sm" data-action="close-overlay" data-target="lesson-modal" aria-label="Schließen">✕</button>
       </div>
-      <p style="color: var(--muted); font-size: 0.9rem; margin: 12px 0;">
-        Alle registrierten Konten inklusive Fortschritt, Streak und abgeschlossenen Lektionen.
-      </p>
-      <table class="leaderboard-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Nutzer</th>
-            <th>Rolle</th>
-            <th>XP</th>
-            <th>Streak</th>
-            <th>Lektionen</th>
-          </tr>
-        </thead>
-        <tbody id="leaderboard-body"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Lesson Drawer -->
-  <div class="overlay drawer-overlay" id="lesson-drawer" data-overlay="true" role="dialog" aria-modal="true" aria-labelledby="lesson-title">
-    <div class="drawer-panel">
-      <div class="panel-header">
-        <h3 id="lesson-title">Lektion</h3>
-        <button type="button" class="close-btn" data-action="close-overlay" aria-label="Schließen">&times;</button>
+      <p id="lesson-explanation" style="color:var(--muted);margin-top:0;"></p>
+      <div class="card" style="background:var(--surface-2);margin-bottom:14px;">
+        <strong id="lesson-question"></strong>
       </div>
-      <p id="lesson-explanation" style="color: var(--muted); line-height: 1.6; margin: 0;"></p>
-      <div class="exercise-box">
-        <div style="font-size: 0.82rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Übungsaufgabe</div>
-        <div class="question-text" id="exercise-question"></div>
-        <div class="answer-row">
-          <input id="exercise-answer" type="text" placeholder="Antwort eingeben..." autocomplete="off" />
-          <button type="button" class="btn btn-primary" data-action="check-answer">Prüfen</button>
+      <form id="lesson-answer-form">
+        <div class="form-group">
+          <label for="lesson-answer-input">Deine Antwort</label>
+          <input id="lesson-answer-input" type="text" placeholder="Antwort eingeben (oder leer lassen bei Selbstbestätigung)" />
         </div>
-        <div id="exercise-feedback" class="form-msg" hidden></div>
-      </div>
-      <div style="margin-top: auto; display: flex; justify-content: space-between; gap: 10px;">
-        <button type="button" class="btn" data-action="next-exercise">Neue Aufgabe</button>
-        <button type="button" class="btn" data-action="close-overlay">Schließen</button>
-      </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Antwort prüfen</button>
+      </form>
+      <div id="lesson-feedback" class="feedback" hidden></div>
     </div>
   </div>
 
   <!-- Admin Studio Drawer -->
-  <div class="overlay drawer-overlay" id="admin-studio-drawer" data-overlay="true" role="dialog" aria-modal="true" aria-labelledby="admin-title">
-    <div class="drawer-panel">
-      <div class="panel-header">
-        <h3 id="admin-title">🛠️ Admin-Studio</h3>
-        <button type="button" class="close-btn" data-action="close-overlay" aria-label="Schließen">&times;</button>
+  <div id="admin-studio-drawer" class="overlay drawer-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="admin-drawer-title">
+    <aside class="drawer">
+      <div class="modal-head">
+        <h2 id="admin-drawer-title">Admin-Studio</h2>
+        <button type="button" class="btn btn-sm" data-action="close-overlay" data-target="admin-studio-drawer" aria-label="Schließen">✕</button>
       </div>
 
-      <div class="admin-card">
-        <strong>Eigene Lern-App hinzufügen</strong>
-        <div class="form-group" style="margin-bottom: 4px;">
-          <label for="admin-app-title">Titel</label>
-          <input id="admin-app-title" type="text" placeholder="z. B. Bruchrechnen-Trainer" />
-        </div>
-        <div class="form-group" style="margin-bottom: 4px;">
-          <label for="admin-app-desc">Beschreibung</label>
-          <textarea id="admin-app-desc" rows="2" placeholder="Kurzbeschreibung der App"></textarea>
-        </div>
-        <button type="button" class="btn btn-primary" data-action="admin-add-app">App speichern</button>
+      <div class="tabs">
+        <button type="button" class="tab-btn is-active" data-action="admin-tab" data-tab="curriculum">Lernpfade &amp; Lektionen</button>
+        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="apps">App-Switcher</button>
+        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="users">Nutzer &amp; Bestenliste</button>
+        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="backup">JSON-Backup</button>
       </div>
 
-      <div class="admin-card">
-        <strong>Kontenübersicht & XP-Verwaltung</strong>
-        <div id="admin-accounts-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      </div>
+      <div id="admin-panel-curriculum" class="admin-grid">
+        <div class="admin-card">
+          <strong>Neuen Lernpfad anlegen</strong>
+          <form id="create-path-form" style="margin-top:10px;">
+            <div class="form-group">
+              <label for="path-app-select">Ziel-App</label>
+              <select id="path-app-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="path-title">Titel</label>
+              <input id="path-title" type="text" placeholder="z. B. Bruchrechnen" required />
+            </div>
+            <div class="form-group">
+              <label for="path-level">Stufe / Klasse</label>
+              <input id="path-level" type="text" placeholder="z. B. Klasse 5–6" required />
+            </div>
+            <div class="form-group">
+              <label for="path-desc">Beschreibung</label>
+              <input id="path-desc" type="text" placeholder="Kurzbeschreibung" />
+            </div>
+            <button type="submit" class="btn btn-primary">Lernpfad speichern</button>
+          </form>
+        </div>
 
-      <div class="admin-card">
-        <strong>Backup & Synchronisation</strong>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button type="button" class="btn" data-action="admin-export-json">JSON exportieren</button>
-          <button type="button" class="btn" data-action="admin-force-sync">Dreifach-Sync erzwingen</button>
+        <div class="admin-card">
+          <strong>Neue Lektion hinzufügen</strong>
+          <form id="create-lesson-form" style="margin-top:10px;">
+            <div class="form-group">
+              <label for="lesson-app-select">Ziel-App</label>
+              <select id="lesson-app-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="lesson-path-select">Lernpfad auswählen</label>
+              <select id="lesson-path-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="lesson-title-input">Lektionstitel</label>
+              <input id="lesson-title-input" type="text" placeholder="z. B. Brüche kürzen" required />
+            </div>
+            <div class="form-group">
+              <label for="lesson-xp-input">XP-Belohnung</label>
+              <input id="lesson-xp-input" type="number" min="5" max="500" step="5" value="25" required />
+            </div>
+            <div class="form-group">
+              <label for="lesson-prompt-input">Aufgabe / Erklärung</label>
+              <textarea id="lesson-prompt-input" rows="2" placeholder="z. B. Kürze 6/12 vollständig." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="lesson-answer-input">Erwartete Lösung (optional)</label>
+              <input id="lesson-answer-input" type="text" placeholder="z. B. 1/2 (leer = Selbstbestätigung)" />
+            </div>
+            <button type="submit" class="btn btn-primary">Lektion speichern</button>
+          </form>
         </div>
       </div>
-    </div>
+
+      <div id="admin-panel-apps" class="admin-grid" hidden>
+        <div class="admin-card">
+          <strong>Eigene App hinzufügen</strong>
+          <p style="font-size:0.85rem;color:var(--muted);margin:6px 0 10px;">Jede App erhält einen eigenen App-Key und isolierte Lernpfade.</p>
+          <div class="form-group">
+            <label for="admin-app-title">App-Name</label>
+            <input id="admin-app-title" type="text" placeholder="z. B. Geometrie" />
+          </div>
+          <div class="form-group">
+            <label for="admin-app-desc">Beschreibung</label>
+            <input id="admin-app-desc" type="text" placeholder="Kurzbeschreibung" />
+          </div>
+          <button type="button" class="btn btn-primary" data-action="admin-add-app">App hinzufügen</button>
+        </div>
+        <div id="admin-apps-list" class="admin-card"></div>
+      </div>
+
+      <div id="admin-panel-users" class="admin-grid" hidden>
+        <div class="admin-card table-wrap">
+          <strong>Registrierte Konten &amp; Bestenliste</strong>
+          <table style="margin-top:10px;">
+            <thead>
+              <tr>
+                <th>Nutzer</th>
+                <th>Rolle</th>
+                <th>XP</th>
+                <th>Streak</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-panel-backup" class="admin-grid" hidden>
+        <div class="admin-card">
+          <strong>JSON-Export / Import (Google Sites Embed)</strong>
+          <p style="font-size:0.85rem;color:var(--muted);margin:6px 0 12px;">
+            Da Google-Sites-Iframes den Browser-Speicher nach Reloads zurücksetzen können, sichere Konten, Bestenliste und app-eigene Lernpfade hier als JSON.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button type="button" class="btn btn-primary" data-action="export-json">JSON exportieren</button>
+            <button type="button" class="btn" data-action="import-json">JSON importieren</button>
+            <button type="button" class="btn btn-sm" data-action="copy-json">JSON kopieren</button>
+          </div>
+          <div class="form-group">
+            <label for="backup-json-area">Backup-JSON</label>
+            <textarea id="backup-json-area" rows="12" placeholder="Hier erscheint der Export oder kann ein Backup eingefügt werden..."></textarea>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
   <script>
     (function () {
       'use strict';
 
-      const ADMIN_CREDENTIALS = Object.freeze({
-        username: 'admin',
-        password: '1314',
-        role: 'admin'
-      });
-
       const STORAGE_KEYS = Object.freeze({
-        accounts: 'mathy_accounts_v1',
-        session: 'mathy_session_v1',
-        content: 'mathy_content_v1',
-        sqlDump: 'mathy_sql_dump_v1'
+        accounts: 'mathy_accounts_v2',
+        session: 'mathy_session_v2',
+        content: 'mathy_content_v2',
+        sqlDump: 'mathy_sql_dump_v2'
       });
 
       const COOKIE_PREFIXES = Object.freeze({
         accounts: 'mathy_acc_',
         session: 'mathy_ses_',
-        content: 'mathy_cnt_',
-        sqlDump: 'mathy_sql_'
+        content: 'mathy_cnt_'
       });
 
-      const DEFAULT_PATHS = [
-        {
-          id: 'arithmetik',
-          title: 'Arithmetik & Kopfrechnen',
-          icon: '➕',
-          description: 'Sichere Grundlagen bei Addition, Multiplikation und Rechenregeln.',
-          lessons: [
-            {
-              id: 'add-basics',
-              title: 'Schnelle Addition',
-              explanation: 'Zerlege große Zahlen in Zehner und Einer, um im Kopf schneller zu addieren.',
-              xp: 25,
-              question: 'Berechne: 48 + 37',
-              answer: '85'
-            },
-            {
-              id: 'mul-tables',
-              title: 'Einmaleins-Turbo',
-              explanation: 'Nutze Nachbaraufgaben wie 12 × 8 = (10 × 8) + (2 × 8).',
-              xp: 30,
-              question: 'Berechne: 12 × 8',
-              answer: '96'
-            }
-          ]
-        },
-        {
-          id: 'algebra',
-          title: 'Algebra & Gleichungen',
-          icon: '📐',
-          description: 'Unbekannte bestimmen und lineare Gleichungen Schritt für Schritt lösen.',
-          lessons: [
-            {
-              id: 'linear-1',
-              title: 'Einfache Gleichungen',
-              explanation: 'Bringe alle Zahlen auf eine Seite, indem du die Gegenoperation anwendest.',
-              xp: 35,
-              question: 'Löse nach x auf: 3x + 6 = 21',
-              answer: '5'
-            },
-            {
-              id: 'powers-1',
-              title: 'Quadratzahlen',
-              explanation: 'Eine Quadratzahl entsteht durch Multiplikation einer Zahl mit sich selbst.',
-              xp: 30,
-              question: 'Berechne: 14²',
-              answer: '196'
-            }
-          ]
-        }
-      ];
+      const BASE_APPS = Object.freeze([
+        { id: 'mathy', title: 'Mathy', description: 'Mathematik-Lernpfade & Übungen' },
+        { id: 'studio', title: 'Studio', description: 'Kurs- & Aufgaben-Studio' },
+        { id: 'tools', title: 'Tools', description: 'Rechner & Praxis-Werkzeuge' }
+      ]);
 
-      function hashPassword(plain) {
-        const str = String(plain || '');
-        let h1 = 0x811c9dc5;
-        let h2 = 0x01000193;
-        for (let i = 0; i < str.length; i++) {
-          const code = str.charCodeAt(i);
-          h1 ^= code;
-          h1 = Math.imul(h1, 0x01000193);
-          h2 = (h2 + Math.imul(code, 31)) >>> 0;
-        }
-        return (h1 >>> 0).toString(16).padStart(8, '0') + ':' + h2.toString(16).padStart(8, '0');
-      }
+      const DEFAULT_PATHS_BY_APP = Object.freeze({
+        mathy: [
+          {
+            id: 'arithmetik',
+            title: 'Arithmetik & Kopfrechnen',
+            level: 'Klasse 3–5',
+            icon: '➕',
+            description: 'Addition, Multiplikation und Rechenregeln.',
+            lessons: [
+              {
+                id: 'add-basics',
+                title: 'Schnelle Addition',
+                explanation: 'Zerlege Zahlen in Zehner und Einer.',
+                xp: 25,
+                question: 'Berechne: 48 + 37',
+                answer: '85'
+              },
+              {
+                id: 'mul-tables',
+                title: 'Einmaleins-Turbo',
+                explanation: 'Nutze Nachbaraufgaben wie 12 × 8 = 96.',
+                xp: 30,
+                question: 'Berechne: 12 × 8',
+                answer: '96'
+              }
+            ]
+          }
+        ],
+        studio: [
+          {
+            id: 'studio-kurse',
+            title: 'Kurs-Grundlagen',
+            level: 'Studio',
+            icon: '🛠️',
+            description: 'Eigene Lernpfade und Lektionen für das Studio.',
+            lessons: [
+              {
+                id: 'studio-1',
+                title: 'Aufgaben-Check',
+                explanation: 'Prüfe XP-Wert und Fragestellung vor dem Veröffentlichen.',
+                xp: 20,
+                question: 'Berechne: 15 × 2',
+                answer: '30'
+              }
+            ]
+          }
+        ],
+        tools: [
+          {
+            id: 'tools-praxis',
+            title: 'Überschlagsrechnung',
+            level: 'Praxis',
+            icon: '🧮',
+            description: 'Schnelle Checks mit dem Werkzeugkasten.',
+            lessons: [
+              {
+                id: 'tools-1',
+                title: 'Klammerregel',
+                explanation: 'Klammern werden zuerst berechnet.',
+                xp: 15,
+                question: 'Berechne: (20 + 5) × 4',
+                answer: '100'
+              }
+            ]
+          }
+        ]
+      });
 
       function parseJsonSafe(raw, fallback) {
         if (!raw || typeof raw !== 'string') return fallback;
@@ -830,115 +923,180 @@
         }
       }
 
-      function normalizeAccount(username, raw) {
-        const key = String(username || raw?.username || '').trim().toLowerCase();
-        const isAdminAccount = key === ADMIN_CREDENTIALS.username;
-        const completed = raw?.completedLessons && typeof raw.completedLessons === 'object'
-          ? Object.assign({}, raw.completedLessons)
-          : {};
-        return {
-          username: key,
-          passwordHash: raw?.passwordHash || (isAdminAccount ? hashPassword(ADMIN_CREDENTIALS.password) : ''),
-          role: isAdminAccount ? 'admin' : 'user',
-          xp: Math.max(0, Number(raw?.xp || 0)),
-          streak: Math.max(0, Number(raw?.streak || 0)),
-          hearts: Math.max(0, Math.min(5, Number(raw?.hearts ?? 5))),
-          completedLessons: completed,
-          lastSeen: Math.max(0, Number(raw?.lastSeen || 0))
-        };
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
-      function ensureSeededAdmin(accountsMap) {
-        const out = {};
-        if (accountsMap && typeof accountsMap === 'object') {
-          Object.keys(accountsMap).forEach(rawKey => {
-            const key = String(rawKey || '').trim().toLowerCase();
-            if (!key) return;
-            out[key] = normalizeAccount(key, accountsMap[rawKey]);
-          });
+      function normalizeAppKey(appKey, fallback = 'mathy') {
+        const cleaned = String(appKey || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        return cleaned || fallback;
+      }
+
+      function scopeLessonKey(appKey, lessonId) {
+        const app = normalizeAppKey(appKey);
+        const id = String(lessonId || '').trim();
+        if (!id) return '';
+        return id.startsWith(app + '::') ? id : `${app}::${id}`;
+      }
+
+      function cloneData(val) {
+        return JSON.parse(JSON.stringify(val));
+      }
+
+      function simpleHash(password) {
+        const str = String(password || '');
+        let h1 = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h1 ^= str.charCodeAt(i);
+          h1 = Math.imul(h1, 0x01000193);
         }
-        const adminKey = ADMIN_CREDENTIALS.username;
-        const existingAdmin = out[adminKey];
-        out[adminKey] = normalizeAccount(adminKey, {
-          username: adminKey,
-          passwordHash: existingAdmin?.passwordHash || hashPassword(ADMIN_CREDENTIALS.password),
-          role: 'admin',
-          xp: existingAdmin?.xp || 0,
-          streak: existingAdmin?.streak || 0,
-          hearts: existingAdmin?.hearts ?? 5,
-          completedLessons: existingAdmin?.completedLessons || {},
-          lastSeen: existingAdmin?.lastSeen || Date.now()
-        });
-        return out;
+        return 'h_' + (h1 >>> 0).toString(16);
       }
 
-      function mergeAccountMaps(primaryMap, secondaryMap) {
-        const keys = new Set([
-          ...Object.keys(primaryMap || {}),
-          ...Object.keys(secondaryMap || {})
-        ]);
-        const merged = {};
-        keys.forEach(rawKey => {
-          const key = String(rawKey || '').trim().toLowerCase();
-          if (!key) return;
-          const a = primaryMap?.[key];
-          const b = secondaryMap?.[key];
-          if (!a) {
-            merged[key] = normalizeAccount(key, b);
-            return;
-          }
-          if (!b) {
-            merged[key] = normalizeAccount(key, a);
-            return;
-          }
-          const aNorm = normalizeAccount(key, a);
-          const bNorm = normalizeAccount(key, b);
-          const newer = aNorm.lastSeen >= bNorm.lastSeen ? aNorm : bNorm;
-          const older = aNorm.lastSeen >= bNorm.lastSeen ? bNorm : aNorm;
-          merged[key] = {
-            username: key,
-            passwordHash: newer.passwordHash || older.passwordHash || (key === ADMIN_CREDENTIALS.username ? hashPassword(ADMIN_CREDENTIALS.password) : ''),
-            role: key === ADMIN_CREDENTIALS.username ? 'admin' : 'user',
-            xp: Math.max(aNorm.xp, bNorm.xp),
-            streak: Math.max(aNorm.streak, bNorm.streak),
-            hearts: newer.hearts,
-            completedLessons: Object.assign({}, older.completedLessons, newer.completedLessons),
-            lastSeen: Math.max(aNorm.lastSeen, bNorm.lastSeen)
+      function seedAccounts(accountsObj) {
+        const next = Object.assign({}, accountsObj && typeof accountsObj === 'object' ? accountsObj : {});
+        if (!next.admin) {
+          next.admin = {
+            username: 'admin',
+            passwordHash: simpleHash('1314'),
+            role: 'admin',
+            xp: 100,
+            streak: 3,
+            completedLessons: {},
+            updatedAt: Date.now()
           };
-        });
-        return ensureSeededAdmin(merged);
+        } else {
+          next.admin.role = 'admin';
+          next.admin.passwordHash = next.admin.passwordHash || simpleHash('1314');
+        }
+        return next;
       }
 
-      // Chunked Cookie Helpers
-      function setCookieChunked(prefix, value, chunkSize = 3200) {
+      function mergeAccounts(primary, secondary) {
+        const merged = {};
+        const sources = [secondary, primary];
+        sources.forEach(src => {
+          if (!src || typeof src !== 'object') return;
+          Object.entries(src).forEach(([username, acc]) => {
+            if (!acc || typeof acc !== 'object') return;
+            const key = String(username || acc.username || '').trim().toLowerCase();
+            if (!key) return;
+            const prev = merged[key];
+            if (!prev) {
+              merged[key] = Object.assign({
+                username: key,
+                role: key === 'admin' ? 'admin' : 'user',
+                xp: 0,
+                streak: 0,
+                completedLessons: {},
+                updatedAt: 0
+              }, acc, { username: key });
+            } else {
+              const usePrimary = Number(acc.updatedAt || 0) >= Number(prev.updatedAt || 0);
+              merged[key] = Object.assign({}, prev, acc, {
+                username: key,
+                role: (key === 'admin' || prev.role === 'admin' || acc.role === 'admin') ? 'admin' : 'user',
+                xp: Math.max(Number(prev.xp || 0), Number(acc.xp || 0)),
+                streak: Math.max(Number(prev.streak || 0), Number(acc.streak || 0)),
+                completedLessons: Object.assign({}, prev.completedLessons || {}, acc.completedLessons || {}),
+                passwordHash: usePrimary ? (acc.passwordHash || prev.passwordHash) : (prev.passwordHash || acc.passwordHash),
+                updatedAt: Math.max(Number(prev.updatedAt || 0), Number(acc.updatedAt || 0))
+              });
+            }
+          });
+        });
+        return seedAccounts(merged);
+      }
+
+      function mergePaths(primaryList, secondaryList) {
+        const map = new Map();
+        [secondaryList, primaryList].forEach(list => {
+          if (!Array.isArray(list)) return;
+          list.forEach(p => {
+            if (!p || !p.id) return;
+            const existing = map.get(p.id);
+            if (!existing) {
+              map.set(p.id, cloneData(p));
+            } else {
+              const lessonMap = new Map();
+              (existing.lessons || []).forEach(l => l && l.id && lessonMap.set(l.id, l));
+              (p.lessons || []).forEach(l => l && l.id && lessonMap.set(l.id, l));
+              existing.lessons = Array.from(lessonMap.values());
+              existing.title = p.title || existing.title;
+              existing.level = p.level || existing.level;
+              existing.description = p.description || existing.description;
+              existing.icon = p.icon || existing.icon;
+            }
+          });
+        });
+        return Array.from(map.values());
+      }
+
+      function normalizePathsByApp(rawByApp) {
+        const result = {};
+        const src = rawByApp && typeof rawByApp === 'object' ? rawByApp : {};
+        const keys = new Set([
+          ...BASE_APPS.map(a => a.id),
+          ...Object.keys(src).map(k => normalizeAppKey(k))
+        ]);
+        keys.forEach(appKey => {
+          const defaults = DEFAULT_PATHS_BY_APP[appKey] || [];
+          const custom = src[appKey] || [];
+          result[appKey] = mergePaths(custom, defaults);
+        });
+        return result;
+      }
+
+      function mergePathsByApp(primary, secondary) {
+        const result = {};
+        const keys = new Set([
+          ...BASE_APPS.map(a => a.id),
+          ...Object.keys(primary || {}).map(k => normalizeAppKey(k)),
+          ...Object.keys(secondary || {}).map(k => normalizeAppKey(k))
+        ]);
+        keys.forEach(appKey => {
+          const defaults = DEFAULT_PATHS_BY_APP[appKey] || [];
+          result[appKey] = mergePaths(
+            mergePaths(primary?.[appKey] || [], secondary?.[appKey] || []),
+            defaults
+          );
+        });
+        return result;
+      }
+
+      // Chunked Cookies (best-effort; safe under iframe restrictions)
+      function setCookieChunked(prefix, value) {
         try {
-          clearCookieChunked(prefix);
           const encoded = encodeURIComponent(String(value || ''));
+          const chunkSize = 3200;
           const total = Math.max(1, Math.ceil(encoded.length / chunkSize));
-          document.cookie = `${prefix}meta=${total}; path=/; max-age=31536000; SameSite=Lax`;
+          clearCookieChunked(prefix);
+          document.cookie = `${prefix}meta=${total}; path=/; SameSite=Lax; max-age=2592000`;
           for (let i = 0; i < total; i++) {
             const slice = encoded.slice(i * chunkSize, (i + 1) * chunkSize);
-            document.cookie = `${prefix}${i}=${slice}; path=/; max-age=31536000; SameSite=Lax`;
+            document.cookie = `${prefix}${i}=${slice}; path=/; SameSite=Lax; max-age=2592000`;
           }
         } catch (_) {}
       }
 
       function getCookieChunked(prefix) {
         try {
-          const map = {};
-          document.cookie.split(';').forEach(part => {
-            const idx = part.indexOf('=');
-            if (idx === -1) return;
-            const k = part.slice(0, idx).trim();
-            const v = part.slice(idx + 1);
-            map[k] = v;
-          });
-          const total = parseInt(map[`${prefix}meta`] || '0', 10);
-          if (!total || Number.isNaN(total)) return null;
+          const cookies = Object.fromEntries(
+            document.cookie.split(';').map(part => {
+              const idx = part.indexOf('=');
+              if (idx < 0) return ['', ''];
+              return [part.slice(0, idx).trim(), part.slice(idx + 1).trim()];
+            })
+          );
+          const total = Number(cookies[`${prefix}meta`] || 0);
+          if (!total) return null;
           let joined = '';
           for (let i = 0; i < total; i++) {
-            if (!( `${prefix}${i}` in map )) return null;
-            joined += map[`${prefix}${i}`];
+            joined += cookies[`${prefix}${i}`] || '';
           }
           return decodeURIComponent(joined);
         } catch (_) {
@@ -948,759 +1106,728 @@
 
       function clearCookieChunked(prefix) {
         try {
-          const cookies = document.cookie.split(';');
-          cookies.forEach(part => {
-            const k = part.split('=')[0]?.trim();
-            if (k && k.startsWith(prefix)) {
-              document.cookie = `${k}=; path=/; max-age=0; SameSite=Lax`;
+          document.cookie.split(';').forEach(part => {
+            const name = part.split('=')[0]?.trim();
+            if (name && name.startsWith(prefix)) {
+              document.cookie = `${name}=; path=/; max-age=0`;
             }
           });
         } catch (_) {}
       }
 
       const state = {
-        accounts: ensureSeededAdmin({}),
+        activeApp: 'mathy',
+        accounts: seedAccounts({}),
         currentUser: null,
         role: 'guest',
         isAdmin: false,
         xp: 0,
         streak: 0,
-        hearts: 5,
         completedLessons: {},
-        customPaths: JSON.parse(JSON.stringify(DEFAULT_PATHS)),
         customApps: [],
+        pathsByApp: normalizePathsByApp({}),
         authMode: 'login',
+        activeAdminTab: 'curriculum',
         activeLesson: null,
-        currentExercise: null
+        activeLessonApp: 'mathy'
       };
 
       let sqlDb = null;
-      let sqlReady = false;
 
-      function applySessionAccount(acc) {
-        if (!acc) return;
-        state.currentUser = acc.username;
-        state.role = acc.role === 'admin' ? 'admin' : 'user';
-        state.isAdmin = state.role === 'admin';
-        state.xp = Number(acc.xp || 0);
-        state.streak = Number(acc.streak || 0);
-        state.hearts = Math.max(0, Math.min(5, Number(acc.hearts ?? 5)));
-        state.completedLessons = Object.assign({}, acc.completedLessons || {});
+      function getAllApps() {
+        const map = new Map();
+        BASE_APPS.forEach(app => map.set(app.id, Object.assign({}, app)));
+        (state.customApps || []).forEach(app => {
+          if (!app || !app.id) return;
+          const id = normalizeAppKey(app.id);
+          map.set(id, {
+            id,
+            title: app.title || id,
+            description: app.description || 'Eigene Lern-App'
+          });
+        });
+        return Array.from(map.values());
       }
 
-      function loadPersistedState() {
-        const lsAccounts = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.accounts), null);
-        const ckAccounts = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.accounts), null);
-        state.accounts = mergeAccountMaps(lsAccounts || {}, ckAccounts || {});
+      function getAppMeta(appKey) {
+        const id = normalizeAppKey(appKey);
+        return getAllApps().find(a => a.id === id) || { id, title: id, description: '' };
+      }
 
-        const lsContent = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.content), null);
-        const ckContent = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.content), null);
-        const content = Object.assign({}, ckContent || {}, lsContent || {});
-        state.customPaths = Array.isArray(content.paths) && content.paths.length
-          ? content.paths
-          : JSON.parse(JSON.stringify(DEFAULT_PATHS));
-        state.customApps = Array.isArray(content.customApps) ? content.customApps : [];
+      function isLessonCompleted(appKey, lessonId) {
+        const scoped = scopeLessonKey(appKey, lessonId);
+        return Boolean(state.completedLessons[scoped] || state.completedLessons[lessonId]);
+      }
 
-        const lsSession = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.session), null);
-        const ckSession = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.session), null);
-        const sess = lsSession || ckSession;
+      function markLessonCompleted(appKey, lessonId) {
+        const scoped = scopeLessonKey(appKey, lessonId);
+        if (scoped) state.completedLessons[scoped] = true;
+      }
 
-        if (sess && sess.username && state.accounts[sess.username]) {
-          applySessionAccount(state.accounts[sess.username]);
+      function syncCurrentUserFromAccounts() {
+        if (state.currentUser && state.accounts[state.currentUser]) {
+          const acc = state.accounts[state.currentUser];
+          state.role = acc.role === 'admin' ? 'admin' : 'user';
+          state.isAdmin = state.role === 'admin';
+          state.xp = Number(acc.xp || 0);
+          state.streak = Number(acc.streak || 0);
+          state.completedLessons = Object.assign({}, acc.completedLessons || {});
         } else {
           state.currentUser = null;
           state.role = 'guest';
           state.isAdmin = false;
           state.xp = 0;
           state.streak = 0;
-          state.hearts = 5;
           state.completedLessons = {};
         }
       }
 
-      function ensureSqlSchema() {
-        if (!sqlReady || !sqlDb) return;
-        sqlDb.run(`
-          CREATE TABLE IF NOT EXISTS accounts (
-            username TEXT PRIMARY KEY,
-            role TEXT,
-            xp INTEGER,
-            streak INTEGER,
-            last_seen INTEGER,
-            payload_json TEXT
-          );
-          CREATE TABLE IF NOT EXISTS leaderboard (
-            username TEXT PRIMARY KEY,
-            role TEXT,
-            xp INTEGER,
-            streak INTEGER,
-            completed_count INTEGER
-          );
-          CREATE TABLE IF NOT EXISTS session (
-            id INTEGER PRIMARY KEY,
-            payload_json TEXT
-          );
-          CREATE TABLE IF NOT EXISTS content (
-            id TEXT PRIMARY KEY,
-            payload_json TEXT
-          );
-        `);
-      }
-
-      function syncAllToSql() {
-        if (!sqlReady || !sqlDb) return;
+      function saveAllPersistence() {
         try {
-          ensureSqlSchema();
-          sqlDb.run('DELETE FROM accounts');
-          sqlDb.run('DELETE FROM leaderboard');
+          if (state.currentUser && state.accounts[state.currentUser]) {
+            const acc = state.accounts[state.currentUser];
+            acc.xp = state.xp;
+            acc.streak = state.streak;
+            acc.completedLessons = Object.assign({}, state.completedLessons);
+            acc.updatedAt = Date.now();
+          }
 
-          Object.values(state.accounts).forEach(acc => {
-            const completedCount = Object.keys(acc.completedLessons || {}).length;
-            sqlDb.run(
-              'INSERT OR REPLACE INTO accounts (username, role, xp, streak, last_seen, payload_json) VALUES (?, ?, ?, ?, ?, ?)',
-              [acc.username, acc.role, acc.xp, acc.streak, acc.lastSeen || 0, JSON.stringify(acc)]
-            );
-            sqlDb.run(
-              'INSERT OR REPLACE INTO leaderboard (username, role, xp, streak, completed_count) VALUES (?, ?, ?, ?, ?)',
-              [acc.username, acc.role, acc.xp, acc.streak, completedCount]
-            );
+          const accountsPayload = JSON.stringify(state.accounts);
+          const sessionPayload = JSON.stringify({
+            currentUser: state.currentUser,
+            activeApp: state.activeApp
+          });
+          const contentPayload = JSON.stringify({
+            customApps: state.customApps,
+            pathsByApp: state.pathsByApp
           });
 
-          const contentPayload = {
-            paths: state.customPaths,
-            customApps: state.customApps
-          };
-          sqlDb.run(
-            'INSERT OR REPLACE INTO content (id, payload_json) VALUES (?, ?)',
-            ['main', JSON.stringify(contentPayload)]
-          );
+          localStorage.setItem(STORAGE_KEYS.accounts, accountsPayload);
+          localStorage.setItem(STORAGE_KEYS.session, sessionPayload);
+          localStorage.setItem(STORAGE_KEYS.content, contentPayload);
 
-          if (state.currentUser) {
-            sqlDb.run(
-              'INSERT OR REPLACE INTO session (id, payload_json) VALUES (1, ?)',
-              [JSON.stringify({ username: state.currentUser, role: state.role, isAdmin: state.isAdmin })]
-            );
+          setCookieChunked(COOKIE_PREFIXES.accounts, accountsPayload);
+          setCookieChunked(COOKIE_PREFIXES.session, sessionPayload);
+          setCookieChunked(COOKIE_PREFIXES.content, contentPayload);
+
+          if (sqlDb) {
+            sqlDb.run('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', ['accounts', accountsPayload]);
+            sqlDb.run('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', ['content', contentPayload]);
+            const binary = sqlDb.export();
+            let binStr = '';
+            for (let i = 0; i < binary.length; i++) {
+              binStr += String.fromCharCode(binary[i]);
+            }
+            localStorage.setItem(STORAGE_KEYS.sqlDump, btoa(binStr));
+          }
+        } catch (_) {}
+      }
+
+      function hydrateFromStorageLayers() {
+        const lsAccounts = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.accounts), null);
+        const ckAccounts = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.accounts), null);
+        state.accounts = mergeAccounts(lsAccounts, ckAccounts);
+
+        const lsContent = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.content), null);
+        const ckContent = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.content), null);
+        const mergedContent = Object.assign({}, ckContent || {}, lsContent || {});
+        state.customApps = Array.isArray(mergedContent.customApps) ? mergedContent.customApps : [];
+        state.pathsByApp = normalizePathsByApp(mergedContent.pathsByApp);
+
+        const lsSession = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.session), null);
+        const ckSession = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.session), null);
+        const session = Object.assign({}, ckSession || {}, lsSession || {});
+        if (session.currentUser && state.accounts[session.currentUser]) {
+          state.currentUser = session.currentUser;
+        }
+        if (session.activeApp) {
+          state.activeApp = normalizeAppKey(session.activeApp, 'mathy');
+        }
+
+        syncCurrentUserFromAccounts();
+      }
+
+      async function initSqlJsLayer() {
+        if (typeof window.initSqlJs !== 'function') return;
+        try {
+          const SQL = await window.initSqlJs({
+            locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+          });
+          const dump = localStorage.getItem(STORAGE_KEYS.sqlDump);
+          if (dump) {
+            const binStr = atob(dump);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) {
+              bytes[i] = binStr.charCodeAt(i);
+            }
+            sqlDb = new SQL.Database(bytes);
           } else {
-            sqlDb.run('DELETE FROM session WHERE id = 1');
+            sqlDb = new SQL.Database();
+          }
+          sqlDb.run('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
+
+          const accRes = sqlDb.exec("SELECT v FROM kv WHERE k = 'accounts'");
+          const sqlAccounts = parseJsonSafe(accRes?.[0]?.values?.[0]?.[0], null);
+          if (sqlAccounts) {
+            state.accounts = mergeAccounts(state.accounts, sqlAccounts);
           }
 
-          persistSqlDump();
-        } catch (_) {}
-      }
-
-      function persistSqlDump() {
-        if (!sqlReady || !sqlDb) return;
-        try {
-          const bytes = sqlDb.export();
-          let bin = '';
-          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-          const b64 = btoa(bin);
-          localStorage.setItem(STORAGE_KEYS.sqlDump, b64);
-          setCookieChunked(COOKIE_PREFIXES.sqlDump, b64);
-        } catch (_) {}
-      }
-
-      function hydrateFromSqlIfNewer() {
-        if (!sqlReady || !sqlDb) return;
-        try {
-          const sqlAccounts = {};
-          const accRes = sqlDb.exec('SELECT username, payload_json FROM accounts');
-          if (accRes && accRes[0] && Array.isArray(accRes[0].values)) {
-            accRes[0].values.forEach(([username, payloadJson]) => {
-              const parsed = parseJsonSafe(payloadJson, null);
-              const key = String(username || parsed?.username || '').trim().toLowerCase();
-              if (key && parsed) sqlAccounts[key] = normalizeAccount(key, parsed);
-            });
-          }
-
-          const lbRes = sqlDb.exec('SELECT username, role, xp, streak, completed_count FROM leaderboard');
-          if (lbRes && lbRes[0] && Array.isArray(lbRes[0].values)) {
-            lbRes[0].values.forEach(([username, role, xp, streak]) => {
-              const key = String(username || '').trim().toLowerCase();
-              if (!key) return;
-              const existing = sqlAccounts[key] || normalizeAccount(key, { role });
-              existing.xp = Math.max(existing.xp, Number(xp || 0));
-              existing.streak = Math.max(existing.streak, Number(streak || 0));
-              sqlAccounts[key] = existing;
-            });
-          }
-
-          state.accounts = mergeAccountMaps(state.accounts, sqlAccounts);
-
-          const cntRes = sqlDb.exec("SELECT payload_json FROM content WHERE id = 'main'");
+          const cntRes = sqlDb.exec("SELECT v FROM kv WHERE k = 'content'");
           const sqlContent = parseJsonSafe(cntRes?.[0]?.values?.[0]?.[0], null);
           if (sqlContent) {
-            if (Array.isArray(sqlContent.paths) && sqlContent.paths.length) {
-              state.customPaths = sqlContent.paths;
-            }
-            if (Array.isArray(sqlContent.customApps)) {
-              state.customApps = sqlContent.customApps;
+            state.pathsByApp = mergePathsByApp(state.pathsByApp, sqlContent.pathsByApp || {});
+            if (Array.isArray(sqlContent.customApps) && sqlContent.customApps.length) {
+              const appMap = new Map();
+              state.customApps.forEach(a => a && a.id && appMap.set(normalizeAppKey(a.id), a));
+              sqlContent.customApps.forEach(a => a && a.id && appMap.set(normalizeAppKey(a.id), a));
+              state.customApps = Array.from(appMap.values());
             }
           }
 
-          if (!state.currentUser) {
-            const sesRes = sqlDb.exec('SELECT payload_json FROM session WHERE id = 1');
-            const sqlSess = parseJsonSafe(sesRes?.[0]?.values?.[0]?.[0], null);
-            if (sqlSess && sqlSess.username && state.accounts[sqlSess.username]) {
-              applySessionAccount(state.accounts[sqlSess.username]);
-            }
-          } else if (state.accounts[state.currentUser]) {
-            applySessionAccount(state.accounts[state.currentUser]);
-          }
-
+          syncCurrentUserFromAccounts();
+          saveAllPersistence();
           updateUI();
         } catch (_) {}
       }
 
-      async function initSqlPersistence() {
-        const label = document.getElementById('sync-label');
-        const dot = document.getElementById('sync-dot');
-        if (typeof initSqlJs !== 'function') {
-          if (label) label.textContent = 'Speicher: LocalStorage + Cookies';
+      function showToast(message, isSuccess = true) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${isSuccess ? 'is-success' : 'is-error'}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+      }
+
+      function syncScrollLock() {
+        const anyOpen = Array.from(document.querySelectorAll('.overlay')).some(el => !el.hidden);
+        document.body.classList.toggle('modal-open', anyOpen);
+      }
+
+      function openOverlay(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.hidden = false;
+        syncScrollLock();
+      }
+
+      function closeOverlay(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.hidden = true;
+        syncScrollLock();
+      }
+
+      function setAuthMode(mode) {
+        state.authMode = mode === 'register' ? 'register' : 'login';
+        document.getElementById('tab-login').classList.toggle('is-active', state.authMode === 'login');
+        document.getElementById('tab-register').classList.toggle('is-active', state.authMode === 'register');
+        document.getElementById('auth-modal-title').textContent = state.authMode === 'login' ? 'Anmelden' : 'Konto registrieren';
+        document.getElementById('auth-submit-btn').textContent = state.authMode === 'login' ? 'Anmelden' : 'Registrieren';
+        const fb = document.getElementById('auth-feedback');
+        fb.hidden = true;
+      }
+
+      function switchApp(appKey) {
+        const target = normalizeAppKey(appKey, 'mathy');
+        if (target === 'studio' && !state.isAdmin) {
+          showToast('Studio-Verwaltung erfordert Admin-Login (admin / 1314).', false);
+          setAuthMode('login');
+          openOverlay('auth-modal');
           return;
         }
-        try {
-          const SQL = await initSqlJs({
-            locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
-          });
-          const b64 = localStorage.getItem(STORAGE_KEYS.sqlDump) || getCookieChunked(COOKIE_PREFIXES.sqlDump);
-          let bytes = null;
-          if (b64) {
-            const bin = atob(b64);
-            bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          }
-          sqlDb = bytes ? new SQL.Database(bytes) : new SQL.Database();
-          sqlReady = true;
-          ensureSqlSchema();
-          hydrateFromSqlIfNewer();
-          syncAllToSql();
-          if (label) label.textContent = 'Speicher: LocalStorage + Cookies + SQLite';
-          if (dot) dot.style.background = '#16a34a';
-        } catch (_) {
-          sqlReady = false;
-          if (label) label.textContent = 'Speicher: LocalStorage + Cookies (Fallback)';
-          if (dot) dot.style.background = '#d97706';
-        }
-      }
-
-      function saveAllPersistence() {
-        state.accounts = ensureSeededAdmin(state.accounts);
-
-        if (state.currentUser && state.accounts[state.currentUser]) {
-          const acc = state.accounts[state.currentUser];
-          acc.xp = Math.max(Number(acc.xp || 0), Number(state.xp || 0));
-          acc.streak = Math.max(Number(acc.streak || 0), Number(state.streak || 0));
-          acc.hearts = Math.max(0, Math.min(5, Number(state.hearts ?? 5)));
-          acc.completedLessons = Object.assign({}, acc.completedLessons || {}, state.completedLessons || {});
-          acc.lastSeen = Date.now();
-          state.xp = acc.xp;
-          state.streak = acc.streak;
-          state.completedLessons = Object.assign({}, acc.completedLessons);
-        }
-
-        const contentPayload = {
-          paths: state.customPaths,
-          customApps: state.customApps
-        };
-
-        try {
-          const accJson = JSON.stringify(state.accounts);
-          const cntJson = JSON.stringify(contentPayload);
-          localStorage.setItem(STORAGE_KEYS.accounts, accJson);
-          localStorage.setItem(STORAGE_KEYS.content, cntJson);
-          setCookieChunked(COOKIE_PREFIXES.accounts, accJson);
-          setCookieChunked(COOKIE_PREFIXES.content, cntJson);
-
-          if (state.currentUser) {
-            const sesJson = JSON.stringify({
-              username: state.currentUser,
-              role: state.role,
-              isAdmin: state.isAdmin
-            });
-            localStorage.setItem(STORAGE_KEYS.session, sesJson);
-            setCookieChunked(COOKIE_PREFIXES.session, sesJson);
-          } else {
-            localStorage.removeItem(STORAGE_KEYS.session);
-            clearCookieChunked(COOKIE_PREFIXES.session);
-          }
-        } catch (_) {}
-
-        syncAllToSql();
-      }
-
-      function showToast(msg, isOk = true) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.style.background = isOk ? '#0f172a' : '#991b1b';
-        el.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
-      }
-
-      // Overlay & Scroll-Lock Management
-      function syncOverlayScrollLock() {
-        const anyOpen = Array.from(document.querySelectorAll('.overlay')).some(el => el.classList.contains('open'));
-        document.body.classList.toggle('overlay-open', anyOpen);
-      }
-
-      function openOverlayElement(el) {
-        if (!el) return;
-        el.classList.add('open');
-        syncOverlayScrollLock();
-      }
-
-      function closeOverlayElement(el) {
-        if (!el) return;
-        el.classList.remove('open');
-        syncOverlayScrollLock();
-      }
-
-      function closeAllOverlays() {
-        document.querySelectorAll('.overlay.open').forEach(el => el.classList.remove('open'));
-        syncOverlayScrollLock();
-      }
-
-      // Strict account-gated authentication
-      function authenticateAccount(username, password) {
-        const cleanUser = String(username || '').trim().toLowerCase();
-        const cleanPass = String(password || '');
-
-        if (!cleanUser) {
-          return { ok: false, error: 'Bitte einen Benutzernamen eingeben.' };
-        }
-        const account = state.accounts[cleanUser];
-        if (!account) {
-          return { ok: false, error: 'Konto existiert nicht. Bitte zuerst registrieren.' };
-        }
-        const expectedHash = cleanUser === ADMIN_CREDENTIALS.username
-          ? (account.passwordHash || hashPassword(ADMIN_CREDENTIALS.password))
-          : account.passwordHash;
-
-        if (!expectedHash || hashPassword(cleanPass) !== expectedHash) {
-          return { ok: false, error: 'Ungültige Zugangsdaten.' };
-        }
-        return { ok: true, account };
-      }
-
-      function registerAccount(username, password) {
-        const cleanUser = String(username || '').trim().toLowerCase();
-        const cleanPass = String(password || '');
-
-        if (cleanUser.length < 2) {
-          return { ok: false, error: 'Benutzername muss mindestens 2 Zeichen lang sein.' };
-        }
-        if (cleanPass.length < 4) {
-          return { ok: false, error: 'Passwort muss mindestens 4 Zeichen lang sein.' };
-        }
-        if (cleanUser === ADMIN_CREDENTIALS.username) {
-          return { ok: false, error: 'Der Benutzername „admin“ ist reserviert.' };
-        }
-        if (state.accounts[cleanUser]) {
-          return { ok: false, error: 'Dieses Konto existiert bereits. Bitte anmelden.' };
-        }
-
-        const newAcc = normalizeAccount(cleanUser, {
-          username: cleanUser,
-          passwordHash: hashPassword(cleanPass),
-          role: 'user',
-          xp: 0,
-          streak: 1,
-          hearts: 5,
-          completedLessons: {},
-          lastSeen: Date.now()
-        });
-        state.accounts[cleanUser] = newAcc;
-        applySessionAccount(newAcc);
-        saveAllPersistence();
-        return { ok: true, account: newAcc };
-      }
-
-      function logoutUser() {
-        saveAllPersistence();
-        state.currentUser = null;
-        state.role = 'guest';
-        state.isAdmin = false;
-        state.xp = 0;
-        state.streak = 0;
-        state.hearts = 5;
-        state.completedLessons = {};
-        closeOverlayElement(document.getElementById('admin-studio-drawer'));
-        if (sqlReady && sqlDb) {
-          try { sqlDb.run('DELETE FROM session WHERE id = 1'); } catch (_) {}
-        }
+        state.activeApp = target;
         saveAllPersistence();
         updateUI();
-        showToast('Abgemeldet. Konten & Bestenliste bleiben gespeichert.', true);
+        if (target === 'studio' && state.isAdmin) {
+          openOverlay('admin-studio-drawer');
+        }
       }
 
-      function setAuthTab(mode) {
-        state.authMode = mode === 'register' ? 'register' : 'login';
-        const isReg = state.authMode === 'register';
-        document.getElementById('tab-login').classList.toggle('active', !isReg);
-        document.getElementById('tab-register').classList.toggle('active', isReg);
-        document.getElementById('auth-modal-title').textContent = isReg ? 'Konto registrieren' : 'Anmelden';
-        document.getElementById('auth-submit-btn').textContent = isReg ? 'Registrieren' : 'Anmelden';
-        const msg = document.getElementById('auth-message');
-        msg.hidden = true;
-        msg.textContent = '';
+      function renderAppSwitcher() {
+        const nav = document.getElementById('app-switcher');
+        const apps = getAllApps();
+        nav.innerHTML = apps.map(app => {
+          const active = app.id === state.activeApp ? 'is-active' : '';
+          return `<button type="button" class="app-tab ${active}" data-action="switch-app" data-app="${escapeHtml(app.id)}">${escapeHtml(app.title)}</button>`;
+        }).join('');
       }
 
       function renderPaths() {
         const container = document.getElementById('paths-container');
-        container.innerHTML = '';
-        state.customPaths.forEach(path => {
-          const card = document.createElement('div');
-          card.className = 'card';
+        const appMeta = getAppMeta(state.activeApp);
+        const paths = state.pathsByApp[state.activeApp] || [];
 
-          const header = document.createElement('div');
-          header.className = 'card-header';
-          header.innerHTML = `
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div class="card-icon">${path.icon || '📘'}</div>
-              <div>
-                <h3>${escapeHtml(path.title)}</h3>
-                <p>${escapeHtml(path.description || '')}</p>
+        document.getElementById('hero-title').textContent = `${appMeta.title} – Lernpfade`;
+        document.getElementById('hero-subtitle').textContent = appMeta.description || 'App-eigene Lernpfade und Lektionen.';
+        document.getElementById('paths-heading').textContent = `Lernpfade (${appMeta.title})`;
+        document.getElementById('active-app-badge').textContent = `App: ${appMeta.id}`;
+        document.getElementById('view-tools').hidden = state.activeApp !== 'tools';
+
+        if (!paths.length) {
+          container.innerHTML = `<div class="card"><h3>Noch keine Lernpfade</h3><p>Im Admin-Studio kannst du Lernpfade für „${escapeHtml(appMeta.title)}“ anlegen.</p></div>`;
+          return;
+        }
+
+        container.innerHTML = paths.map(path => {
+          const lessonsHtml = (path.lessons || []).map(lesson => {
+            const done = isLessonCompleted(state.activeApp, lesson.id);
+            return `
+              <button type="button" class="btn lesson-btn ${done ? 'done' : ''}" data-action="open-lesson" data-app="${escapeHtml(state.activeApp)}" data-path-id="${escapeHtml(path.id)}" data-lesson-id="${escapeHtml(lesson.id)}">
+                <span>${escapeHtml(lesson.title)} (+${Number(lesson.xp || 20)} XP)</span>
+                ${done ? '<span class="badge-done">Erledigt</span>' : '<span style="color:var(--muted);">Starten →</span>'}
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  <div class="card-icon">${escapeHtml(path.icon || '📘')}</div>
+                  <div>
+                    <h3>${escapeHtml(path.title)}</h3>
+                    <p>${escapeHtml(path.description || '')}</p>
+                  </div>
+                </div>
+                <span class="level-tag">${escapeHtml(path.level || 'Allgemein')}</span>
               </div>
+              <div class="lesson-list">${lessonsHtml}</div>
             </div>
           `;
-          card.appendChild(header);
-
-          const list = document.createElement('div');
-          list.className = 'lesson-list';
-          (path.lessons || []).forEach(lesson => {
-            const done = Boolean(state.completedLessons[lesson.id]);
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `btn lesson-btn ${done ? 'done' : ''}`;
-            btn.dataset.action = 'open-lesson';
-            btn.dataset.pathId = path.id;
-            btn.dataset.lessonId = lesson.id;
-            btn.innerHTML = `
-              <span>${escapeHtml(lesson.title)} (+${lesson.xp || 25} XP)</span>
-              ${done ? '<span class="badge-done">Erledigt</span>' : '<span style="color:var(--muted);">Starten →</span>'}
-            `;
-            list.appendChild(btn);
-          });
-          card.appendChild(list);
-          container.appendChild(card);
-        });
-
-        const appsSec = document.getElementById('custom-apps-section');
-        const appsGrid = document.getElementById('custom-apps-container');
-        appsGrid.innerHTML = '';
-        if (state.customApps.length) {
-          appsSec.hidden = false;
-          state.customApps.forEach(app => {
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.innerHTML = `
-              <h3>🧩 ${escapeHtml(app.title)}</h3>
-              <p>${escapeHtml(app.description || '')}</p>
-            `;
-            appsGrid.appendChild(card);
-          });
-        } else {
-          appsSec.hidden = true;
-        }
+        }).join('');
       }
 
       function renderLeaderboard() {
-        const tbody = document.getElementById('leaderboard-body');
-        const rows = Object.values(state.accounts)
-          .sort((a, b) => (b.xp - a.xp) || (b.streak - a.streak) || a.username.localeCompare(b.username));
+        const list = document.getElementById('leaderboard-list');
+        const rows = Object.values(state.accounts || {})
+          .sort((a, b) => Number(b.xp || 0) - Number(a.xp || 0));
 
-        tbody.innerHTML = rows.map((acc, idx) => {
-          const count = Object.keys(acc.completedLessons || {}).length;
-          const isAdmin = acc.role === 'admin';
+        if (!rows.length) {
+          list.innerHTML = '<div class="lb-row"><span>Noch keine Konten</span></div>';
+          return;
+        }
+
+        list.innerHTML = rows.map((acc, idx) => {
+          const doneCount = Object.keys(acc.completedLessons || {}).length;
           return `
-            <tr>
-              <td><strong>${idx + 1}</strong></td>
-              <td>${escapeHtml(acc.username)}</td>
-              <td><span class="role-badge ${isAdmin ? 'admin' : ''}">${isAdmin ? 'admin' : 'user'}</span></td>
-              <td><strong>${acc.xp}</strong></td>
-              <td>${acc.streak}</td>
-              <td>${count}</td>
-            </tr>
+            <div class="lb-row">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="lb-rank">#${idx + 1}</span>
+                <div>
+                  <strong>${escapeHtml(acc.username)}</strong>
+                  <div class="lb-meta">${acc.role === 'admin' ? 'Admin' : 'Nutzer'} · ${doneCount} Lektionen · 🔥 ${Number(acc.streak || 0)}</div>
+                </div>
+              </div>
+              <strong>${Number(acc.xp || 0)} XP</strong>
+            </div>
           `;
         }).join('');
       }
 
       function renderAdminStudio() {
-        const list = document.getElementById('admin-accounts-list');
-        const rows = Object.values(state.accounts)
-          .sort((a, b) => a.username.localeCompare(b.username));
-        list.innerHTML = rows.map(acc => `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
-            <div>
-              <strong>${escapeHtml(acc.username)}</strong>
-              <span class="role-badge ${acc.role === 'admin' ? 'admin' : ''}" style="margin-left:6px;">${acc.role}</span>
-              <div style="font-size:0.8rem;color:var(--muted);">${acc.xp} XP · ${acc.streak} Streak</div>
-            </div>
-            <button type="button" class="btn" data-action="admin-grant-xp" data-username="${escapeHtml(acc.username)}">+50 XP</button>
+        if (!state.isAdmin) return;
+        const apps = getAllApps();
+        const optionsHtml = apps.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.title)} (${escapeHtml(a.id)})</option>`).join('');
+
+        ['path-app-select', 'lesson-app-select'].forEach(id => {
+          const sel = document.getElementById(id);
+          if (!sel) return;
+          const prev = sel.value;
+          sel.innerHTML = optionsHtml;
+          sel.value = apps.some(a => a.id === prev) ? prev : state.activeApp;
+        });
+
+        populateLessonPathSelect(document.getElementById('lesson-app-select').value);
+
+        document.getElementById('admin-apps-list').innerHTML = apps.map(a => `
+          <div class="lb-row" style="margin-bottom:6px;">
+            <div><strong>${escapeHtml(a.title)}</strong> <span class="lb-meta">(${escapeHtml(a.id)})</span></div>
+            <span class="level-tag">${(state.pathsByApp[a.id] || []).length} Pfade</span>
           </div>
         `).join('');
+
+        const tbody = document.getElementById('admin-users-tbody');
+        tbody.innerHTML = Object.values(state.accounts || {}).map(acc => `
+          <tr>
+            <td>${escapeHtml(acc.username)}</td>
+            <td>${escapeHtml(acc.role)}</td>
+            <td>${Number(acc.xp || 0)}</td>
+            <td>${Number(acc.streak || 0)}</td>
+            <td>
+              ${acc.username === 'admin'
+                ? '<span class="lb-meta">Geschützt</span>'
+                : `<button type="button" class="btn btn-danger btn-sm" data-action="admin-delete-user" data-username="${escapeHtml(acc.username)}">Löschen</button>`}
+            </td>
+          </tr>
+        `).join('');
+
+        ['curriculum', 'apps', 'users', 'backup'].forEach(tab => {
+          document.getElementById(`admin-panel-${tab}`).hidden = state.activeAdminTab !== tab;
+        });
+        document.querySelectorAll('#admin-studio-drawer [data-action="admin-tab"]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.tab === state.activeAdminTab);
+        });
+      }
+
+      function populateLessonPathSelect(appKey) {
+        const key = normalizeAppKey(appKey, 'mathy');
+        const paths = state.pathsByApp[key] || [];
+        const sel = document.getElementById('lesson-path-select');
+        if (!sel) return;
+        if (!paths.length) {
+          sel.innerHTML = '<option value="">Zuerst Lernpfad anlegen</option>';
+          return;
+        }
+        sel.innerHTML = paths.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`).join('');
       }
 
       function updateUI() {
-        const userBtn = document.getElementById('header-user-btn');
-        const adminBtn = document.getElementById('header-admin-btn');
-        const logoutBtn = document.getElementById('header-logout-btn');
-        const hint = document.getElementById('session-hint');
-
-        if (state.currentUser) {
-          userBtn.textContent = `👤 ${state.currentUser}`;
-          adminBtn.hidden = !state.isAdmin;
-          logoutBtn.hidden = false;
-          hint.textContent = `Angemeldet als ${state.currentUser} (${state.role})`;
-        } else {
-          userBtn.textContent = '👤 Gast';
-          adminBtn.hidden = true;
-          logoutBtn.hidden = true;
-          hint.textContent = 'Gastmodus – zum Speichern von XP anmelden';
-        }
-
-        document.getElementById('stat-xp').textContent = `⚡ ${state.xp} XP`;
-        document.getElementById('stat-streak').textContent = `🔥 ${state.streak} Tage`;
-        document.getElementById('stat-lessons').textContent = `✅ ${Object.keys(state.completedLessons).length} Lektionen`;
-
+        renderAppSwitcher();
         renderPaths();
         renderLeaderboard();
-        if (state.isAdmin) renderAdminStudio();
+
+        const chip = document.getElementById('user-chip');
+        const btnAuth = document.getElementById('btn-open-auth');
+        const btnAdmin = document.getElementById('btn-open-admin');
+        const btnLogout = document.getElementById('btn-logout');
+
+        if (state.currentUser) {
+          chip.textContent = `👤 ${state.currentUser} (${state.role})`;
+          btnAuth.hidden = true;
+          btnLogout.hidden = false;
+          btnAdmin.hidden = !state.isAdmin;
+        } else {
+          chip.textContent = 'Gast (nicht angemeldet)';
+          btnAuth.hidden = false;
+          btnLogout.hidden = true;
+          btnAdmin.hidden = true;
+          closeOverlay('admin-studio-drawer');
+        }
+
+        document.getElementById('stat-xp').textContent = String(state.xp);
+        document.getElementById('stat-streak').textContent = String(state.streak);
+        document.getElementById('stat-done').textContent = String(Object.keys(state.completedLessons || {}).length);
+
+        if (state.isAdmin) {
+          renderAdminStudio();
+        }
       }
 
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function openLesson(pathId, lessonId) {
-        const path = state.customPaths.find(p => p.id === pathId);
+      function openLesson(appKey, pathId, lessonId) {
+        const targetApp = normalizeAppKey(appKey || state.activeApp, 'mathy');
+        const path = (state.pathsByApp[targetApp] || []).find(p => p.id === pathId);
         const lesson = path?.lessons?.find(l => l.id === lessonId);
         if (!lesson) return;
+
         state.activeLesson = lesson;
-        state.currentExercise = { question: lesson.question, answer: String(lesson.answer).trim(), xp: Number(lesson.xp || 25) };
-
-        document.getElementById('lesson-title').textContent = lesson.title;
-        document.getElementById('lesson-explanation').textContent = lesson.explanation;
-        document.getElementById('exercise-question').textContent = state.currentExercise.question;
-        document.getElementById('exercise-answer').value = '';
-        const fb = document.getElementById('exercise-feedback');
+        state.activeLessonApp = targetApp;
+        document.getElementById('lesson-modal-title').textContent = lesson.title;
+        document.getElementById('lesson-explanation').textContent = lesson.explanation || '';
+        document.getElementById('lesson-question').textContent = lesson.question || lesson.title;
+        document.getElementById('lesson-answer-input').value = '';
+        const fb = document.getElementById('lesson-feedback');
         fb.hidden = true;
-        fb.textContent = '';
-        openOverlayElement(document.getElementById('lesson-drawer'));
+        openOverlay('lesson-modal');
       }
 
-      function generateRandomExercise() {
-        const a = Math.floor(Math.random() * 25) + 5;
-        const b = Math.floor(Math.random() * 12) + 2;
-        const useMul = Math.random() > 0.5;
-        state.currentExercise = {
-          question: useMul ? `Berechne: ${a} × ${b}` : `Berechne: ${a * 2} + ${b}`,
-          answer: String(useMul ? a * b : a * 2 + b),
-          xp: 20
-        };
-        document.getElementById('exercise-question').textContent = state.currentExercise.question;
-        document.getElementById('exercise-answer').value = '';
-        const fb = document.getElementById('exercise-feedback');
-        fb.hidden = true;
+      function exportBackupJson() {
+        const dump = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          accounts: state.accounts,
+          customApps: state.customApps,
+          pathsByApp: state.pathsByApp
+        }, null, 2);
+        document.getElementById('backup-json-area').value = dump;
+        showToast('JSON-Backup erzeugt.', true);
       }
 
-      function checkExerciseAnswer() {
-        const input = document.getElementById('exercise-answer');
-        const fb = document.getElementById('exercise-feedback');
-        const given = String(input.value || '').trim().replace(',', '.');
-        const expected = String(state.currentExercise?.answer || '').trim().replace(',', '.');
-
-        if (!given) {
-          fb.className = 'form-msg error';
-          fb.textContent = 'Bitte eine Antwort eingeben.';
-          fb.hidden = false;
+      function importBackupJson() {
+        const raw = document.getElementById('backup-json-area').value;
+        const parsed = parseJsonSafe(raw, null);
+        if (!parsed || typeof parsed !== 'object') {
+          showToast('Ungültiges JSON.', false);
           return;
         }
-
-        if (given === expected) {
-          const reward = state.currentExercise.xp || 20;
-          if (state.currentUser) {
-            state.xp += reward;
-            state.streak = Math.max(1, state.streak);
-            if (state.activeLesson) {
-              state.completedLessons[state.activeLesson.id] = true;
-            }
-            saveAllPersistence();
-            updateUI();
-            fb.className = 'form-msg ok';
-            fb.textContent = `Richtig! +${reward} XP gespeichert.`;
-          } else {
-            fb.className = 'form-msg ok';
-            fb.textContent = 'Richtig! Im Gastmodus wird XP nicht gespeichert – bitte anmelden.';
-          }
-          fb.hidden = false;
-        } else {
-          fb.className = 'form-msg error';
-          fb.textContent = 'Nicht ganz. Versuche es noch einmal.';
-          fb.hidden = false;
+        if (parsed.accounts && typeof parsed.accounts === 'object') {
+          state.accounts = mergeAccounts(parsed.accounts, state.accounts);
         }
+        if (Array.isArray(parsed.customApps)) {
+          const map = new Map();
+          state.customApps.forEach(a => a && a.id && map.set(normalizeAppKey(a.id), a));
+          parsed.customApps.forEach(a => a && a.id && map.set(normalizeAppKey(a.id), a));
+          state.customApps = Array.from(map.values());
+        }
+        if (parsed.pathsByApp && typeof parsed.pathsByApp === 'object') {
+          state.pathsByApp = mergePathsByApp(parsed.pathsByApp, state.pathsByApp);
+        }
+        syncCurrentUserFromAccounts();
+        saveAllPersistence();
+        updateUI();
+        showToast('JSON-Backup importiert.', true);
       }
 
       // Event Delegation
       document.addEventListener('click', event => {
-        const overlay = event.target.closest('.overlay[data-overlay="true"]');
-        if (overlay && event.target === overlay) {
-          closeOverlayElement(overlay);
+        const actionEl = event.target.closest('[data-action]');
+        if (!actionEl) {
+          if (event.target.classList.contains('overlay')) {
+            event.target.hidden = true;
+            syncScrollLock();
+          }
           return;
         }
 
-        const actionEl = event.target.closest('[data-action]');
-        if (!actionEl) return;
         const action = actionEl.dataset.action;
-
         switch (action) {
-          case 'go-home':
-            closeAllOverlays();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            break;
-          case 'close-overlay':
-            closeOverlayElement(actionEl.closest('.overlay'));
+          case 'switch-app':
+            switchApp(actionEl.dataset.app);
             break;
           case 'open-auth':
-            setAuthTab('login');
-            document.getElementById('auth-form').reset();
-            openOverlayElement(document.getElementById('auth-modal'));
+            setAuthMode('login');
+            openOverlay('auth-modal');
             break;
           case 'auth-tab':
-            setAuthTab(actionEl.dataset.tab);
+            setAuthMode(actionEl.dataset.mode);
             break;
-          case 'logout':
-            logoutUser();
-            break;
-          case 'open-leaderboard':
-            renderLeaderboard();
-            openOverlayElement(document.getElementById('leaderboard-modal'));
-            break;
-          case 'open-admin-studio':
+          case 'open-admin':
             if (!state.isAdmin) {
-              showToast('Nur für Admins verfügbar.', false);
+              showToast('Nur für admin verfügbar.', false);
               return;
             }
             renderAdminStudio();
-            openOverlayElement(document.getElementById('admin-studio-drawer'));
+            openOverlay('admin-studio-drawer');
+            break;
+          case 'admin-tab':
+            state.activeAdminTab = actionEl.dataset.tab || 'curriculum';
+            renderAdminStudio();
+            break;
+          case 'logout':
+            state.currentUser = null;
+            syncCurrentUserFromAccounts();
+            saveAllPersistence();
+            updateUI();
+            showToast('Abgemeldet.', true);
+            break;
+          case 'close-overlay':
+            closeOverlay(actionEl.dataset.target);
             break;
           case 'open-lesson':
-            openLesson(actionEl.dataset.pathId, actionEl.dataset.lessonId);
+            openLesson(actionEl.dataset.app, actionEl.dataset.pathId, actionEl.dataset.lessonId);
             break;
-          case 'check-answer':
-            checkExerciseAnswer();
+          case 'calc-run': {
+            const a = Number(document.getElementById('calc-a').value || 0);
+            const b = Number(document.getElementById('calc-b').value || 0);
+            const op = document.getElementById('calc-op').value;
+            let res = 0;
+            if (op === '+') res = a + b;
+            else if (op === '-') res = a - b;
+            else if (op === '*') res = a * b;
+            else if (op === '/') res = b === 0 ? 'Division durch 0' : a / b;
+            document.getElementById('calc-result').textContent = `Ergebnis: ${res}`;
             break;
-          case 'next-exercise':
-            generateRandomExercise();
-            break;
+          }
           case 'admin-add-app': {
             if (!state.isAdmin) return;
             const titleEl = document.getElementById('admin-app-title');
             const descEl = document.getElementById('admin-app-desc');
             const title = String(titleEl.value || '').trim();
             if (!title) {
-              showToast('Bitte einen App-Titel eingeben.', false);
+              showToast('Bitte einen App-Namen eingeben.', false);
               return;
             }
-            state.customApps.push({
-              id: 'app-' + Date.now(),
-              title,
-              description: String(descEl.value || '').trim()
-            });
+            const id = normalizeAppKey(title.toLowerCase().replace(/[^a-z0-9]+/g, '-'), 'app-' + Date.now().toString(36));
+            state.customApps.push({ id, title, description: String(descEl.value || '').trim() });
+            if (!state.pathsByApp[id]) state.pathsByApp[id] = [];
             titleEl.value = '';
             descEl.value = '';
             saveAllPersistence();
             updateUI();
-            showToast('Eigene App gespeichert.', true);
+            showToast(`App „${title}“ hinzugefügt.`, true);
             break;
           }
-          case 'admin-grant-xp': {
+          case 'admin-delete-user': {
             if (!state.isAdmin) return;
-            const targetUser = String(actionEl.dataset.username || '').toLowerCase();
-            const acc = state.accounts[targetUser];
-            if (!acc) return;
-            acc.xp += 50;
-            acc.lastSeen = Date.now();
-            if (state.currentUser === targetUser) {
-              state.xp = acc.xp;
+            const target = String(actionEl.dataset.username || '').toLowerCase();
+            if (!target || target === 'admin') return;
+            delete state.accounts[target];
+            if (state.currentUser === target) {
+              state.currentUser = null;
+              syncCurrentUserFromAccounts();
             }
             saveAllPersistence();
             updateUI();
-            showToast(`+50 XP für ${targetUser} gespeichert.`, true);
+            showToast(`Konto „${target}“ gelöscht.`, true);
             break;
           }
-          case 'admin-export-json': {
-            if (!state.isAdmin) return;
-            const dump = JSON.stringify({
-              accounts: state.accounts,
-              customPaths: state.customPaths,
-              customApps: state.customApps
-            }, null, 2);
-            const blob = new Blob([dump], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'mathy-backup.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('JSON-Backup exportiert.', true);
+          case 'export-json':
+            exportBackupJson();
+            break;
+          case 'import-json':
+            importBackupJson();
+            break;
+          case 'copy-json': {
+            const area = document.getElementById('backup-json-area');
+            if (!area.value) exportBackupJson();
+            area.select();
+            document.execCommand('copy');
+            showToast('JSON in Zwischenablage kopiert.', true);
             break;
           }
-          case 'admin-force-sync':
-            if (!state.isAdmin) return;
-            saveAllPersistence();
-            updateUI();
-            showToast('Dreifach-Sync ausgeführt.', true);
-            break;
-        }
-      });
-
-      document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
-          closeAllOverlays();
         }
       });
 
       document.getElementById('auth-form').addEventListener('submit', event => {
         event.preventDefault();
-        const username = document.getElementById('auth-username').value;
-        const password = document.getElementById('auth-password').value;
-        const msg = document.getElementById('auth-message');
+        const username = String(document.getElementById('auth-username').value || '').trim().toLowerCase();
+        const password = String(document.getElementById('auth-password').value || '');
+        const fb = document.getElementById('auth-feedback');
 
-        const result = state.authMode === 'register'
-          ? registerAccount(username, password)
-          : authenticateAccount(username, password);
-
-        if (!result.ok) {
-          msg.className = 'form-msg error';
-          msg.textContent = result.error;
-          msg.hidden = false;
+        if (!username || !password) {
+          fb.textContent = 'Bitte Benutzername und Passwort eingeben.';
+          fb.className = 'feedback err';
+          fb.hidden = false;
           return;
         }
 
-        applySessionAccount(result.account);
+        if (state.authMode === 'register') {
+          if (state.accounts[username]) {
+            fb.textContent = 'Dieses Konto existiert bereits.';
+            fb.className = 'feedback err';
+            fb.hidden = false;
+            return;
+          }
+          state.accounts[username] = {
+            username,
+            passwordHash: simpleHash(password),
+            role: 'user',
+            xp: 0,
+            streak: 1,
+            completedLessons: {},
+            updatedAt: Date.now()
+          };
+          state.currentUser = username;
+          syncCurrentUserFromAccounts();
+          saveAllPersistence();
+          updateUI();
+          closeOverlay('auth-modal');
+          showToast(`Konto „${username}“ registriert.`, true);
+          return;
+        }
+
+        const acc = state.accounts[username];
+        if (!acc || acc.passwordHash !== simpleHash(password)) {
+          fb.textContent = 'Konto nicht gefunden oder Passwort falsch.';
+          fb.className = 'feedback err';
+          fb.hidden = false;
+          return;
+        }
+
+        state.currentUser = username;
+        acc.streak = Math.max(1, Number(acc.streak || 0));
+        acc.updatedAt = Date.now();
+        syncCurrentUserFromAccounts();
         saveAllPersistence();
         updateUI();
-        closeOverlayElement(document.getElementById('auth-modal'));
-        showToast(
-          state.authMode === 'register'
-            ? `Konto „${result.account.username}“ erstellt & angemeldet.`
-            : `Angemeldet als „${result.account.username}“.`,
-          true
-        );
+        closeOverlay('auth-modal');
+        showToast(`Willkommen, ${username}!`, true);
       });
 
-      // Boot
-      loadPersistedState();
+      document.getElementById('lesson-answer-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const lesson = state.activeLesson;
+        if (!lesson) return;
+
+        const input = String(document.getElementById('lesson-answer-input').value || '').trim();
+        const expected = String(lesson.answer || '').trim();
+        const fb = document.getElementById('lesson-feedback');
+
+        if (expected && input.toLowerCase() !== expected.toLowerCase()) {
+          fb.textContent = 'Noch nicht ganz richtig – versuche es erneut.';
+          fb.className = 'feedback err';
+          fb.hidden = false;
+          return;
+        }
+
+        const reward = Number(lesson.xp || 20);
+        markLessonCompleted(state.activeLessonApp, lesson.id);
+
+        if (state.currentUser) {
+          state.xp += reward;
+          state.streak = Math.max(1, state.streak);
+          saveAllPersistence();
+          updateUI();
+          fb.textContent = `Richtig! +${reward} XP in ${state.activeLessonApp} gespeichert.`;
+        } else {
+          fb.textContent = `Richtig! Melde dich mit einem Konto an, um +${reward} XP dauerhaft zu sichern.`;
+        }
+        fb.className = 'feedback ok';
+        fb.hidden = false;
+      });
+
+      document.getElementById('lesson-app-select').addEventListener('change', event => {
+        populateLessonPathSelect(event.target.value);
+      });
+
+      document.getElementById('create-path-form').addEventListener('submit', event => {
+        event.preventDefault();
+        if (!state.isAdmin) return;
+        const appKey = normalizeAppKey(document.getElementById('path-app-select').value, 'mathy');
+        const title = String(document.getElementById('path-title').value || '').trim();
+        const level = String(document.getElementById('path-level').value || '').trim();
+        const desc = String(document.getElementById('path-desc').value || '').trim();
+        if (!title) return;
+
+        if (!Array.isArray(state.pathsByApp[appKey])) state.pathsByApp[appKey] = [];
+        state.pathsByApp[appKey].push({
+          id: `${appKey}_path_` + Date.now().toString(36),
+          title,
+          level: level || 'Allgemein',
+          icon: '📚',
+          description: desc || `Lernpfad für ${appKey}.`,
+          lessons: []
+        });
+        event.target.reset();
+        saveAllPersistence();
+        updateUI();
+        showToast(`Lernpfad „${title}“ für ${appKey} angelegt.`, true);
+      });
+
+      document.getElementById('create-lesson-form').addEventListener('submit', event => {
+        event.preventDefault();
+        if (!state.isAdmin) return;
+        const appKey = normalizeAppKey(document.getElementById('lesson-app-select').value, 'mathy');
+        const pathId = document.getElementById('lesson-path-select').value;
+        const title = String(document.getElementById('lesson-title-input').value || '').trim();
+        const xp = Math.max(5, Number(document.getElementById('lesson-xp-input').value || 25));
+        const prompt = String(document.getElementById('lesson-prompt-input').value || '').trim();
+        const answer = String(document.getElementById('lesson-answer-input').value || '').trim();
+
+        const path = (state.pathsByApp[appKey] || []).find(p => p.id === pathId);
+        if (!path || !title) {
+          showToast('Bitte zuerst einen Lernpfad wählen.', false);
+          return;
+        }
+
+        path.lessons.push({
+          id: `${appKey}_lesson_` + Date.now().toString(36),
+          title,
+          explanation: prompt,
+          question: prompt,
+          answer,
+          xp
+        });
+        event.target.reset();
+        document.getElementById('lesson-xp-input').value = '25';
+        saveAllPersistence();
+        updateUI();
+        showToast(`Lektion „${title}“ in ${appKey} gespeichert.`, true);
+      });
+
+      hydrateFromStorageLayers();
       saveAllPersistence();
       updateUI();
-      initSqlPersistence();
+      initSqlJsLayer();
     })();
   </script>
 </body>
