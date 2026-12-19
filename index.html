@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mathy – Interaktive Lernplattform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ee;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.overlay-open {
+      overflow: hidden;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-admin {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .btn-admin:hover {
+      background: #1e293b;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .main-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 640px;
+      line-height: 1.55;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 14px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .grid-paths {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 4px;
+      font-size: 1.1rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .lesson-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lesson-btn {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .lesson-btn.done {
+      background: var(--success-soft);
+      border-color: #bbf7d0;
+      color: #14532d;
+    }
+
+    .badge-done {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Overlays (Modals & Drawers) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      padding: 22px;
+    }
+
+    .drawer-overlay {
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 520px;
+      height: 100vh;
+      max-height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2, .panel-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .close-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.95rem;
+    }
+
+    .form-msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .form-msg.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .form-msg.ok {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .exercise-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .answer-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .answer-row input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    .leaderboard-table th, .leaderboard-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .leaderboard-table th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .role-badge.admin {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .admin-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 90;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .answer-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" data-action="go-home">
+        <div class="brand-badge">π</div>
+        <span>Mathy</span>
+      </div>
+
+      <div class="stats-bar">
+        <span class="stat-pill" id="stat-xp">⚡ 0 XP</span>
+        <span class="stat-pill" id="stat-streak">🔥 0 Tage</span>
+        <span class="stat-pill" id="stat-lessons">✅ 0 Lektionen</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn" data-action="open-leaderboard">🏆 Bestenliste</button>
+        <button type="button" class="btn btn-admin" id="header-admin-btn" data-action="open-admin-studio" hidden>🛠️ Admin-Studio</button>
+        <button type="button" class="btn btn-primary" id="header-user-btn" data-action="open-auth">👤 Gast</button>
+        <button type="button" class="btn btn-danger" id="header-logout-btn" data-action="logout" hidden>Abmelden</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="hero">
+      <div>
+        <h1>Mathematik meistern – Schritt für Schritt</h1>
+        <p>
+          Melde dich mit einem bestehenden Konto an (Standard-Admin: <strong>admin</strong> / <strong>1314</strong>) oder registriere ein neues Benutzerkonto. Dein Fortschritt und die Bestenliste bleiben über alle Neuladen-Vorgänge erhalten.
+        </p>
+      </div>
+      <div class="sync-status" id="sync-status">
+        <span class="sync-dot" id="sync-dot"></span>
+        <span id="sync-label">Speicher: Bereit</span>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <h2>Lernpfade</h2>
+      <span id="session-hint" style="color: var(--muted); font-size: 0.9rem;">Gastmodus – zum Speichern von XP anmelden</span>
+    </div>
+    <div class="grid-paths" id="paths-container"></div>
+
+    <div class="section-title" id="custom-apps-section" hidden>
+      <h2>Eigene Admin-Apps</h2>
+    </div>
+    <div class="grid-paths" id="custom-apps-container"></div>
+  </main>
+
+  <!-- Auth Modal -->
+  <div class="overlay" id="auth-modal" data-overlay="true" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-panel">
+      <div class="panel-header">
+        <h2 id="auth-modal-title">Konto</h2>
+        <button type="button" class="close-btn" data-action="close-overlay" aria-label="Schließen">&times;</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-login" data-action="auth-tab" data-tab="login">Anmelden</button>
+        <button type="button" class="tab-btn" id="tab-register" data-action="auth-tab" data-tab="register">Registrieren</button>
+      </div>
+
+      <div id="auth-message" class="form-msg" hidden></div>
+
+      <form id="auth-form">
+        <div class="form-group">
+          <label for="auth-username">Benutzername</label>
+          <input id="auth-username" name="username" type="text" autocomplete="username" required placeholder="z. B. admin" />
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Passwort</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" required placeholder="Passwort eingeben" />
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
+          <button type="button" class="btn" data-action="close-overlay">Abbrechen</button>
+          <button type="submit" class="btn btn-primary" id="auth-submit-btn">Anmelden</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div class="overlay" id="leaderboard-modal" data-overlay="true" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+    <div class="modal-panel">
+      <div class="panel-header">
+        <h2 id="leaderboard-title">🏆 Bestenliste</h2>
+        <button type="button" class="close-btn" data-action="close-overlay" aria-label="Schließen">&times;</button>
+      </div>
+      <p style="color: var(--muted); font-size: 0.9rem; margin: 12px 0;">
+        Alle registrierten Konten inklusive Fortschritt, Streak und abgeschlossenen Lektionen.
+      </p>
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nutzer</th>
+            <th>Rolle</th>
+            <th>XP</th>
+            <th>Streak</th>
+            <th>Lektionen</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Lesson Drawer -->
+  <div class="overlay drawer-overlay" id="lesson-drawer" data-overlay="true" role="dialog" aria-modal="true" aria-labelledby="lesson-title">
+    <div class="drawer-panel">
+      <div class="panel-header">
+        <h3 id="lesson-title">Lektion</h3>
+        <button type="button" class="close-btn" data-action="close-overlay" aria-label="Schließen">&times;</button>
+      </div>
+      <p id="lesson-explanation" style="color: var(--muted); line-height: 1.6; margin: 0;"></p>
+      <div class="exercise-box">
+        <div style="font-size: 0.82rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Übungsaufgabe</div>
+        <div class="question-text" id="exercise-question"></div>
+        <div class="answer-row">
+          <input id="exercise-answer" type="text" placeholder="Antwort eingeben..." autocomplete="off" />
+          <button type="button" class="btn btn-primary" data-action="check-answer">Prüfen</button>
+        </div>
+        <div id="exercise-feedback" class="form-msg" hidden></div>
+      </div>
+      <div style="margin-top: auto; display: flex; justify-content: space-between; gap: 10px;">
+        <button type="button" class="btn" data-action="next-exercise">Neue Aufgabe</button>
+        <button type="button" class="btn" data-action="close-overlay">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Studio Drawer -->
+  <div class="overlay drawer-overlay" id="admin-studio-drawer" data-overlay="true" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="drawer-panel">
+      <div class="panel-header">
+        <h3 id="admin-title">🛠️ Admin-Studio</h3>
+        <button type="button" class="close-btn" data-action="close-overlay" aria-label="Schließen">&times;</button>
+      </div>
+
+      <div class="admin-card">
+        <strong>Eigene Lern-App hinzufügen</strong>
+        <div class="form-group" style="margin-bottom: 4px;">
+          <label for="admin-app-title">Titel</label>
+          <input id="admin-app-title" type="text" placeholder="z. B. Bruchrechnen-Trainer" />
+        </div>
+        <div class="form-group" style="margin-bottom: 4px;">
+          <label for="admin-app-desc">Beschreibung</label>
+          <textarea id="admin-app-desc" rows="2" placeholder="Kurzbeschreibung der App"></textarea>
+        </div>
+        <button type="button" class="btn btn-primary" data-action="admin-add-app">App speichern</button>
+      </div>
+
+      <div class="admin-card">
+        <strong>Kontenübersicht & XP-Verwaltung</strong>
+        <div id="admin-accounts-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+
+      <div class="admin-card">
+        <strong>Backup & Synchronisation</strong>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" class="btn" data-action="admin-export-json">JSON exportieren</button>
+          <button type="button" class="btn" data-action="admin-force-sync">Dreifach-Sync erzwingen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const ADMIN_CREDENTIALS = Object.freeze({
+        username: 'admin',
+        password: '1314',
+        role: 'admin'
+      });
+
+      const STORAGE_KEYS = Object.freeze({
+        accounts: 'mathy_accounts_v1',
+        session: 'mathy_session_v1',
+        content: 'mathy_content_v1',
+        sqlDump: 'mathy_sql_dump_v1'
+      });
+
+      const COOKIE_PREFIXES = Object.freeze({
+        accounts: 'mathy_acc_',
+        session: 'mathy_ses_',
+        content: 'mathy_cnt_',
+        sqlDump: 'mathy_sql_'
+      });
+
+      const DEFAULT_PATHS = [
+        {
+          id: 'arithmetik',
+          title: 'Arithmetik & Kopfrechnen',
+          icon: '➕',
+          description: 'Sichere Grundlagen bei Addition, Multiplikation und Rechenregeln.',
+          lessons: [
+            {
+              id: 'add-basics',
+              title: 'Schnelle Addition',
+              explanation: 'Zerlege große Zahlen in Zehner und Einer, um im Kopf schneller zu addieren.',
+              xp: 25,
+              question: 'Berechne: 48 + 37',
+              answer: '85'
+            },
+            {
+              id: 'mul-tables',
+              title: 'Einmaleins-Turbo',
+              explanation: 'Nutze Nachbaraufgaben wie 12 × 8 = (10 × 8) + (2 × 8).',
+              xp: 30,
+              question: 'Berechne: 12 × 8',
+              answer: '96'
+            }
+          ]
+        },
+        {
+          id: 'algebra',
+          title: 'Algebra & Gleichungen',
+          icon: '📐',
+          description: 'Unbekannte bestimmen und lineare Gleichungen Schritt für Schritt lösen.',
+          lessons: [
+            {
+              id: 'linear-1',
+              title: 'Einfache Gleichungen',
+              explanation: 'Bringe alle Zahlen auf eine Seite, indem du die Gegenoperation anwendest.',
+              xp: 35,
+              question: 'Löse nach x auf: 3x + 6 = 21',
+              answer: '5'
+            },
+            {
+              id: 'powers-1',
+              title: 'Quadratzahlen',
+              explanation: 'Eine Quadratzahl entsteht durch Multiplikation einer Zahl mit sich selbst.',
+              xp: 30,
+              question: 'Berechne: 14²',
+              answer: '196'
+            }
+          ]
+        }
+      ];
+
+      function hashPassword(plain) {
+        const str = String(plain || '');
+        let h1 = 0x811c9dc5;
+        let h2 = 0x01000193;
+        for (let i = 0; i < str.length; i++) {
+          const code = str.charCodeAt(i);
+          h1 ^= code;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 = (h2 + Math.imul(code, 31)) >>> 0;
+        }
+        return (h1 >>> 0).toString(16).padStart(8, '0') + ':' + h2.toString(16).padStart(8, '0');
+      }
+
+      function parseJsonSafe(raw, fallback) {
+        if (!raw || typeof raw !== 'string') return fallback;
+        try {
+          return JSON.parse(raw);
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function normalizeAccount(username, raw) {
+        const key = String(username || raw?.username || '').trim().toLowerCase();
+        const isAdminAccount = key === ADMIN_CREDENTIALS.username;
+        const completed = raw?.completedLessons && typeof raw.completedLessons === 'object'
+          ? Object.assign({}, raw.completedLessons)
+          : {};
+        return {
+          username: key,
+          passwordHash: raw?.passwordHash || (isAdminAccount ? hashPassword(ADMIN_CREDENTIALS.password) : ''),
+          role: isAdminAccount ? 'admin' : 'user',
+          xp: Math.max(0, Number(raw?.xp || 0)),
+          streak: Math.max(0, Number(raw?.streak || 0)),
+          hearts: Math.max(0, Math.min(5, Number(raw?.hearts ?? 5))),
+          completedLessons: completed,
+          lastSeen: Math.max(0, Number(raw?.lastSeen || 0))
+        };
+      }
+
+      function ensureSeededAdmin(accountsMap) {
+        const out = {};
+        if (accountsMap && typeof accountsMap === 'object') {
+          Object.keys(accountsMap).forEach(rawKey => {
+            const key = String(rawKey || '').trim().toLowerCase();
+            if (!key) return;
+            out[key] = normalizeAccount(key, accountsMap[rawKey]);
+          });
+        }
+        const adminKey = ADMIN_CREDENTIALS.username;
+        const existingAdmin = out[adminKey];
+        out[adminKey] = normalizeAccount(adminKey, {
+          username: adminKey,
+          passwordHash: existingAdmin?.passwordHash || hashPassword(ADMIN_CREDENTIALS.password),
+          role: 'admin',
+          xp: existingAdmin?.xp || 0,
+          streak: existingAdmin?.streak || 0,
+          hearts: existingAdmin?.hearts ?? 5,
+          completedLessons: existingAdmin?.completedLessons || {},
+          lastSeen: existingAdmin?.lastSeen || Date.now()
+        });
+        return out;
+      }
+
+      function mergeAccountMaps(primaryMap, secondaryMap) {
+        const keys = new Set([
+          ...Object.keys(primaryMap || {}),
+          ...Object.keys(secondaryMap || {})
+        ]);
+        const merged = {};
+        keys.forEach(rawKey => {
+          const key = String(rawKey || '').trim().toLowerCase();
+          if (!key) return;
+          const a = primaryMap?.[key];
+          const b = secondaryMap?.[key];
+          if (!a) {
+            merged[key] = normalizeAccount(key, b);
+            return;
+          }
+          if (!b) {
+            merged[key] = normalizeAccount(key, a);
+            return;
+          }
+          const aNorm = normalizeAccount(key, a);
+          const bNorm = normalizeAccount(key, b);
+          const newer = aNorm.lastSeen >= bNorm.lastSeen ? aNorm : bNorm;
+          const older = aNorm.lastSeen >= bNorm.lastSeen ? bNorm : aNorm;
+          merged[key] = {
+            username: key,
+            passwordHash: newer.passwordHash || older.passwordHash || (key === ADMIN_CREDENTIALS.username ? hashPassword(ADMIN_CREDENTIALS.password) : ''),
+            role: key === ADMIN_CREDENTIALS.username ? 'admin' : 'user',
+            xp: Math.max(aNorm.xp, bNorm.xp),
+            streak: Math.max(aNorm.streak, bNorm.streak),
+            hearts: newer.hearts,
+            completedLessons: Object.assign({}, older.completedLessons, newer.completedLessons),
+            lastSeen: Math.max(aNorm.lastSeen, bNorm.lastSeen)
+          };
+        });
+        return ensureSeededAdmin(merged);
+      }
+
+      // Chunked Cookie Helpers
+      function setCookieChunked(prefix, value, chunkSize = 3200) {
+        try {
+          clearCookieChunked(prefix);
+          const encoded = encodeURIComponent(String(value || ''));
+          const total = Math.max(1, Math.ceil(encoded.length / chunkSize));
+          document.cookie = `${prefix}meta=${total}; path=/; max-age=31536000; SameSite=Lax`;
+          for (let i = 0; i < total; i++) {
+            const slice = encoded.slice(i * chunkSize, (i + 1) * chunkSize);
+            document.cookie = `${prefix}${i}=${slice}; path=/; max-age=31536000; SameSite=Lax`;
+          }
+        } catch (_) {}
+      }
+
+      function getCookieChunked(prefix) {
+        try {
+          const map = {};
+          document.cookie.split(';').forEach(part => {
+            const idx = part.indexOf('=');
+            if (idx === -1) return;
+            const k = part.slice(0, idx).trim();
+            const v = part.slice(idx + 1);
+            map[k] = v;
+          });
+          const total = parseInt(map[`${prefix}meta`] || '0', 10);
+          if (!total || Number.isNaN(total)) return null;
+          let joined = '';
+          for (let i = 0; i < total; i++) {
+            if (!( `${prefix}${i}` in map )) return null;
+            joined += map[`${prefix}${i}`];
+          }
+          return decodeURIComponent(joined);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function clearCookieChunked(prefix) {
+        try {
+          const cookies = document.cookie.split(';');
+          cookies.forEach(part => {
+            const k = part.split('=')[0]?.trim();
+            if (k && k.startsWith(prefix)) {
+              document.cookie = `${k}=; path=/; max-age=0; SameSite=Lax`;
+            }
+          });
+        } catch (_) {}
+      }
+
+      const state = {
+        accounts: ensureSeededAdmin({}),
+        currentUser: null,
+        role: 'guest',
+        isAdmin: false,
+        xp: 0,
+        streak: 0,
+        hearts: 5,
+        completedLessons: {},
+        customPaths: JSON.parse(JSON.stringify(DEFAULT_PATHS)),
+        customApps: [],
+        authMode: 'login',
+        activeLesson: null,
+        currentExercise: null
+      };
+
+      let sqlDb = null;
+      let sqlReady = false;
+
+      function applySessionAccount(acc) {
+        if (!acc) return;
+        state.currentUser = acc.username;
+        state.role = acc.role === 'admin' ? 'admin' : 'user';
+        state.isAdmin = state.role === 'admin';
+        state.xp = Number(acc.xp || 0);
+        state.streak = Number(acc.streak || 0);
+        state.hearts = Math.max(0, Math.min(5, Number(acc.hearts ?? 5)));
+        state.completedLessons = Object.assign({}, acc.completedLessons || {});
+      }
+
+      function loadPersistedState() {
+        const lsAccounts = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.accounts), null);
+        const ckAccounts = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.accounts), null);
+        state.accounts = mergeAccountMaps(lsAccounts || {}, ckAccounts || {});
+
+        const lsContent = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.content), null);
+        const ckContent = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.content), null);
+        const content = Object.assign({}, ckContent || {}, lsContent || {});
+        state.customPaths = Array.isArray(content.paths) && content.paths.length
+          ? content.paths
+          : JSON.parse(JSON.stringify(DEFAULT_PATHS));
+        state.customApps = Array.isArray(content.customApps) ? content.customApps : [];
+
+        const lsSession = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.session), null);
+        const ckSession = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.session), null);
+        const sess = lsSession || ckSession;
+
+        if (sess && sess.username && state.accounts[sess.username]) {
+          applySessionAccount(state.accounts[sess.username]);
+        } else {
+          state.currentUser = null;
+          state.role = 'guest';
+          state.isAdmin = false;
+          state.xp = 0;
+          state.streak = 0;
+          state.hearts = 5;
+          state.completedLessons = {};
+        }
+      }
+
+      function ensureSqlSchema() {
+        if (!sqlReady || !sqlDb) return;
+        sqlDb.run(`
+          CREATE TABLE IF NOT EXISTS accounts (
+            username TEXT PRIMARY KEY,
+            role TEXT,
+            xp INTEGER,
+            streak INTEGER,
+            last_seen INTEGER,
+            payload_json TEXT
+          );
+          CREATE TABLE IF NOT EXISTS leaderboard (
+            username TEXT PRIMARY KEY,
+            role TEXT,
+            xp INTEGER,
+            streak INTEGER,
+            completed_count INTEGER
+          );
+          CREATE TABLE IF NOT EXISTS session (
+            id INTEGER PRIMARY KEY,
+            payload_json TEXT
+          );
+          CREATE TABLE IF NOT EXISTS content (
+            id TEXT PRIMARY KEY,
+            payload_json TEXT
+          );
+        `);
+      }
+
+      function syncAllToSql() {
+        if (!sqlReady || !sqlDb) return;
+        try {
+          ensureSqlSchema();
+          sqlDb.run('DELETE FROM accounts');
+          sqlDb.run('DELETE FROM leaderboard');
+
+          Object.values(state.accounts).forEach(acc => {
+            const completedCount = Object.keys(acc.completedLessons || {}).length;
+            sqlDb.run(
+              'INSERT OR REPLACE INTO accounts (username, role, xp, streak, last_seen, payload_json) VALUES (?, ?, ?, ?, ?, ?)',
+              [acc.username, acc.role, acc.xp, acc.streak, acc.lastSeen || 0, JSON.stringify(acc)]
+            );
+            sqlDb.run(
+              'INSERT OR REPLACE INTO leaderboard (username, role, xp, streak, completed_count) VALUES (?, ?, ?, ?, ?)',
+              [acc.username, acc.role, acc.xp, acc.streak, completedCount]
+            );
+          });
+
+          const contentPayload = {
+            paths: state.customPaths,
+            customApps: state.customApps
+          };
+          sqlDb.run(
+            'INSERT OR REPLACE INTO content (id, payload_json) VALUES (?, ?)',
+            ['main', JSON.stringify(contentPayload)]
+          );
+
+          if (state.currentUser) {
+            sqlDb.run(
+              'INSERT OR REPLACE INTO session (id, payload_json) VALUES (1, ?)',
+              [JSON.stringify({ username: state.currentUser, role: state.role, isAdmin: state.isAdmin })]
+            );
+          } else {
+            sqlDb.run('DELETE FROM session WHERE id = 1');
+          }
+
+          persistSqlDump();
+        } catch (_) {}
+      }
+
+      function persistSqlDump() {
+        if (!sqlReady || !sqlDb) return;
+        try {
+          const bytes = sqlDb.export();
+          let bin = '';
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          const b64 = btoa(bin);
+          localStorage.setItem(STORAGE_KEYS.sqlDump, b64);
+          setCookieChunked(COOKIE_PREFIXES.sqlDump, b64);
+        } catch (_) {}
+      }
+
+      function hydrateFromSqlIfNewer() {
+        if (!sqlReady || !sqlDb) return;
+        try {
+          const sqlAccounts = {};
+          const accRes = sqlDb.exec('SELECT username, payload_json FROM accounts');
+          if (accRes && accRes[0] && Array.isArray(accRes[0].values)) {
+            accRes[0].values.forEach(([username, payloadJson]) => {
+              const parsed = parseJsonSafe(payloadJson, null);
+              const key = String(username || parsed?.username || '').trim().toLowerCase();
+              if (key && parsed) sqlAccounts[key] = normalizeAccount(key, parsed);
+            });
+          }
+
+          const lbRes = sqlDb.exec('SELECT username, role, xp, streak, completed_count FROM leaderboard');
+          if (lbRes && lbRes[0] && Array.isArray(lbRes[0].values)) {
+            lbRes[0].values.forEach(([username, role, xp, streak]) => {
+              const key = String(username || '').trim().toLowerCase();
+              if (!key) return;
+              const existing = sqlAccounts[key] || normalizeAccount(key, { role });
+              existing.xp = Math.max(existing.xp, Number(xp || 0));
+              existing.streak = Math.max(existing.streak, Number(streak || 0));
+              sqlAccounts[key] = existing;
+            });
+          }
+
+          state.accounts = mergeAccountMaps(state.accounts, sqlAccounts);
+
+          const cntRes = sqlDb.exec("SELECT payload_json FROM content WHERE id = 'main'");
+          const sqlContent = parseJsonSafe(cntRes?.[0]?.values?.[0]?.[0], null);
+          if (sqlContent) {
+            if (Array.isArray(sqlContent.paths) && sqlContent.paths.length) {
+              state.customPaths = sqlContent.paths;
+            }
+            if (Array.isArray(sqlContent.customApps)) {
+              state.customApps = sqlContent.customApps;
+            }
+          }
+
+          if (!state.currentUser) {
+            const sesRes = sqlDb.exec('SELECT payload_json FROM session WHERE id = 1');
+            const sqlSess = parseJsonSafe(sesRes?.[0]?.values?.[0]?.[0], null);
+            if (sqlSess && sqlSess.username && state.accounts[sqlSess.username]) {
+              applySessionAccount(state.accounts[sqlSess.username]);
+            }
+          } else if (state.accounts[state.currentUser]) {
+            applySessionAccount(state.accounts[state.currentUser]);
+          }
+
+          updateUI();
+        } catch (_) {}
+      }
+
+      async function initSqlPersistence() {
+        const label = document.getElementById('sync-label');
+        const dot = document.getElementById('sync-dot');
+        if (typeof initSqlJs !== 'function') {
+          if (label) label.textContent = 'Speicher: LocalStorage + Cookies';
+          return;
+        }
+        try {
+          const SQL = await initSqlJs({
+            locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+          });
+          const b64 = localStorage.getItem(STORAGE_KEYS.sqlDump) || getCookieChunked(COOKIE_PREFIXES.sqlDump);
+          let bytes = null;
+          if (b64) {
+            const bin = atob(b64);
+            bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          }
+          sqlDb = bytes ? new SQL.Database(bytes) : new SQL.Database();
+          sqlReady = true;
+          ensureSqlSchema();
+          hydrateFromSqlIfNewer();
+          syncAllToSql();
+          if (label) label.textContent = 'Speicher: LocalStorage + Cookies + SQLite';
+          if (dot) dot.style.background = '#16a34a';
+        } catch (_) {
+          sqlReady = false;
+          if (label) label.textContent = 'Speicher: LocalStorage + Cookies (Fallback)';
+          if (dot) dot.style.background = '#d97706';
+        }
+      }
+
+      function saveAllPersistence() {
+        state.accounts = ensureSeededAdmin(state.accounts);
+
+        if (state.currentUser && state.accounts[state.currentUser]) {
+          const acc = state.accounts[state.currentUser];
+          acc.xp = Math.max(Number(acc.xp || 0), Number(state.xp || 0));
+          acc.streak = Math.max(Number(acc.streak || 0), Number(state.streak || 0));
+          acc.hearts = Math.max(0, Math.min(5, Number(state.hearts ?? 5)));
+          acc.completedLessons = Object.assign({}, acc.completedLessons || {}, state.completedLessons || {});
+          acc.lastSeen = Date.now();
+          state.xp = acc.xp;
+          state.streak = acc.streak;
+          state.completedLessons = Object.assign({}, acc.completedLessons);
+        }
+
+        const contentPayload = {
+          paths: state.customPaths,
+          customApps: state.customApps
+        };
+
+        try {
+          const accJson = JSON.stringify(state.accounts);
+          const cntJson = JSON.stringify(contentPayload);
+          localStorage.setItem(STORAGE_KEYS.accounts, accJson);
+          localStorage.setItem(STORAGE_KEYS.content, cntJson);
+          setCookieChunked(COOKIE_PREFIXES.accounts, accJson);
+          setCookieChunked(COOKIE_PREFIXES.content, cntJson);
+
+          if (state.currentUser) {
+            const sesJson = JSON.stringify({
+              username: state.currentUser,
+              role: state.role,
+              isAdmin: state.isAdmin
+            });
+            localStorage.setItem(STORAGE_KEYS.session, sesJson);
+            setCookieChunked(COOKIE_PREFIXES.session, sesJson);
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.session);
+            clearCookieChunked(COOKIE_PREFIXES.session);
+          }
+        } catch (_) {}
+
+        syncAllToSql();
+      }
+
+      function showToast(msg, isOk = true) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.background = isOk ? '#0f172a' : '#991b1b';
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // Overlay & Scroll-Lock Management
+      function syncOverlayScrollLock() {
+        const anyOpen = Array.from(document.querySelectorAll('.overlay')).some(el => el.classList.contains('open'));
+        document.body.classList.toggle('overlay-open', anyOpen);
+      }
+
+      function openOverlayElement(el) {
+        if (!el) return;
+        el.classList.add('open');
+        syncOverlayScrollLock();
+      }
+
+      function closeOverlayElement(el) {
+        if (!el) return;
+        el.classList.remove('open');
+        syncOverlayScrollLock();
+      }
+
+      function closeAllOverlays() {
+        document.querySelectorAll('.overlay.open').forEach(el => el.classList.remove('open'));
+        syncOverlayScrollLock();
+      }
+
+      // Strict account-gated authentication
+      function authenticateAccount(username, password) {
+        const cleanUser = String(username || '').trim().toLowerCase();
+        const cleanPass = String(password || '');
+
+        if (!cleanUser) {
+          return { ok: false, error: 'Bitte einen Benutzernamen eingeben.' };
+        }
+        const account = state.accounts[cleanUser];
+        if (!account) {
+          return { ok: false, error: 'Konto existiert nicht. Bitte zuerst registrieren.' };
+        }
+        const expectedHash = cleanUser === ADMIN_CREDENTIALS.username
+          ? (account.passwordHash || hashPassword(ADMIN_CREDENTIALS.password))
+          : account.passwordHash;
+
+        if (!expectedHash || hashPassword(cleanPass) !== expectedHash) {
+          return { ok: false, error: 'Ungültige Zugangsdaten.' };
+        }
+        return { ok: true, account };
+      }
+
+      function registerAccount(username, password) {
+        const cleanUser = String(username || '').trim().toLowerCase();
+        const cleanPass = String(password || '');
+
+        if (cleanUser.length < 2) {
+          return { ok: false, error: 'Benutzername muss mindestens 2 Zeichen lang sein.' };
+        }
+        if (cleanPass.length < 4) {
+          return { ok: false, error: 'Passwort muss mindestens 4 Zeichen lang sein.' };
+        }
+        if (cleanUser === ADMIN_CREDENTIALS.username) {
+          return { ok: false, error: 'Der Benutzername „admin“ ist reserviert.' };
+        }
+        if (state.accounts[cleanUser]) {
+          return { ok: false, error: 'Dieses Konto existiert bereits. Bitte anmelden.' };
+        }
+
+        const newAcc = normalizeAccount(cleanUser, {
+          username: cleanUser,
+          passwordHash: hashPassword(cleanPass),
+          role: 'user',
+          xp: 0,
+          streak: 1,
+          hearts: 5,
+          completedLessons: {},
+          lastSeen: Date.now()
+        });
+        state.accounts[cleanUser] = newAcc;
+        applySessionAccount(newAcc);
+        saveAllPersistence();
+        return { ok: true, account: newAcc };
+      }
+
+      function logoutUser() {
+        saveAllPersistence();
+        state.currentUser = null;
+        state.role = 'guest';
+        state.isAdmin = false;
+        state.xp = 0;
+        state.streak = 0;
+        state.hearts = 5;
+        state.completedLessons = {};
+        closeOverlayElement(document.getElementById('admin-studio-drawer'));
+        if (sqlReady && sqlDb) {
+          try { sqlDb.run('DELETE FROM session WHERE id = 1'); } catch (_) {}
+        }
+        saveAllPersistence();
+        updateUI();
+        showToast('Abgemeldet. Konten & Bestenliste bleiben gespeichert.', true);
+      }
+
+      function setAuthTab(mode) {
+        state.authMode = mode === 'register' ? 'register' : 'login';
+        const isReg = state.authMode === 'register';
+        document.getElementById('tab-login').classList.toggle('active', !isReg);
+        document.getElementById('tab-register').classList.toggle('active', isReg);
+        document.getElementById('auth-modal-title').textContent = isReg ? 'Konto registrieren' : 'Anmelden';
+        document.getElementById('auth-submit-btn').textContent = isReg ? 'Registrieren' : 'Anmelden';
+        const msg = document.getElementById('auth-message');
+        msg.hidden = true;
+        msg.textContent = '';
+      }
+
+      function renderPaths() {
+        const container = document.getElementById('paths-container');
+        container.innerHTML = '';
+        state.customPaths.forEach(path => {
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const header = document.createElement('div');
+          header.className = 'card-header';
+          header.innerHTML = `
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <div class="card-icon">${path.icon || '📘'}</div>
+              <div>
+                <h3>${escapeHtml(path.title)}</h3>
+                <p>${escapeHtml(path.description || '')}</p>
+              </div>
+            </div>
+          `;
+          card.appendChild(header);
+
+          const list = document.createElement('div');
+          list.className = 'lesson-list';
+          (path.lessons || []).forEach(lesson => {
+            const done = Boolean(state.completedLessons[lesson.id]);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `btn lesson-btn ${done ? 'done' : ''}`;
+            btn.dataset.action = 'open-lesson';
+            btn.dataset.pathId = path.id;
+            btn.dataset.lessonId = lesson.id;
+            btn.innerHTML = `
+              <span>${escapeHtml(lesson.title)} (+${lesson.xp || 25} XP)</span>
+              ${done ? '<span class="badge-done">Erledigt</span>' : '<span style="color:var(--muted);">Starten →</span>'}
+            `;
+            list.appendChild(btn);
+          });
+          card.appendChild(list);
+          container.appendChild(card);
+        });
+
+        const appsSec = document.getElementById('custom-apps-section');
+        const appsGrid = document.getElementById('custom-apps-container');
+        appsGrid.innerHTML = '';
+        if (state.customApps.length) {
+          appsSec.hidden = false;
+          state.customApps.forEach(app => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+              <h3>🧩 ${escapeHtml(app.title)}</h3>
+              <p>${escapeHtml(app.description || '')}</p>
+            `;
+            appsGrid.appendChild(card);
+          });
+        } else {
+          appsSec.hidden = true;
+        }
+      }
+
+      function renderLeaderboard() {
+        const tbody = document.getElementById('leaderboard-body');
+        const rows = Object.values(state.accounts)
+          .sort((a, b) => (b.xp - a.xp) || (b.streak - a.streak) || a.username.localeCompare(b.username));
+
+        tbody.innerHTML = rows.map((acc, idx) => {
+          const count = Object.keys(acc.completedLessons || {}).length;
+          const isAdmin = acc.role === 'admin';
+          return `
+            <tr>
+              <td><strong>${idx + 1}</strong></td>
+              <td>${escapeHtml(acc.username)}</td>
+              <td><span class="role-badge ${isAdmin ? 'admin' : ''}">${isAdmin ? 'admin' : 'user'}</span></td>
+              <td><strong>${acc.xp}</strong></td>
+              <td>${acc.streak}</td>
+              <td>${count}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAdminStudio() {
+        const list = document.getElementById('admin-accounts-list');
+        const rows = Object.values(state.accounts)
+          .sort((a, b) => a.username.localeCompare(b.username));
+        list.innerHTML = rows.map(acc => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+            <div>
+              <strong>${escapeHtml(acc.username)}</strong>
+              <span class="role-badge ${acc.role === 'admin' ? 'admin' : ''}" style="margin-left:6px;">${acc.role}</span>
+              <div style="font-size:0.8rem;color:var(--muted);">${acc.xp} XP · ${acc.streak} Streak</div>
+            </div>
+            <button type="button" class="btn" data-action="admin-grant-xp" data-username="${escapeHtml(acc.username)}">+50 XP</button>
+          </div>
+        `).join('');
+      }
+
+      function updateUI() {
+        const userBtn = document.getElementById('header-user-btn');
+        const adminBtn = document.getElementById('header-admin-btn');
+        const logoutBtn = document.getElementById('header-logout-btn');
+        const hint = document.getElementById('session-hint');
+
+        if (state.currentUser) {
+          userBtn.textContent = `👤 ${state.currentUser}`;
+          adminBtn.hidden = !state.isAdmin;
+          logoutBtn.hidden = false;
+          hint.textContent = `Angemeldet als ${state.currentUser} (${state.role})`;
+        } else {
+          userBtn.textContent = '👤 Gast';
+          adminBtn.hidden = true;
+          logoutBtn.hidden = true;
+          hint.textContent = 'Gastmodus – zum Speichern von XP anmelden';
+        }
+
+        document.getElementById('stat-xp').textContent = `⚡ ${state.xp} XP`;
+        document.getElementById('stat-streak').textContent = `🔥 ${state.streak} Tage`;
+        document.getElementById('stat-lessons').textContent = `✅ ${Object.keys(state.completedLessons).length} Lektionen`;
+
+        renderPaths();
+        renderLeaderboard();
+        if (state.isAdmin) renderAdminStudio();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openLesson(pathId, lessonId) {
+        const path = state.customPaths.find(p => p.id === pathId);
+        const lesson = path?.lessons?.find(l => l.id === lessonId);
+        if (!lesson) return;
+        state.activeLesson = lesson;
+        state.currentExercise = { question: lesson.question, answer: String(lesson.answer).trim(), xp: Number(lesson.xp || 25) };
+
+        document.getElementById('lesson-title').textContent = lesson.title;
+        document.getElementById('lesson-explanation').textContent = lesson.explanation;
+        document.getElementById('exercise-question').textContent = state.currentExercise.question;
+        document.getElementById('exercise-answer').value = '';
+        const fb = document.getElementById('exercise-feedback');
+        fb.hidden = true;
+        fb.textContent = '';
+        openOverlayElement(document.getElementById('lesson-drawer'));
+      }
+
+      function generateRandomExercise() {
+        const a = Math.floor(Math.random() * 25) + 5;
+        const b = Math.floor(Math.random() * 12) + 2;
+        const useMul = Math.random() > 0.5;
+        state.currentExercise = {
+          question: useMul ? `Berechne: ${a} × ${b}` : `Berechne: ${a * 2} + ${b}`,
+          answer: String(useMul ? a * b : a * 2 + b),
+          xp: 20
+        };
+        document.getElementById('exercise-question').textContent = state.currentExercise.question;
+        document.getElementById('exercise-answer').value = '';
+        const fb = document.getElementById('exercise-feedback');
+        fb.hidden = true;
+      }
+
+      function checkExerciseAnswer() {
+        const input = document.getElementById('exercise-answer');
+        const fb = document.getElementById('exercise-feedback');
+        const given = String(input.value || '').trim().replace(',', '.');
+        const expected = String(state.currentExercise?.answer || '').trim().replace(',', '.');
+
+        if (!given) {
+          fb.className = 'form-msg error';
+          fb.textContent = 'Bitte eine Antwort eingeben.';
+          fb.hidden = false;
+          return;
+        }
+
+        if (given === expected) {
+          const reward = state.currentExercise.xp || 20;
+          if (state.currentUser) {
+            state.xp += reward;
+            state.streak = Math.max(1, state.streak);
+            if (state.activeLesson) {
+              state.completedLessons[state.activeLesson.id] = true;
+            }
+            saveAllPersistence();
+            updateUI();
+            fb.className = 'form-msg ok';
+            fb.textContent = `Richtig! +${reward} XP gespeichert.`;
+          } else {
+            fb.className = 'form-msg ok';
+            fb.textContent = 'Richtig! Im Gastmodus wird XP nicht gespeichert – bitte anmelden.';
+          }
+          fb.hidden = false;
+        } else {
+          fb.className = 'form-msg error';
+          fb.textContent = 'Nicht ganz. Versuche es noch einmal.';
+          fb.hidden = false;
+        }
+      }
+
+      // Event Delegation
+      document.addEventListener('click', event => {
+        const overlay = event.target.closest('.overlay[data-overlay="true"]');
+        if (overlay && event.target === overlay) {
+          closeOverlayElement(overlay);
+          return;
+        }
+
+        const actionEl = event.target.closest('[data-action]');
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+
+        switch (action) {
+          case 'go-home':
+            closeAllOverlays();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            break;
+          case 'close-overlay':
+            closeOverlayElement(actionEl.closest('.overlay'));
+            break;
+          case 'open-auth':
+            setAuthTab('login');
+            document.getElementById('auth-form').reset();
+            openOverlayElement(document.getElementById('auth-modal'));
+            break;
+          case 'auth-tab':
+            setAuthTab(actionEl.dataset.tab);
+            break;
+          case 'logout':
+            logoutUser();
+            break;
+          case 'open-leaderboard':
+            renderLeaderboard();
+            openOverlayElement(document.getElementById('leaderboard-modal'));
+            break;
+          case 'open-admin-studio':
+            if (!state.isAdmin) {
+              showToast('Nur für Admins verfügbar.', false);
+              return;
+            }
+            renderAdminStudio();
+            openOverlayElement(document.getElementById('admin-studio-drawer'));
+            break;
+          case 'open-lesson':
+            openLesson(actionEl.dataset.pathId, actionEl.dataset.lessonId);
+            break;
+          case 'check-answer':
+            checkExerciseAnswer();
+            break;
+          case 'next-exercise':
+            generateRandomExercise();
+            break;
+          case 'admin-add-app': {
+            if (!state.isAdmin) return;
+            const titleEl = document.getElementById('admin-app-title');
+            const descEl = document.getElementById('admin-app-desc');
+            const title = String(titleEl.value || '').trim();
+            if (!title) {
+              showToast('Bitte einen App-Titel eingeben.', false);
+              return;
+            }
+            state.customApps.push({
+              id: 'app-' + Date.now(),
+              title,
+              description: String(descEl.value || '').trim()
+            });
+            titleEl.value = '';
+            descEl.value = '';
+            saveAllPersistence();
+            updateUI();
+            showToast('Eigene App gespeichert.', true);
+            break;
+          }
+          case 'admin-grant-xp': {
+            if (!state.isAdmin) return;
+            const targetUser = String(actionEl.dataset.username || '').toLowerCase();
+            const acc = state.accounts[targetUser];
+            if (!acc) return;
+            acc.xp += 50;
+            acc.lastSeen = Date.now();
+            if (state.currentUser === targetUser) {
+              state.xp = acc.xp;
+            }
+            saveAllPersistence();
+            updateUI();
+            showToast(`+50 XP für ${targetUser} gespeichert.`, true);
+            break;
+          }
+          case 'admin-export-json': {
+            if (!state.isAdmin) return;
+            const dump = JSON.stringify({
+              accounts: state.accounts,
+              customPaths: state.customPaths,
+              customApps: state.customApps
+            }, null, 2);
+            const blob = new Blob([dump], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mathy-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON-Backup exportiert.', true);
+            break;
+          }
+          case 'admin-force-sync':
+            if (!state.isAdmin) return;
+            saveAllPersistence();
+            updateUI();
+            showToast('Dreifach-Sync ausgeführt.', true);
+            break;
+        }
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          closeAllOverlays();
+        }
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const username = document.getElementById('auth-username').value;
+        const password = document.getElementById('auth-password').value;
+        const msg = document.getElementById('auth-message');
+
+        const result = state.authMode === 'register'
+          ? registerAccount(username, password)
+          : authenticateAccount(username, password);
+
+        if (!result.ok) {
+          msg.className = 'form-msg error';
+          msg.textContent = result.error;
+          msg.hidden = false;
+          return;
+        }
+
+        applySessionAccount(result.account);
+        saveAllPersistence();
+        updateUI();
+        closeOverlayElement(document.getElementById('auth-modal'));
+        showToast(
+          state.authMode === 'register'
+            ? `Konto „${result.account.username}“ erstellt & angemeldet.`
+            : `Angemeldet als „${result.account.username}“.`,
+          true
+        );
+      });
+
+      // Boot
+      loadPersistedState();
+      saveAllPersistence();
+      updateUI();
+      initSqlPersistence();
+    })();
+  </script>
+</body>
+</html>
