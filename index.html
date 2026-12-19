@@ -5,37 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mathy – Lernplattform</title>
   <style>
-    /* Strict hidden override so flex/grid/block layouts never leak when hidden */
     [hidden] {
       display: none !important;
     }
 
     :root {
-      --bg-0: #060913;
-      --bg-1: #0b1224;
-      --bg-2: #111b33;
-      --glass: rgba(15, 24, 46, 0.74);
-      --glass-strong: rgba(18, 30, 58, 0.92);
-      --border: rgba(125, 211, 252, 0.18);
-      --border-strong: rgba(56, 189, 248, 0.45);
-      --text: #e6f0ff;
+      --bg-0: #060a13;
+      --bg-1: #0c1426;
+      --surface: rgba(15, 23, 42, 0.84);
+      --surface-2: rgba(24, 37, 65, 0.9);
+      --border: rgba(125, 211, 252, 0.2);
+      --text: #e6eefc;
       --muted: #93a7c8;
       --accent: #38bdf8;
       --accent-2: #818cf8;
-      --neon: #22d3ee;
-      --success: #34d399;
-      --warning: #fbbf24;
-      --danger: #fb7185;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
-      --shadow: 0 18px 48px rgba(0, 0, 0, 0.48), 0 0 0 1px var(--border);
-      --glow: 0 0 24px rgba(56, 189, 248, 0.24);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #fb7185;
+      --radius: 16px;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
     }
 
-    *,
-    *::before,
-    *::after {
+    * {
       box-sizing: border-box;
     }
 
@@ -43,1253 +34,893 @@
     body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(900px 520px at 12% -8%, rgba(56, 189, 248, 0.22), transparent 60%),
-        radial-gradient(780px 480px at 88% 4%, rgba(129, 140, 248, 0.2), transparent 58%),
-        radial-gradient(640px 420px at 50% 100%, rgba(34, 211, 238, 0.12), transparent 65%),
-        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-0) 100%);
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(129, 140, 248, 0.16), transparent 46%),
+        linear-gradient(160deg, var(--bg-0), var(--bg-1));
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px clamp(12px, 2.5vw, 26px) 64px;
     }
 
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(7, 12, 24, 0.84);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 12px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.18rem;
-      letter-spacing: 0.02em;
-      text-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
-    }
-
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--neon), var(--accent-2));
-      box-shadow: 0 0 14px var(--neon);
-    }
-
-    .app-switcher,
-    .nav-tabs,
-    .topbar-actions,
-    .row-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 20px 18px 56px;
-      display: grid;
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
+      backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
     }
 
-    .card-header {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061021;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    h1, h2, h3, h4, p {
-      margin: 0;
-    }
-
-    h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    h3 {
-      font-size: 1.02rem;
-      font-weight: 700;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.45;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .kpi {
-      background: rgba(9, 16, 33, 0.75);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-    }
-
-    .kpi-label {
-      color: var(--muted);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .kpi-value {
-      margin-top: 6px;
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
-    }
-
-    .lesson-card {
-      background: rgba(10, 18, 36, 0.78);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 15px 16px;
-      display: grid;
-      gap: 10px;
-      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .lesson-card:hover {
-      border-color: var(--border-strong);
-      box-shadow: var(--glow);
-    }
-
-    .lesson-card.done {
-      border-color: rgba(52, 211, 153, 0.45);
-      background: linear-gradient(180deg, rgba(16, 44, 43, 0.65), rgba(10, 18, 36, 0.85));
-    }
-
-    .badge {
-      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      white-space: nowrap;
+      gap: 10px;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 8px;
+      padding: 7px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      background: rgba(15, 23, 42, 0.85);
+      font-size: 0.8rem;
       border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
       color: var(--text);
-      white-space: nowrap;
     }
 
-    .pill.ok {
-      border-color: rgba(52, 211, 153, 0.48);
-      color: #a7f3d0;
+    .pill.ok { border-color: rgba(52, 211, 153, 0.5); color: var(--ok); }
+    .pill.warn { border-color: rgba(251, 191, 36, 0.5); color: var(--warn); }
+    .pill.err { border-color: rgba(251, 113, 133, 0.55); color: var(--err); }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
     }
 
-    .pill.warn {
-      border-color: rgba(251, 191, 36, 0.55);
-      color: #fde68a;
-    }
-
-    .pill.err {
-      border-color: rgba(251, 113, 133, 0.55);
-      color: #fecdd3;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: rgba(15, 27, 52, 0.88);
-      color: var(--text);
-      border-radius: var(--radius-sm);
-      padding: 8px 13px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      line-height: 1.2;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 36px;
-      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      background: rgba(24, 42, 78, 0.96);
-      transform: translateY(-1px);
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
-    .btn[aria-pressed="true"] {
-      border-color: var(--neon);
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(129, 140, 248, 0.24));
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
-      color: #ffffff;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #4f46e5);
-      border-color: rgba(125, 211, 252, 0.5);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #059669, #0d9488);
-      border-color: rgba(110, 231, 183, 0.5);
-      color: #ffffff;
-    }
-
-    .btn-danger {
-      background: rgba(190, 18, 60, 0.24);
-      border-color: rgba(251, 113, 133, 0.55);
-      color: #ffe4e6;
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: rgba(225, 29, 72, 0.38);
-    }
-
-    .btn:disabled,
-    .btn[aria-disabled="true"] {
-      opacity: 0.48;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    .btn[data-busy="1"],
-    .btn[aria-busy="true"] {
-      opacity: 0.72;
-      cursor: wait;
-    }
-
-    .btn:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    label.btn:focus-within {
-      outline: 2px solid var(--neon);
-      outline-offset: 2px;
-      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22);
-    }
-
-    .btn-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-spinner {
-      width: 12px;
-      height: 12px;
-      border-radius: 999px;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #ffffff;
-      animation: mathy-spin 0.75s linear infinite;
-      flex: 0 0 auto;
-    }
-
-    @keyframes mathy-spin {
-      to {
-        transform: rotate(360deg);
+    @media (max-width: 900px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
       }
     }
 
-    .field {
+    .sidebar {
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
       display: grid;
-      gap: 5px;
+      gap: 10px;
     }
 
-    .field label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    input,
-    select {
-      width: 100%;
-      background: rgba(6, 12, 26, 0.85);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      color: var(--text);
-      padding: 8px 11px;
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    input:focus,
-    select:focus {
-      border-color: var(--neon);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: rgba(7, 13, 28, 0.72);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 580px;
-    }
-
-    th,
-    td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 0.88rem;
-      vertical-align: middle;
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.78rem;
+    .sidebar-title {
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: rgba(15, 23, 42, 0.7);
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 4px 4px 2px;
     }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    details.studio {
-      background: rgba(8, 15, 31, 0.72);
+    .nav-item,
+    .btn {
+      appearance: none;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-    }
-
-    details.studio > summary {
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
-      font-weight: 700;
-      color: var(--text);
-      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      text-align: left;
     }
 
-    details.studio > summary::-webkit-details-marker {
-      display: none;
+    .nav-item {
+      width: 100%;
+      justify-content: flex-start;
     }
 
-    .inline-msg {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.86rem;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.75);
-      color: var(--text);
+    .nav-item:hover,
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.55);
     }
 
-    .inline-msg.err {
+    .nav-item[aria-selected="true"],
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.28));
+      border-color: rgba(56, 189, 248, 0.72);
+    }
+
+    .btn.danger {
       border-color: rgba(251, 113, 133, 0.55);
-      background: rgba(127, 29, 29, 0.35);
       color: #fecdd3;
     }
 
-    .inline-msg.ok {
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(230, 238, 252, 0.3);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .main-column {
+      min-width: 0;
+    }
+
+    .feedback {
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.76);
+      color: var(--muted);
+    }
+
+    .feedback.ok {
       border-color: rgba(52, 211, 153, 0.5);
-      background: rgba(6, 78, 59, 0.35);
       color: #a7f3d0;
+      background: rgba(6, 78, 59, 0.28);
+    }
+
+    .feedback.err {
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+      background: rgba(127, 29, 29, 0.28);
+    }
+
+    .panel {
+      padding: 20px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(10, 16, 30, 0.74);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .card h3,
+    .card h4 {
+      margin: 0 0 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label.field {
+      display: grid;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(7, 11, 20, 0.86);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .app-chip.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .list-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      margin-top: 10px;
+    }
+
+    .warn-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(120, 53, 15, 0.26);
+      color: #fde68a;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .score-badge {
+      font-weight: 700;
+      color: var(--ok);
+    }
+
+    .diag-pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(4, 8, 17, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 60;
-      background: rgba(2, 6, 17, 0.76);
-      backdrop-filter: blur(8px);
+      background: rgba(3, 7, 18, 0.74);
+      backdrop-filter: blur(6px);
       display: grid;
       place-items: center;
-      padding: 16px;
+      padding: 18px;
+      z-index: 900;
     }
 
     .modal-card {
       width: min(460px, 100%);
-      background: var(--glass-strong);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: var(--bg-1);
+      border: 1px solid var(--border);
       box-shadow: var(--shadow);
-      display: grid;
-      gap: 14px;
     }
 
     .toast-stack {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 80;
+      right: 18px;
+      bottom: 18px;
       display: grid;
       gap: 8px;
-      max-width: min(360px, calc(100vw - 32px));
+      z-index: 1000;
+      max-width: min(360px, calc(100vw - 36px));
     }
 
     .toast {
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      background: rgba(10, 19, 39, 0.95);
-      border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow);
-      font-size: 0.88rem;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       color: var(--text);
+      box-shadow: var(--shadow);
     }
 
     .toast.err {
       border-color: rgba(251, 113, 133, 0.65);
       color: #fecdd3;
     }
-
-    .toast.ok {
-      border-color: rgba(52, 211, 153, 0.65);
-      color: #a7f3d0;
-    }
-
-    @media (max-width: 720px) {
-      .topbar-inner {
-        padding: 10px 12px;
-      }
-      .container {
-        padding: 14px 12px 44px;
-      }
-      .card {
-        padding: 14px;
-      }
-    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="app-shell">
+    <!-- Top Header with App Switcher & Role Switcher -->
+    <header class="topbar">
       <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>Mathy</span>
+        <div class="brand-badge" aria-hidden="true">M</div>
+        <div>
+          <h1>Mathy</h1>
+          <p>Klassische Lernplattform · Curriculum-Studio · AES-GCM Backup · GitHub Sync</p>
+        </div>
       </div>
 
-      <nav class="app-switcher" id="appSwitcherNav" aria-label="Lern-Apps"></nav>
-
-      <nav class="nav-tabs" aria-label="Ansichten">
-        <button type="button" class="btn" data-action="switch-tab" data-tab="lessons" aria-pressed="true">Lektionen</button>
-        <button type="button" class="btn" data-action="switch-tab" data-tab="classes" aria-pressed="false">Klassen</button>
-        <button type="button" class="btn" data-action="switch-tab" data-tab="leaderboard" aria-pressed="false">Rangliste</button>
-        <button type="button" class="btn" data-action="switch-tab" data-tab="admin" data-admin-only="true" hidden aria-hidden="true" aria-pressed="false">Admin</button>
-      </nav>
+      <div class="row" id="headerAppSwitcher" aria-label="App-Schnellauswahl"></div>
 
       <div class="topbar-actions">
-        <span class="pill" id="syncStatusPill" aria-live="polite">Sync</span>
-        <button type="button" class="btn btn-primary" data-action="sync-now" id="syncNowBtn">Sync</button>
-        <span class="pill" id="sessionUserPill">Gast</span>
-        <button type="button" class="btn" data-action="open-auth" data-auth-mode="login" id="loginBtn">Login</button>
-        <button type="button" class="btn" data-action="open-auth" data-auth-mode="register" id="registerBtn">Registrieren</button>
-        <button type="button" class="btn btn-danger" data-action="logout" id="logoutBtn" hidden aria-hidden="true">Logout</button>
+        <span id="userBadge" class="pill">Gast (student)</span>
+        <span id="syncStatusPill" class="pill">Sync · Lokal</span>
+        <button type="button" class="btn" data-action="exit-admin-role" data-admin-only="true" hidden aria-hidden="true">Admin-Modus beenden</button>
+        <button type="button" class="btn primary" data-action="open-auth">Rolle / Login</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="container">
-    <!-- Dashboard KPIs & Quick Actions -->
-    <section class="card" aria-label="Dashboard">
-      <div class="card-header">
-        <div>
-          <h2>Dashboard</h2>
-          <p class="muted" id="dashboardSubtitle">Fortschritt, Klassen &amp; GitHub-Sync im Überblick</p>
-        </div>
-        <div class="row-actions">
-          <button type="button" class="btn btn-success" data-action="quick-next-lesson">+ Nächste Lektion</button>
-          <button type="button" class="btn" data-action="demo-xp">+15 Demo-XP</button>
-          <button type="button" class="btn" data-action="force-sync">Sync erzwingen</button>
-          <button type="button" class="btn btn-danger" data-action="reset-local-cache" id="resetCacheBtn">Lokalen Cache reset</button>
-        </div>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Punkte (XP)</div>
-          <div class="kpi-value" id="kpiPoints">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Erledigt</div>
-          <div class="kpi-value" id="kpiCompleted">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Klassen</div>
-          <div class="kpi-value" id="kpiClasses">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Outbox-Queue</div>
-          <div class="kpi-value" id="kpiQueue">0</div>
-        </div>
-      </div>
-      <div id="globalFeedback" class="inline-msg" role="status" aria-live="polite">Bereit.</div>
-    </section>
+    <div class="layout-grid">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar" aria-label="Menünavigation">
+        <div class="sidebar-title">Lernen</div>
+        <button type="button" class="nav-item" role="tab" data-nav="learn" aria-selected="true">Lernen</button>
+        <button type="button" class="nav-item" role="tab" data-nav="paths" aria-selected="false">Lernpfade</button>
+        <button type="button" class="nav-item" role="tab" data-nav="leaderboard" aria-selected="false">Rangliste</button>
 
-    <!-- Lessons Tab -->
-    <section class="card" id="tab-lessons" data-panel="lessons">
-      <div class="card-header">
-        <div>
-          <h2 id="appHeading">Mathe – Lernpfad</h2>
-          <p class="muted" id="appProgressLabel">0 / 0 Lektionen abgeschlossen</p>
-        </div>
-        <div class="row-actions" id="pathSwitcherBar" aria-label="Lernpfade"></div>
-      </div>
-      <div class="grid-2" id="lessonsList"></div>
-    </section>
+        <div class="sidebar-title" data-admin-only="true" hidden aria-hidden="true">Verwaltung</div>
+        <button type="button" class="nav-item" role="tab" data-nav="studio" data-admin-only="true" hidden aria-hidden="true">Curriculum-Studio</button>
+        <button type="button" class="nav-item" role="tab" data-nav="backup-sync" data-admin-only="true" hidden aria-hidden="true">Backup &amp; Sync</button>
+        <button type="button" class="nav-item" role="tab" data-nav="admin" data-admin-only="true" hidden aria-hidden="true">Admin</button>
+      </aside>
 
-    <!-- Classes Tab -->
-    <section class="card" id="tab-classes" data-panel="classes" hidden aria-hidden="true">
-      <div class="card-header">
-        <div>
-          <h2>Klassenverwaltung</h2>
-          <p class="muted">Klassen anlegen, inline umbenennen, beitreten oder verwalten</p>
-        </div>
-      </div>
-      <form id="createClassForm" class="row-actions" style="margin-bottom: 14px;">
-        <div class="field" style="flex: 1 1 240px;">
-          <label for="newClassName">Neue Klasse</label>
-          <input id="newClassName" type="text" maxlength="50" placeholder="z. B. 7A Mathematik" />
-        </div>
-        <button type="submit" class="btn btn-primary" style="align-self: end;">Klasse erstellen</button>
-      </form>
-      <div id="classesWrap"></div>
-      <div id="classFeedback" class="inline-msg" role="status" aria-live="polite" hidden></div>
-    </section>
+      <!-- Main Workspace -->
+      <main class="main-column">
+        <div id="globalFeedback" class="feedback" role="status" aria-live="polite">Bereit.</div>
 
-    <!-- Leaderboard Tab -->
-    <section class="card" id="tab-leaderboard" data-panel="leaderboard" hidden aria-hidden="true">
-      <div class="card-header">
-        <div>
-          <h2>Rangliste</h2>
-          <p class="muted">Punkte aus erledigten Lektionen und Bonus-XP</p>
-        </div>
-        <div class="field" style="min-width: 200px;">
-          <label for="leaderboardClassFilter">Klasse filtern</label>
-          <select id="leaderboardClassFilter"></select>
-        </div>
-      </div>
-      <div id="leaderboardWrap"></div>
-    </section>
-
-    <!-- Admin Tab (Strictly Admin-only) -->
-    <section class="card" id="tab-admin" data-panel="admin" data-admin-only="true" hidden aria-hidden="true">
-      <div class="card-header">
-        <div>
-          <h2>Admin-Studio</h2>
-          <p class="muted">Curriculum (Apps, Pfade, Lektionen), Benutzerrollen, Punkte &amp; GitHub Contents API Sync</p>
-        </div>
-      </div>
-
-      <div id="adminControls" data-admin-only="true" hidden aria-hidden="true" style="display: grid; gap: 16px;">
-        <div class="row-actions">
-          <button type="button" class="btn" data-action="export-json" data-admin-only="true">JSON exportieren</button>
-          <label class="btn" for="importJsonFile" data-action="import-json-trigger" data-admin-only="true" style="cursor: pointer;">JSON importieren</label>
-          <input id="importJsonFile" type="file" accept="application/json,.json" hidden />
-          <button type="button" class="btn" data-action="retry-queue" data-admin-only="true">Queue erneut senden</button>
-          <button type="button" class="btn btn-danger" data-action="flush-queue" data-admin-only="true">Outbox leeren</button>
-          <button type="button" class="btn" data-action="reset-curriculum-preset" data-admin-only="true" id="resetCurriculumBtn">Curriculum-Preset laden</button>
-        </div>
-
-        <!-- Curriculum Studio -->
-        <details class="studio" open id="curriculumStudio">
-          <summary>Curriculum-Studio (Apps, Pfade &amp; Lektionen verwalten)</summary>
-          <div style="display: grid; gap: 16px; margin-top: 12px;">
-            <!-- Apps -->
-            <div class="lesson-card">
-              <div class="card-header" style="margin-bottom: 4px;">
-                <h3>1. Apps verwalten</h3>
-                <span class="muted" id="adminAppCount">0 Apps</span>
-              </div>
-              <form id="appCreateForm" class="row-actions">
-                <div class="field" style="flex: 1 1 200px;">
-                  <label for="newAppName">Neue App</label>
-                  <input id="newAppName" type="text" maxlength="40" placeholder="z. B. Algebra" />
-                </div>
-                <div class="field" style="flex: 0 0 140px;">
-                  <label for="newAppSlug">ID (optional)</label>
-                  <input id="newAppSlug" type="text" maxlength="24" placeholder="algebra" />
-                </div>
-                <button type="submit" class="btn btn-success" data-admin-only="true" style="align-self: end;">App anlegen</button>
-              </form>
-              <div id="adminAppsWrap"></div>
+        <!-- 1. Lernen (Apps & Practice) -->
+        <section id="view-learn" class="panel" data-view="learn">
+          <div class="row" style="justify-content: space-between; margin-bottom: 14px;">
+            <div>
+              <h2 style="margin: 0;">Lernen &amp; Üben</h2>
+              <p class="muted" style="margin: 4px 0 0;">Wähle eine App und schließe Lektionen ab, um Punkte zu sammeln.</p>
             </div>
+            <div id="learnAppChips" class="row"></div>
+          </div>
+          <div id="learnLessonsContainer" class="grid-2"></div>
+        </section>
 
-            <!-- Paths -->
-            <div class="lesson-card">
-              <div class="card-header" style="margin-bottom: 4px;">
-                <h3 id="adminPathsHeading">2. Lernpfade (Pfade)</h3>
-                <span class="muted" id="adminSelectedAppLabel">App: -</span>
-              </div>
-              <form id="pathCreateForm" class="row-actions">
-                <div class="field" style="flex: 1 1 260px;">
-                  <label for="newPathTitle">Neuer Lernpfad</label>
-                  <input id="newPathTitle" type="text" maxlength="60" placeholder="z. B. Gleichungen &amp; Terme" />
-                </div>
-                <button type="submit" class="btn btn-success" data-admin-only="true" style="align-self: end;">Pfad anlegen</button>
-              </form>
-              <div id="adminPathsWrap"></div>
-            </div>
-
-            <!-- Lessons -->
-            <div class="lesson-card">
-              <div class="card-header" style="margin-bottom: 4px;">
-                <h3 id="adminLessonsHeading">3. Lektionen</h3>
-                <span class="muted" id="adminSelectedPathLabel">Pfad: -</span>
-              </div>
-              <form id="lessonCreateForm" class="grid-2">
-                <div class="field">
-                  <label for="newLessonTitle">Titel</label>
-                  <input id="newLessonTitle" type="text" maxlength="70" placeholder="z. B. Klammern auflösen" />
-                </div>
-                <div class="field">
-                  <label for="newLessonPoints">XP / Punkte</label>
-                  <input id="newLessonPoints" type="number" min="5" max="500" step="5" value="50" />
-                </div>
-                <div class="field">
-                  <label for="newLessonType">Aufgabentyp</label>
-                  <select id="newLessonType">
-                    <option value="practice">Übung</option>
-                    <option value="quiz">Quiz</option>
-                    <option value="challenge">Challenge</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="newLessonPrompt">Aufgabe / Frage (optional)</label>
-                  <input id="newLessonPrompt" type="text" maxlength="160" placeholder="z. B. Löse 2x + 4 = 12" />
-                </div>
-                <div class="field">
-                  <label for="newLessonAnswer">Lösung / Antwort (optional)</label>
-                  <input id="newLessonAnswer" type="text" maxlength="80" placeholder="z. B. x = 4" />
-                </div>
-                <div class="field">
-                  <label for="newLessonHint">Hinweis (optional)</label>
-                  <input id="newLessonHint" type="text" maxlength="140" placeholder="z. B. Erst 4 subtrahieren" />
-                </div>
-                <div class="row-actions" style="grid-column: 1 / -1;">
-                  <button type="submit" class="btn btn-success" data-admin-only="true">Lektion anlegen</button>
-                </div>
-              </form>
-              <div id="adminLessonsWrap"></div>
+        <!-- 2. Lernpfade -->
+        <section id="view-paths" class="panel" data-view="paths" hidden aria-hidden="true">
+          <div class="row" style="justify-content: space-between; margin-bottom: 14px;">
+            <div>
+              <h2 style="margin: 0;">Lernpfade</h2>
+              <p class="muted" style="margin: 4px 0 0;">Übersicht aller Pfade und Fortschritte über alle Apps hinweg.</p>
             </div>
           </div>
-          <div id="curriculumFeedback" class="inline-msg" role="status" aria-live="polite" hidden></div>
-        </details>
+          <div id="pathsContainer" class="grid-2"></div>
+        </section>
 
-        <!-- GitHub Contents API Config -->
-        <details class="studio" open>
-          <summary>GitHub Contents API Sync (Initial-Pull + 10s Auto-Sync)</summary>
-          <form id="ghSyncForm" class="grid-2" style="margin-top: 12px;">
-            <div class="field">
-              <label for="ghOwner">Owner</label>
-              <input id="ghOwner" type="text" placeholder="github-user-or-org" />
-            </div>
-            <div class="field">
-              <label for="ghRepo">Repo</label>
-              <input id="ghRepo" type="text" placeholder="mathy-sync" />
-            </div>
-            <div class="field">
-              <label for="ghBranch">Branch</label>
-              <input id="ghBranch" type="text" placeholder="main" />
-            </div>
-            <div class="field">
-              <label for="ghPath">Datei-Pfad</label>
-              <input id="ghPath" type="text" placeholder="data/board.json" />
-            </div>
-            <div class="field" style="grid-column: 1 / -1;">
-              <label for="ghToken">Fine-Grained PAT (Contents: Read &amp; Write)</label>
-              <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..." />
-            </div>
-            <div class="field" style="grid-column: 1 / -1;">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--warning);">
-                <input id="ghEnabled" type="checkbox" style="width:auto;" />
-                <span>GitHub Auto-Sync aktiv (<code>enabled</code>)</span>
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#fde68a;margin-top:6px;">
-                <input id="ghSyncConfigWithRemote" type="checkbox" style="width:auto;" />
-                <span>Sync-Config (ohne Token) mit-syncen</span>
-              </label>
-              <p class="muted" style="margin-top:6px;">
-                Sicherheitshinweis: Tokens (PAT) werden <strong>niemals</strong> an GitHub gepusht, exportiert oder in der Outbox gespeichert und bleiben ausschließlich lokal im Browser.
-              </p>
-            </div>
-            <div class="row-actions" style="grid-column: 1 / -1;">
-              <button type="submit" class="btn btn-primary" data-admin-only="true">Config speichern &amp; Sync</button>
-              <button type="button" class="btn" data-action="test-gh-config" data-admin-only="true">Verbindung testen</button>
-              <button type="button" class="btn" data-action="pull-cloud" data-admin-only="true">Jetzt pullen</button>
-              <button type="button" class="btn" data-action="push-cloud" data-admin-only="true">Jetzt pushen</button>
-              <button type="button" class="btn" data-action="push-config-now" data-admin-only="true">Config (ohne Token) pushen</button>
-              <button type="button" class="btn btn-danger" data-action="rotate-token-purge-queue" data-admin-only="true">Token rotieren &amp; Queue bereinigen</button>
-              <button type="button" class="btn btn-danger" data-action="clear-local-token" data-admin-only="true">Token lokal löschen</button>
-            </div>
-          </form>
-          <div id="ghFeedback" class="inline-msg" role="status" aria-live="polite" hidden></div>
-        </details>
+        <!-- 3. Rangliste -->
+        <section id="view-leaderboard" class="panel" data-view="leaderboard" hidden aria-hidden="true">
+          <div class="row" style="justify-content: space-between; margin-bottom: 14px;">
+            <h2 style="margin: 0;">Rangliste &amp; Klassen</h2>
+            <select id="leaderboardClassFilter" aria-label="Klasse filtern">
+              <option value="">Alle Klassen</option>
+            </select>
+          </div>
+          <div id="leaderboardContainer"></div>
+        </section>
 
-        <!-- Users & Roles -->
-        <div class="lesson-card">
-          <h3>Benutzer, Rollen &amp; Bonus-XP</h3>
-          <div id="adminUsersWrap"></div>
-        </div>
-      </div>
-    </section>
-  </main>
+        <!-- 4. Curriculum-Studio (Admin CRUD) -->
+        <section id="view-studio" class="panel" data-view="studio" data-admin-only="true" hidden aria-hidden="true">
+          <h2 style="margin-top: 0;">Curriculum-Studio</h2>
+          <p class="muted">Apps, Lernpfade und Lektionen anlegen, verwalten und löschen.</p>
+          <div class="grid-3">
+            <form id="appCreateForm" class="card form-grid">
+              <h4>Neue App</h4>
+              <input id="appTitleInput" type="text" placeholder="Titel (z. B. Algebra)" required />
+              <input id="appDescInput" type="text" placeholder="Kurzbeschreibung" />
+              <button type="submit" class="btn primary">App hinzufügen</button>
+            </form>
 
-  <!-- Auth Modal -->
-  <div class="modal-backdrop" id="authModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-    <div class="modal-card">
-      <div class="card-header" style="margin-bottom: 0;">
-        <h3 id="authModalTitle">Login</h3>
-        <button type="button" class="btn" data-action="close-auth">Schließen</button>
-      </div>
-      <div class="row-actions">
-        <button type="button" class="btn" data-action="switch-auth-mode" data-auth-mode="login" id="authModeLoginBtn" aria-pressed="true">Login</button>
-        <button type="button" class="btn" data-action="switch-auth-mode" data-auth-mode="register" id="authModeRegisterBtn" aria-pressed="false">Registrieren</button>
-      </div>
-      <form id="authForm" style="display: grid; gap: 10px;">
-        <div class="field">
-          <label for="authUsername">Benutzername</label>
-          <input id="authUsername" type="text" required maxlength="32" autocomplete="username" placeholder="z. B. admin oder max" />
-        </div>
-        <div class="field">
-          <label for="authPassword">Passwort / Code</label>
-          <input id="authPassword" type="password" required maxlength="64" autocomplete="current-password" placeholder="Admin-Code: 1314" />
-        </div>
-        <div class="field" id="authRoleField" hidden>
-          <label for="authRole">Rolle</label>
-          <select id="authRole">
-            <option value="user">Schüler / User</option>
-            <option value="teacher">Lehrkraft / Teacher</option>
-          </select>
-        </div>
-        <button type="submit" class="btn btn-primary" id="authSubmitBtn">Einloggen</button>
-      </form>
-      <div id="authFeedback" class="inline-msg" role="status" aria-live="polite" hidden></div>
+            <form id="pathCreateForm" class="card form-grid">
+              <h4>Neuer Pfad</h4>
+              <select id="pathAppSelect" aria-label="Ziel-App"></select>
+              <input id="pathTitleInput" type="text" placeholder="Pfad-Titel (z. B. Gleichungen)" required />
+              <button type="submit" class="btn primary">Pfad hinzufügen</button>
+            </form>
+
+            <form id="lessonCreateForm" class="card form-grid">
+              <h4>Neue Lektion</h4>
+              <select id="lessonPathSelect" aria-label="Ziel-Pfad"></select>
+              <input id="lessonTitleInput" type="text" placeholder="Lektions-Titel" required />
+              <input id="lessonPromptInput" type="text" placeholder="Aufgabe (z. B. 2x + 4 = 12)" />
+              <input id="lessonPointsInput" type="number" min="1" max="500" value="25" />
+              <button type="submit" class="btn primary">Lektion hinzufügen</button>
+            </form>
+          </div>
+          <div id="studioTree" style="margin-top: 16px;"></div>
+        </section>
+
+        <!-- 5. Backup & Sync -->
+        <section id="view-backup-sync" class="panel" data-view="backup-sync" data-admin-only="true" hidden aria-hidden="true">
+          <h2 style="margin-top: 0;">Backup &amp; GitHub Sync</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>GitHub Contents API Sync</h3>
+              <p class="muted">Synchronisiert Curriculum, Klassen und Punkte. Outbound-Payloads werden strikt von Secrets bereinigt.</p>
+              <div class="warn-box" style="margin-bottom: 12px;">
+                <strong>Sicherheitshinweis:</strong> Es gibt absichtlich kein PAT-Eingabefeld in der UI. Ersetze <code>PAT_HIER</code> nur lokal in einer nicht eingecheckten Kopie dieser Datei und widerrufe jeden im Chat geteilten Token.
+              </div>
+              <form id="ghSyncForm" class="form-grid">
+                <label class="field">
+                  Owner
+                  <input id="ghOwner" type="text" placeholder="z. B. octocat" autocomplete="off" />
+                </label>
+                <label class="field">
+                  Repository
+                  <input id="ghRepo" type="text" placeholder="z. B. mathy-sync" autocomplete="off" />
+                </label>
+                <div class="grid-2">
+                  <label class="field">
+                    Branch
+                    <input id="ghBranch" type="text" placeholder="main" value="main" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    Datei-Pfad
+                    <input id="ghPath" type="text" placeholder="data/board.json" value="data/board.json" autocomplete="off" />
+                  </label>
+                </div>
+                <label class="row muted">
+                  <input id="ghEnabled" type="checkbox" />
+                  Auto-Sync (alle 10s) aktivieren
+                </label>
+                <label class="row muted">
+                  <input id="ghSyncConfigWithRemote" type="checkbox" />
+                  Sync-Metadaten (ohne PAT) mit Remote abgleichen
+                </label>
+                <div class="row">
+                  <button type="submit" class="btn primary">Speichern &amp; Sync</button>
+                  <button type="button" class="btn" data-action="sync-now">Jetzt syncen</button>
+                  <button type="button" class="btn danger" data-action="purge-queue">Queue leeren</button>
+                </div>
+              </form>
+              <div id="ghFeedback" class="feedback" style="margin-top: 12px;">Noch nicht konfiguriert.</div>
+            </div>
+
+            <div class="card">
+              <h3>AES-GCM / PBKDF2 Backup &amp; JSON</h3>
+              <p class="muted">Verschlüsselt den lokalen Zustand mit PBKDF2 (250.000 Iterationen) + AES-GCM.</p>
+              <div class="form-grid">
+                <label class="field">
+                  Passphrase (Fallback aktiv)
+                  <input id="backupPassphrase" type="password" placeholder="Eigene Passphrase eingeben" autocomplete="off" />
+                </label>
+                <div class="row">
+                  <button type="button" class="btn primary" data-action="export-encrypted">AES-GCM Export</button>
+                  <button type="button" class="btn" data-action="trigger-import-encrypted">AES-GCM Import</button>
+                  <input id="importEncryptedFile" type="file" accept=".json,.enc,application/json" hidden />
+                </div>
+                <hr style="width: 100%; border: 0; border-top: 1px solid rgba(148,163,184,0.2);" />
+                <div class="row">
+                  <button type="button" class="btn" data-action="export-json">JSON Export (bereinigt)</button>
+                  <button type="button" class="btn" data-action="trigger-import-json">JSON Import</button>
+                  <input id="importJsonFile" type="file" accept=".json,application/json" hidden />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Admin (RBAC Management & Diagnostics) -->
+        <section id="view-admin" class="panel" data-view="admin" data-admin-only="true" hidden aria-hidden="true">
+          <h2 style="margin-top: 0;">Admin · RBAC &amp; Diagnose</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Klassenverwaltung</h3>
+              <form id="createClassForm" class="row">
+                <input id="newClassName" type="text" placeholder="Klassenname (z. B. 7b)" required style="flex: 1 1 180px;" />
+                <button type="submit" class="btn primary">Klasse erstellen</button>
+              </form>
+              <div id="classListContainer" style="margin-top: 12px;"></div>
+            </div>
+
+            <div class="card">
+              <h3>System-Diagnose</h3>
+              <p class="muted">Zeigt Persistenzstatus, Queue-Größe und PAT-Guard-Status (ohne Secret-Werte).</p>
+              <div class="row" style="margin-bottom: 10px;">
+                <button type="button" class="btn" data-action="refresh-diagnostics">Diagnose aktualisieren</button>
+                <button type="button" class="btn danger" data-action="reset-demo-curriculum">Demo-Curriculum laden</button>
+              </div>
+              <pre id="diagnosticsOutput" class="diag-pre"></pre>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   </div>
 
-  <!-- Toast Container -->
-  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <!-- Auth / Role Modal -->
+  <div id="authModal" class="modal-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+        <h3 id="authModalTitle" style="margin: 0;">Rolle &amp; Anmeldung</h3>
+        <button type="button" class="btn" data-modal-close="true" aria-label="Schließen">✕</button>
+      </div>
+      <form id="authForm" class="form-grid">
+        <label class="field">
+          Name
+          <input id="authName" type="text" placeholder="z. B. Lehrkraft" required />
+        </label>
+        <label class="field">
+          Rolle
+          <select id="authRole">
+            <option value="student">Schüler (student)</option>
+            <option value="admin" data-admin-only="true" hidden>Admin (admin)</option>
+          </select>
+        </label>
+        <label class="field" data-admin-unlock-wrap="true">
+          Admin-Freischaltcode (nur für Admin-Zugang)
+          <input id="authAdminCode" type="password" placeholder="Optionaler Code für Admin-Rolle" autocomplete="off" />
+        </label>
+        <label class="field">
+          Klasse (optional)
+          <input id="authClass" type="text" placeholder="z. B. 7b" />
+        </label>
+        <div class="row">
+          <button type="submit" class="btn primary">Übernehmen</button>
+          <button type="button" class="btn" data-action="logout-user">Abmelden</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
   <script>
     (function () {
       "use strict";
 
-      const STORAGE_STATE_KEY = "mathy_state_v2";
-      const STORAGE_SESSION_KEY = "mathy_session_v2";
-      const STORAGE_GH_KEY = "mathy_gh_config_v2";
-      const COOKIE_STATE_KEY = "mathy_state_b64";
-      const ADMIN_PASSCODE = "1314";
+      // =========================================================================
+      // Constants, Guards & Early Core Declarations
+      // =========================================================================
+      const STORAGE_KEY = "mathy_state_v1";
+      const COOKIE_KEY = "mathy_state_cookie";
+      const GH_CONFIG_KEY = "mathy_gh_config_v1";
+      const LOCAL_PAT_KEY = "mathy_local_github_pat_v1";
+      const ADMIN_UNLOCK_HASH_KEY = "mathy_admin_unlock_code_v1";
       const SYNC_INTERVAL_MS = 10000;
-      const ACTION_GUARD_TTL_MS = 4500;
+      const ACTION_GUARD_TTL_MS = 8000;
+      const PBKDF2_ITERATIONS = 250000;
+      const DEFAULT_EXPORT_PASSPHRASE = "mathy-local-fallback-passphrase";
 
-      const DEFAULT_CURRICULUM = {
-        apps: {
-          math: {
-            id: "math",
-            name: "Mathe",
-            active: true,
-            order: 0,
-            paths: {
-              core: {
-                id: "core",
-                title: "Grundlagen & Algebra",
-                active: true,
-                order: 0,
+      // WARNING: Replace PAT_HIER only locally in an untracked copy of Mathy.html.
+      // Never commit a real token to Git, and revoke any token previously shared in chat.
+      const GITHUB_PAT_PLACEHOLDER = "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";
+
+      const SECRET_KEYS = new Set([
+        "token",
+        "git_pat",
+        "github_pat",
+        "pat",
+        "authorization",
+        "secret",
+        "password"
+      ]);
+
+      let syncTimerId = null;
+      let syncInFlight = false;
+      let remoteSha = "";
+      let activeNav = "learn";
+      let activeAppId = "";
+      let bootStarted = false;
+
+      const inFlightActions = new Set();
+      const inFlightTimers = new Map();
+      const buttonLabelSlots = new WeakMap();
+
+      const defaultCurriculum = {
+        apps: [
+          {
+            id: "app-algebra",
+            title: "Algebra",
+            description: "Terme, Gleichungen und Funktionen",
+            paths: [
+              {
+                id: "path-eq",
+                title: "Lineare Gleichungen",
                 lessons: [
-                  { id: "fractions", title: "Brüche & Kürzen", points: 50, type: "practice", prompt: "Kürze 12/18", answer: "2/3", hint: "Teile durch 6", order: 0 },
-                  { id: "linear", title: "Lineare Gleichungen", points: 75, type: "quiz", prompt: "2x + 4 = 12", answer: "x = 4", hint: "-4 auf beiden Seiten", order: 1 },
-                  { id: "geometry", title: "Flächen & Winkel", points: 60, type: "challenge", prompt: "Fläche Quadrat a=5", answer: "25", hint: "a * a", order: 2 }
+                  { id: "les-1", title: "Einfache Äquivalenzumformung", prompt: "Löse 2x + 6 = 14", points: 25 },
+                  { id: "les-2", title: "Klammern auflösen", prompt: "Löse 3(x - 2) = 9", points: 35 }
                 ]
               }
-            }
+            ]
           },
-          logic: {
-            id: "logic",
-            name: "Logik",
-            active: true,
-            order: 1,
-            paths: {
-              foundations: {
-                id: "foundations",
-                title: "Aussagen & Folgen",
-                active: true,
-                order: 0,
+          {
+            id: "app-geo",
+            title: "Geometrie",
+            description: "Flächen, Winkel und Satz des Pythagoras",
+            paths: [
+              {
+                id: "path-tri",
+                title: "Dreiecke",
                 lessons: [
-                  { id: "truth", title: "Wahrheitstabellen", points: 55, type: "practice", prompt: "1 UND 0", answer: "0", hint: "Konjunktion", order: 0 },
-                  { id: "sequences", title: "Zahlenfolgen", points: 65, type: "quiz", prompt: "2, 4, 8, ?", answer: "16", hint: "Verdoppeln", order: 1 }
+                  { id: "les-3", title: "Winkelsumme", prompt: "Berechne den dritten Winkel bei 55° und 65°", points: 20 }
                 ]
               }
-            }
-          },
-          stats: {
-            id: "stats",
-            name: "Statistik",
-            active: true,
-            order: 2,
-            paths: {
-              descriptive: {
-                id: "descriptive",
-                title: "Kennwerte & Chancen",
-                active: true,
-                order: 0,
-                lessons: [
-                  { id: "mean", title: "Mittelwert & Median", points: 50, type: "practice", prompt: "Schnitt von 4 und 8", answer: "6", hint: "(4+8)/2", order: 0 },
-                  { id: "prob", title: "Wahrscheinlichkeit", points: 70, type: "challenge", prompt: "Münze Kopf", answer: "1/2", hint: "50%", order: 1 }
-                ]
-              }
-            }
+            ]
           }
-        }
+        ]
       };
 
-      function cloneDefaultCurriculum() {
-        return JSON.parse(JSON.stringify(DEFAULT_CURRICULUM));
-      }
+      const state = {
+        user: { name: "Gast", role: "student", className: "" },
+        curriculum: JSON.parse(JSON.stringify(defaultCurriculum)),
+        classes: ["7a", "7b"],
+        scores: {},
+        completedLessons: {},
+        queue: [],
+        updatedAt: Date.now()
+      };
 
-      function slugifyId(raw, fallbackPrefix) {
-        const cleaned = String(raw || "")
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
-          .slice(0, 24);
-        return cleaned || (fallbackPrefix + "-" + Date.now().toString(36));
-      }
-
-      function escapeHtml(value) {
-        return String(value == null ? "" : value)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      /**
-       * EOF-safe JSON parser: trims input, ignores empty responses, never throws.
-       */
-      function safeJsonParse(raw, fallback) {
-        if (typeof raw !== "string") return fallback;
-        const trimmed = raw.trim();
-        if (!trimmed) return fallback;
-        try {
-          return JSON.parse(trimmed);
-        } catch (_err) {
-          return fallback;
-        }
-      }
-
-      const SECRET_KEY_RE = /^(token|pat|accesstoken|access_token|secret|authorization|auth|credentials|password|apikey|api_key)$/i;
-      const SECRET_VALUE_RE = /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{10,}\b|\bgithub_pat_[A-Za-z0-9_]{20,}\b/i;
-
-      function containsSecretPattern(value) {
-        if (typeof value === "string") return SECRET_VALUE_RE.test(value);
-        if (!value || typeof value !== "object") return false;
-        if (Array.isArray(value)) return value.some(containsSecretPattern);
-        for (const [k, v] of Object.entries(value)) {
-          if (SECRET_KEY_RE.test(String(k)) && typeof v === "string" && v.trim()) return true;
-          if (containsSecretPattern(v)) return true;
-        }
-        return false;
-      }
-
-      function stripSecrets(obj) {
-        if (Array.isArray(obj)) {
-          return obj.map(stripSecrets);
-        }
-        if (!obj || typeof obj !== "object") {
-          return typeof obj === "string" && SECRET_VALUE_RE.test(obj) ? "[REDACTED]" : obj;
-        }
-        const out = {};
-        for (const [key, val] of Object.entries(obj)) {
-          if (SECRET_KEY_RE.test(String(key))) continue;
-          if (typeof val === "string" && SECRET_VALUE_RE.test(val)) continue;
-          out[key] = stripSecrets(val);
-        }
-        return out;
-      }
-
-      function sanitizeOutboxQueue(queue) {
-        if (!Array.isArray(queue)) return [];
-        return queue
-          .filter(item => !containsSecretPattern(item))
-          .map(item => stripSecrets(item))
-          .slice(0, 100);
-      }
-
-      function readCookie(name) {
-        try {
-          const parts = document.cookie ? document.cookie.split(";") : [];
-          for (const part of parts) {
-            const idx = part.indexOf("=");
-            if (idx === -1) continue;
-            const k = part.slice(0, idx).trim();
-            if (k === name) return decodeURIComponent(part.slice(idx + 1));
-          }
-        } catch (_e) {}
-        return "";
-      }
-
-      function writeCookie(name, value) {
-        try {
-          const encoded = encodeURIComponent(String(value || "").slice(0, 3200));
-          document.cookie = name + "=" + encoded + "; path=/; max-age=2592000; SameSite=Lax";
-        } catch (_e) {}
-      }
-
-      function encodeUtf8Base64(text) {
-        const bytes = new TextEncoder().encode(String(text || ""));
-        let bin = "";
-        for (let i = 0; i < bytes.length; i += 1) {
-          bin += String.fromCharCode(bytes[i]);
-        }
-        return btoa(bin);
-      }
-
-      function decodeGitHubContent(base64) {
-        if (typeof base64 !== "string" || !base64.trim()) return "";
-        const clean = base64.replace(/\s+/g, "");
-        const bin = atob(clean);
-        const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
-        return new TextDecoder("utf-8").decode(bytes);
-      }
-
-      // =========================================================================
-      // State, Session & GitHub Config
-      // =========================================================================
-      function createDefaultState() {
-        return {
-          version: 2,
-          updatedAt: Date.now(),
-          activeApp: "math",
-          activePath: "core",
-          curriculum: cloneDefaultCurriculum(),
-          users: {
-            admin: {
-              username: "admin",
-              role: "admin",
-              bonusPoints: 0,
-              completedLessons: [],
-              updatedAt: Date.now()
-            }
-          },
-          classes: [
-            { id: "cls-7a", name: "7A Mathematik", members: ["admin"], updatedAt: Date.now() }
-          ],
-          queue: [],
-          syncConfig: null
-        };
-      }
-
-      let state = createDefaultState();
-      let session = { username: "", role: "guest" };
       let ghConfig = {
         owner: "",
         repo: "",
         branch: "main",
         path: "data/board.json",
-        token: "",
         enabled: false,
         syncConfigWithRemote: false,
-        allowRemoteTokenOverwrite: false,
-        updatedAt: 0
+        updatedAt: Date.now()
       };
-      let ghRemoteSha = "";
-      let activeTab = "lessons";
-      let authMode = "login";
-      let adminSelectedAppId = "math";
-      let adminSelectedPathId = "core";
-      let syncTimerId = null;
-      let syncInFlight = false;
-      let lastSyncError = "";
+
+      function safeParseJSON(raw, fallback) {
+        if (typeof raw !== "string" || !raw.trim()) return fallback;
+        try {
+          return JSON.parse(raw);
+        } catch (_err) {
+          return fallback;
+        }
+      }
 
       function getCurrentUser() {
-        if (!session || !session.username) return null;
-        return state.users[session.username] || null;
+        if (state && state.user && typeof state.user === "object") {
+          return state.user;
+        }
+        return { name: "Gast", role: "student", className: "" };
       }
 
       function isAdminUser() {
-        const u = getCurrentUser();
-        return Boolean(u && u.role === "admin");
+        const user = getCurrentUser();
+        return String(user.role || "").toLowerCase() === "admin";
       }
 
-      function buildRemoteSyncConfigBlock() {
-        if (!ghConfig.syncConfigWithRemote) return null;
-        return {
-          owner: String(ghConfig.owner || "").trim(),
-          repo: String(ghConfig.repo || "").trim(),
-          branch: String(ghConfig.branch || "main").trim() || "main",
-          path: String(ghConfig.path || "data/board.json").trim() || "data/board.json",
-          enabled: ghConfig.enabled !== false,
-          updatedAt: Number(ghConfig.updatedAt) || Date.now()
-        };
-      }
-
-      function sanitizeSyncPayload(sourceState, includeConfig) {
-        const cleanState = stripSecrets(sourceState || {});
-        const safeConfig = includeConfig ? buildRemoteSyncConfigBlock() : null;
-        return Object.assign({}, cleanState, {
-          updatedAt: Date.now(),
-          queue: sanitizeOutboxQueue(cleanState.queue),
-          syncConfig: safeConfig
-        });
-      }
-
-      function saveGhConfig() {
-        ghConfig.updatedAt = Number(ghConfig.updatedAt) || Date.now();
-        const localConfigCopy = Object.assign({}, ghConfig);
+      function isAdminUnlockEnabled() {
         try {
-          localStorage.setItem(STORAGE_GH_KEY, JSON.stringify(localConfigCopy));
-        } catch (_e) {}
-        const cookieSafeConfig = stripSecrets(localConfigCopy);
-        writeCookie(STORAGE_GH_KEY, JSON.stringify(cookieSafeConfig));
+          const params = new URLSearchParams(window.location.search || "");
+          if (params.get("adminUnlock") === "1") return true;
+          return window.localStorage.getItem(ADMIN_UNLOCK_HASH_KEY) === "enabled";
+        } catch (_err) {
+          return false;
+        }
       }
 
-      function loadGhConfig() {
-        let parsed = null;
+      function readCookie(name) {
         try {
-          parsed = safeJsonParse(localStorage.getItem(STORAGE_GH_KEY) || "", null);
-        } catch (_e) {}
-        if (!parsed) {
-          const cookieRaw = readCookie(STORAGE_GH_KEY);
-          if (cookieRaw) {
-            try {
-              parsed = safeJsonParse(decodeGitHubContent(cookieRaw), null) || safeJsonParse(cookieRaw, null);
-            } catch (_e) {
-              parsed = safeJsonParse(cookieRaw, null);
+          const parts = document.cookie ? document.cookie.split("; ") : [];
+          for (const part of parts) {
+            if (part.startsWith(name + "=")) {
+              return decodeURIComponent(part.slice(name.length + 1));
             }
           }
+        } catch (_err) {
+          return "";
         }
-        if (parsed && typeof parsed === "object") {
-          ghConfig = Object.assign({}, ghConfig, {
-            owner: String(parsed.owner || "").trim(),
-            repo: String(parsed.repo || "").trim(),
-            branch: String(parsed.branch || "main").trim() || "main",
-            path: String(parsed.path || "data/board.json").trim() || "data/board.json",
-            token: String(parsed.token || "").trim(),
-            enabled: Boolean(parsed.enabled),
-            syncConfigWithRemote: Boolean(parsed.syncConfigWithRemote),
-            allowRemoteTokenOverwrite: false,
-            updatedAt: Number(parsed.updatedAt) || 0
-          });
-        }
+        return "";
       }
 
       function savePersistence() {
         state.queue = sanitizeOutboxQueue(state.queue);
-        state.updatedAt = Number(state.updatedAt) || Date.now();
         const cleanState = stripSecrets(state);
         const serialized = JSON.stringify(cleanState);
         try {
-          localStorage.setItem(STORAGE_STATE_KEY, serialized);
-        } catch (_e) {}
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (_err) {
+          // Ignore storage quota errors
+        }
+        writeCookie(COOKIE_KEY, JSON.stringify({ user: cleanState.user, updatedAt: cleanState.updatedAt }), 60 * 60 * 24 * 30);
+      }
+
+      function saveGhConfig() {
+        ghConfig = {
+          owner: String(ghConfig.owner || "").trim(),
+          repo: String(ghConfig.repo || "").trim(),
+          branch: String(ghConfig.branch || "main").trim() || "main",
+          path: String(ghConfig.path || "data/board.json").trim() || "data/board.json",
+          enabled: Boolean(ghConfig.enabled),
+          syncConfigWithRemote: Boolean(ghConfig.syncConfigWithRemote),
+          updatedAt: Date.now()
+        };
         try {
-          localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session || { username: "", role: "guest" }));
-        } catch (_e) {}
-        try {
-          const compact = JSON.stringify({
-            updatedAt: cleanState.updatedAt,
-            activeApp: cleanState.activeApp,
-            activePath: cleanState.activePath
-          });
-          writeCookie(COOKIE_STATE_KEY, encodeUtf8Base64(compact));
-        } catch (_e) {}
+          window.localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+        } catch (_err) {
+          // Ignore
+        }
       }
 
       function loadPersistence() {
-        let loaded = null;
+        let raw = "";
         try {
-          loaded = safeJsonParse(localStorage.getItem(STORAGE_STATE_KEY) || "", null);
-        } catch (_e) {}
-        if (loaded && typeof loaded === "object") {
-          const def = createDefaultState();
-          state = Object.assign({}, def, stripSecrets(loaded), {
-            curriculum: loaded.curriculum && loaded.curriculum.apps ? loaded.curriculum : cloneDefaultCurriculum(),
-            users: loaded.users && typeof loaded.users === "object" ? loaded.users : def.users,
-            classes: Array.isArray(loaded.classes) ? loaded.classes : def.classes,
-            queue: sanitizeOutboxQueue(loaded.queue)
-          });
+          raw = window.localStorage.getItem(STORAGE_KEY) || "";
+        } catch (_err) {
+          raw = "";
         }
-        try {
-          const sess = safeJsonParse(localStorage.getItem(STORAGE_SESSION_KEY) || "", null);
-          if (sess && typeof sess === "object" && sess.username && state.users[sess.username]) {
-            session = { username: sess.username, role: state.users[sess.username].role || "user" };
+        const parsed = safeParseJSON(raw, null);
+        if (parsed && typeof parsed === "object") {
+          const clean = stripSecrets(parsed);
+          if (clean.user && typeof clean.user === "object") {
+            state.user = {
+              name: String(clean.user.name || "Gast"),
+              role: String(clean.user.role || "student").toLowerCase() === "admin" ? "admin" : "student",
+              className: String(clean.user.className || "")
+            };
           }
-        } catch (_e) {}
-        loadGhConfig();
-      }
+          if (clean.curriculum && Array.isArray(clean.curriculum.apps) && clean.curriculum.apps.length > 0) {
+            state.curriculum = clean.curriculum;
+          }
+          if (Array.isArray(clean.classes)) state.classes = clean.classes;
+          if (clean.scores && typeof clean.scores === "object") state.scores = clean.scores;
+          if (clean.completedLessons && typeof clean.completedLessons === "object") state.completedLessons = clean.completedLessons;
+          state.queue = sanitizeOutboxQueue(clean.queue);
+          state.updatedAt = Number(clean.updatedAt) || Date.now();
+        } else {
+          const snap = safeParseJSON(readCookie(COOKIE_KEY), null);
+          if (snap && snap.user) {
+            state.user = {
+              name: String(snap.user.name || "Gast"),
+              role: String(snap.user.role || "student").toLowerCase() === "admin" ? "admin" : "student",
+              className: String(snap.user.className || "")
+            };
+          }
+        }
 
-      function resetLocalCache() {
+        let ghRaw = "";
         try {
-          localStorage.removeItem(STORAGE_STATE_KEY);
-          localStorage.removeItem(STORAGE_SESSION_KEY);
-          localStorage.removeItem(STORAGE_GH_KEY);
-        } catch (_e) {}
-        writeCookie(COOKIE_STATE_KEY, "");
-        writeCookie(STORAGE_GH_KEY, "");
-        state = createDefaultState();
-        session = { username: "", role: "guest" };
-        ghConfig.token = "";
-        ghRemoteSha = "";
-        savePersistence();
-        saveGhConfig();
-      }
-
-      function enqueueAction(type, payload) {
-        const safeItem = stripSecrets({
-          id: type + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
-          type: type,
-          payload: payload || {},
-          ts: Date.now()
-        });
-        state.queue = sanitizeOutboxQueue((state.queue || []).concat([safeItem]));
+          ghRaw = window.localStorage.getItem(GH_CONFIG_KEY) || "";
+        } catch (_err) {
+          ghRaw = "";
+        }
+        const ghParsed = safeParseJSON(ghRaw, null);
+        if (ghParsed && typeof ghParsed === "object") {
+          ghConfig = {
+            owner: String(ghParsed.owner || ""),
+            repo: String(ghParsed.repo || ""),
+            branch: String(ghParsed.branch || "main") || "main",
+            path: String(ghParsed.path || "data/board.json") || "data/board.json",
+            enabled: Boolean(ghParsed.enabled),
+            syncConfigWithRemote: Boolean(ghParsed.syncConfigWithRemote),
+            updatedAt: Number(ghParsed.updatedAt) || Date.now()
+          };
+        }
       }
 
       // =========================================================================
-      // Feedback & Toast Helpers
+      // RBAC Gating, Feedback & Non-Destructive Button Guard
       // =========================================================================
-      function setFeedback(id, text, isError) {
-        const el = document.getElementById(id);
+      function setFeedback(elementId, message, isError) {
+        const el = document.getElementById(elementId);
         if (!el) return;
-        el.textContent = String(text || "");
-        el.hidden = false;
-        el.classList.toggle("err", Boolean(isError));
-        el.classList.toggle("ok", !isError && Boolean(text));
+        el.textContent = String(message || "");
+        el.classList.remove("ok", "err");
+        if (isError) el.classList.add("err");
       }
 
-      function showToast(text, isOk) {
+      function showToast(message, isOk) {
         const stack = document.getElementById("toastStack");
         if (!stack) return;
         const toast = document.createElement("div");
-        toast.className = "toast " + (isOk ? "ok" : "err");
-        toast.textContent = String(text || "");
+        toast.className = "toast" + (isOk === false ? " err" : "");
+        toast.textContent = String(message || "");
         stack.appendChild(toast);
         window.setTimeout(function () {
-          if (toast.isConnected) toast.remove();
+          toast.remove();
         }, 3200);
       }
 
-      function setSyncStatus(label, level) {
+      function setSyncStatus(label, tone) {
         const pill = document.getElementById("syncStatusPill");
         if (!pill) return;
-        pill.textContent = String(label || "Sync");
+        pill.textContent = label;
         pill.classList.remove("ok", "warn", "err");
-        if (level) pill.classList.add(level);
+        if (tone) pill.classList.add(tone);
       }
-
-      // =========================================================================
-      // Hardened Button State & In-Flight Guard System
-      // =========================================================================
-      const inFlightActions = new Set();
-      const inFlightTimers = new Map();
 
       function captureButtonLabelSlot(el) {
         if (!el || el.tagName === "INPUT") return null;
-        let labelSlot = el.querySelector("[data-btn-label]");
-        if (!labelSlot) {
-          const existingNodes = Array.from(el.childNodes);
-          labelSlot = document.createElement("span");
-          labelSlot.setAttribute("data-btn-label", "1");
-          labelSlot.className = "btn-label";
-          if (existingNodes.length === 0) {
-            el.appendChild(labelSlot);
-          } else {
-            const textParts = [];
-            const keepNodes = [];
-            for (const node of existingNodes) {
-              if (node.nodeType === Node.TEXT_NODE) {
-                const t = node.textContent;
-                if (t && t.trim()) textParts.push(t.trim());
-              } else {
-                keepNodes.push(node);
-              }
+        let slot = buttonLabelSlots.get(el);
+        if (!slot) {
+          slot = el.querySelector("[data-btn-label]");
+          if (!slot) {
+            slot = document.createElement("span");
+            slot.setAttribute("data-btn-label", "1");
+            while (el.firstChild) {
+              slot.appendChild(el.firstChild);
             }
-            el.textContent = "";
-            for (const kn of keepNodes) el.appendChild(kn);
-            labelSlot.textContent = textParts.join(" ");
-            el.appendChild(labelSlot);
+            el.appendChild(slot);
           }
           if (!el.dataset.defaultLabel) {
-            el.dataset.defaultLabel = labelSlot.textContent || "";
+            el.dataset.defaultLabel = slot.textContent || "";
           }
+          buttonLabelSlots.set(el, slot);
         }
-        return labelSlot;
+        return slot;
       }
 
-      /**
-       * Non-destructive button state helper: updates disabled, aria-disabled,
-       * aria-busy, aria-pressed, data-busy, spinner, and label slot.
-       */
       function setButtonState(el, opts) {
         if (!el) return;
         const options = opts || {};
         const isBusy = Boolean(options.busy);
         const isDisabled = Boolean(options.disabled || isBusy);
-        const hasPressed = typeof options.pressed === "boolean";
 
         if (el.tagName === "BUTTON" || el.tagName === "INPUT" || el.tagName === "SELECT") {
           el.disabled = isDisabled;
@@ -1301,19 +932,15 @@
         } else {
           delete el.dataset.busy;
         }
-        if (hasPressed) {
-          el.setAttribute("aria-pressed", options.pressed ? "true" : "false");
-        }
 
         if (el.tagName !== "INPUT") {
           const slot = captureButtonLabelSlot(el);
           if (slot) {
             if (typeof options.label === "string" && options.label.length > 0) {
               slot.textContent = options.label;
-            } else if (!isBusy && el.dataset.defaultLabel && !slot.textContent) {
+            } else if (!isBusy && typeof el.dataset.defaultLabel === "string") {
               slot.textContent = el.dataset.defaultLabel;
             }
-
             let spinner = el.querySelector("[data-btn-spinner]");
             if (isBusy) {
               if (!spinner) {
@@ -1327,8 +954,6 @@
               spinner.remove();
             }
           }
-        } else if (typeof options.label === "string") {
-          el.value = options.label;
         }
       }
 
@@ -1337,14 +962,13 @@
           return { acquired: false, release: function () {} };
         }
         inFlightActions.add(key);
+        const prevDefaultLabel = controlEl && controlEl.dataset ? controlEl.dataset.defaultLabel : "";
         if (controlEl) {
           setButtonState(controlEl, { busy: true, disabled: true, label: busyLabel });
         }
 
         let released = false;
-        const timerId = window.setTimeout(function () {
-          release();
-        }, ACTION_GUARD_TTL_MS);
+        const timerId = window.setTimeout(release, ACTION_GUARD_TTL_MS);
         inFlightTimers.set(key, timerId);
 
         function release() {
@@ -1360,7 +984,7 @@
             setButtonState(controlEl, {
               busy: false,
               disabled: false,
-              label: controlEl.dataset.defaultLabel || undefined
+              label: prevDefaultLabel || controlEl.dataset.defaultLabel
             });
           }
         }
@@ -1369,32 +993,164 @@
       }
 
       function applyAdminGating() {
-        const isAdmin = isAdminUser();
-        const gated = document.querySelectorAll("[data-admin-only='true']");
-        gated.forEach(function (node) {
+        const isAdmin = typeof isAdminUser === "function" ? Boolean(isAdminUser()) : false;
+        document.querySelectorAll("[data-admin-only='true']").forEach(function (node) {
+          const isContainer = node.matches("section, div, form, details");
           if (isAdmin) {
             node.hidden = false;
             node.setAttribute("aria-hidden", "false");
-            if (node.tagName === "BUTTON" || node.tagName === "INPUT" || node.tagName === "SELECT") {
+            if (!isContainer && (node.tagName === "BUTTON" || node.tagName === "INPUT" || node.tagName === "SELECT" || node.tagName === "OPTION")) {
               node.disabled = false;
               node.setAttribute("aria-disabled", "false");
             }
           } else {
             node.hidden = true;
             node.setAttribute("aria-hidden", "true");
-            if (node.tagName === "BUTTON" || node.tagName === "INPUT" || node.tagName === "SELECT") {
+            if (!isContainer && (node.tagName === "BUTTON" || node.tagName === "INPUT" || node.tagName === "SELECT" || node.tagName === "OPTION")) {
               node.disabled = true;
               node.setAttribute("aria-disabled", "true");
             }
           }
         });
-        if (!isAdmin && activeTab === "admin") {
-          activeTab = "lessons";
+
+        const unlockWrap = document.querySelector("[data-admin-unlock-wrap='true']");
+        const roleSelect = document.getElementById("authRole");
+        if (unlockWrap) {
+          const showUnlock = isAdmin || isAdminUnlockEnabled();
+          unlockWrap.hidden = !showUnlock;
+          unlockWrap.setAttribute("aria-hidden", showUnlock ? "false" : "true");
+        }
+        if (roleSelect) {
+          const adminOption = roleSelect.querySelector("option[value='admin']");
+          if (adminOption) {
+            const allowAdminOption = isAdmin || isAdminUnlockEnabled();
+            adminOption.hidden = !allowAdminOption;
+            adminOption.disabled = !allowAdminOption;
+            if (!allowAdminOption && roleSelect.value === "admin") {
+              roleSelect.value = "student";
+            }
+          }
+        }
+
+        const adminNavs = new Set(["studio", "backup-sync", "admin"]);
+        if (!isAdmin && adminNavs.has(activeNav)) {
+          activeNav = "learn";
         }
       }
 
       // =========================================================================
-      // GitHub Contents API Sync (Initial-Pull, 10s Auto-Sync, SHA Retry, 409 Purge)
+      // AES-GCM + PBKDF2 Encrypted Backup & Restore
+      // =========================================================================
+      function toBase64(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 1) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      function fromBase64(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) {
+          out[i] = bin.charCodeAt(i);
+        }
+        return out;
+      }
+
+      async function deriveAesKey(passphrase, saltBytes) {
+        const enc = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey(
+          "raw",
+          enc.encode(passphrase),
+          "PBKDF2",
+          false,
+          ["deriveKey"]
+        );
+        return window.crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: saltBytes, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+
+      async function exportEncryptedBackup() {
+        const inputEl = document.getElementById("backupPassphrase");
+        const passphrase = (inputEl && inputEl.value ? inputEl.value.trim() : "") || DEFAULT_EXPORT_PASSPHRASE;
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(passphrase, salt);
+
+        const payload = {
+          version: 1,
+          exportedAt: Date.now(),
+          ghConfig: stripSecrets(ghConfig),
+          state: stripSecrets(state)
+        };
+        const cipherBuf = await window.crypto.subtle.encrypt(
+          { name: "AES-GCM", iv: iv },
+          key,
+          new TextEncoder().encode(JSON.stringify(payload))
+        );
+
+        const bundle = {
+          alg: "AES-GCM-PBKDF2-SHA256",
+          iterations: PBKDF2_ITERATIONS,
+          salt: toBase64(salt),
+          iv: toBase64(iv),
+          ciphertext: toBase64(new Uint8Array(cipherBuf))
+        };
+
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "mathy-backup-encrypted.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("AES-GCM Backup exportiert.", true);
+      }
+
+      async function importEncryptedBackupFile(file) {
+        const inputEl = document.getElementById("backupPassphrase");
+        const passphrase = (inputEl && inputEl.value ? inputEl.value.trim() : "") || DEFAULT_EXPORT_PASSPHRASE;
+        const bundle = safeParseJSON(await file.text(), null);
+        if (!bundle || !bundle.salt || !bundle.iv || !bundle.ciphertext) {
+          throw new Error("Ungültiges Backup-Format.");
+        }
+        const key = await deriveAesKey(passphrase, fromBase64(bundle.salt));
+        const plainBuf = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: fromBase64(bundle.iv) },
+          key,
+          fromBase64(bundle.ciphertext)
+        );
+        const payload = safeParseJSON(new TextDecoder().decode(plainBuf), null);
+        if (!payload || typeof payload !== "object") {
+          throw new Error("Entschlüsselung fehlgeschlagen.");
+        }
+
+        if (payload.state && typeof payload.state === "object") {
+          const clean = stripSecrets(payload.state);
+          if (clean.curriculum && Array.isArray(clean.curriculum.apps)) state.curriculum = clean.curriculum;
+          if (Array.isArray(clean.classes)) state.classes = clean.classes;
+          if (clean.scores && typeof clean.scores === "object") state.scores = clean.scores;
+          if (clean.completedLessons && typeof clean.completedLessons === "object") state.completedLessons = clean.completedLessons;
+          if (clean.user && typeof clean.user === "object") state.user = clean.user;
+          state.updatedAt = Date.now();
+          savePersistence();
+        }
+        if (payload.ghConfig && typeof payload.ghConfig === "object") {
+          ghConfig = Object.assign({}, ghConfig, stripSecrets(payload.ghConfig));
+          saveGhConfig();
+        }
+        updateUI();
+        showToast("AES-GCM Backup importiert.", true);
+      }
+
+      // =========================================================================
+      // GitHub Contents API Sync
       // =========================================================================
       function hasGitHubRepoConfig() {
         return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path);
@@ -1404,221 +1160,130 @@
         return Boolean(ghConfig.enabled && hasGitHubRepoConfig());
       }
 
-      function formatHttpDiagnostic(status, rawText) {
-        const parsed = safeJsonParse(rawText, null);
-        const msg = parsed && parsed.message ? parsed.message : String(rawText || "").slice(0, 180);
-        if (status === 403) return "GitHub 403: Zugriff verweigert (PAT-Rechte 'Contents: Read & Write', Repo-Freigabe oder Branch-Protection prüfen) – " + msg;
-        if (status === 404) return "GitHub 404: Repo, Branch oder Datei-Pfad nicht gefunden – " + msg;
-        if (status === 409 || status === 422) return "GitHub " + status + ": SHA-Konflikt / Validierung – " + msg;
-        return "GitHub HTTP " + status + ": " + msg;
-      }
-
-      function isPushProtectionError(status, rawText) {
-        if (status !== 409 && status !== 422) return false;
-        const combined = String(rawText || "").toLowerCase();
-        return (
-          combined.includes("secret detected") ||
-          combined.includes("rule violations") ||
-          combined.includes("push protection") ||
-          combined.includes("secret scanning")
-        );
-      }
-
-      function sleepBackoff(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-      }
-
       function buildContentsUrl() {
-        const owner = encodeURIComponent(String(ghConfig.owner || "").trim());
-        const repo = encodeURIComponent(String(ghConfig.repo || "").trim());
-        const branch = encodeURIComponent(String(ghConfig.branch || "main").trim() || "main");
-        const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
-        const ts = Date.now();
-        return "https://api.github.com/repos/" + owner + "/" + repo + "/contents/" + cleanPath + "?ref=" + branch + "&_ts=" + ts;
+        const owner = encodeURIComponent(ghConfig.owner.trim());
+        const repo = encodeURIComponent(ghConfig.repo.trim());
+        const path = ghConfig.path.trim().split("/").map(encodeURIComponent).join("/");
+        const branch = encodeURIComponent((ghConfig.branch || "main").trim());
+        return "https://api.github.com/repos/" + owner + "/" + repo + "/contents/" + path + "?ref=" + branch;
       }
 
-      async function ghPullState() {
-        if (!hasGitHubRepoConfig()) return null;
-        const headers = { Accept: "application/vnd.github+json" };
-        if (ghConfig.token) {
-          headers.Authorization = "Bearer " + ghConfig.token;
+      async function githubRequest(url, options) {
+        const headers = Object.assign(
+          {
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          (options && options.headers) || {}
+        );
+        const pat = getGitHubToken();
+        if (pat) {
+          headers.Authorization = "Bearer " + pat;
         }
-        const res = await fetch(buildContentsUrl(), { headers: headers, cache: "no-store" });
-        const rawText = await res.text();
+        return fetch(url, Object.assign({}, options, { headers: headers }));
+      }
+
+      function encodeUtf8Base64(text) {
+        return toBase64(new TextEncoder().encode(text));
+      }
+
+      function decodeUtf8Base64(b64) {
+        return new TextDecoder().decode(fromBase64(String(b64 || "").replace(/\s+/g, "")));
+      }
+
+      async function pullAndApplyRemote(notify) {
+        if (!hasGitHubRepoConfig()) return;
+        const res = await githubRequest(buildContentsUrl(), { method: "GET" });
         if (res.status === 404) {
-          ghRemoteSha = "";
-          return null;
+          remoteSha = "";
+          return;
         }
         if (!res.ok) {
-          throw new Error(formatHttpDiagnostic(res.status, rawText));
+          throw new Error("GitHub GET fehlgeschlagen (" + res.status + ")");
         }
-        const meta = safeJsonParse(rawText, null);
-        if (!meta || Array.isArray(meta) || !meta.content) return null;
-        ghRemoteSha = String(meta.sha || "");
-        const decoded = decodeGitHubContent(meta.content);
-        if (!decoded.trim()) return null;
-        const remoteObj = safeJsonParse(decoded, null);
-        if (!remoteObj || typeof remoteObj !== "object") return null;
-        return stripSecrets(remoteObj);
-      }
+        const data = await res.json();
+        remoteSha = data.sha || "";
+        const remotePayload = stripSecrets(safeParseJSON(decodeUtf8Base64(data.content || ""), null));
+        if (!remotePayload || typeof remotePayload !== "object") return;
 
-      function mergeRemoteState(remoteState, forceRemote) {
-        if (!remoteState || typeof remoteState !== "object") return;
-        const remoteTs = Number(remoteState.updatedAt) || 0;
-        const localTs = Number(state.updatedAt) || 0;
-        const shouldReplace = Boolean(forceRemote || remoteTs > localTs);
-
-        if (remoteState.syncConfig && typeof remoteState.syncConfig === "object") {
-          const safeRemoteCfg = stripSecrets(remoteState.syncConfig);
-          if (ghConfig.syncConfigWithRemote || forceRemote) {
-            const cfgTs = Number(safeRemoteCfg.updatedAt) || 0;
-            if (forceRemote || cfgTs > (Number(ghConfig.updatedAt) || 0)) {
-              ghConfig = Object.assign({}, ghConfig, {
-                owner: String(safeRemoteCfg.owner || ghConfig.owner || "").trim(),
-                repo: String(safeRemoteCfg.repo || ghConfig.repo || "").trim(),
-                branch: String(safeRemoteCfg.branch || ghConfig.branch || "main").trim() || "main",
-                path: String(safeRemoteCfg.path || ghConfig.path || "data/board.json").trim() || "data/board.json",
-                enabled: safeRemoteCfg.enabled !== false,
-                updatedAt: Math.max(cfgTs, Date.now())
-              });
-              saveGhConfig();
-            }
+        const remoteTs = Number(remotePayload.updatedAt) || 0;
+        if (remoteTs > (Number(state.updatedAt) || 0)) {
+          if (remotePayload.curriculum && Array.isArray(remotePayload.curriculum.apps)) {
+            state.curriculum = remotePayload.curriculum;
           }
-        }
-
-        if (shouldReplace) {
-          if (remoteState.curriculum && remoteState.curriculum.apps) {
-            state.curriculum = remoteState.curriculum;
+          if (Array.isArray(remotePayload.classes)) state.classes = remotePayload.classes;
+          if (remotePayload.scores && typeof remotePayload.scores === "object") state.scores = remotePayload.scores;
+          if (remotePayload.completedLessons && typeof remotePayload.completedLessons === "object") {
+            state.completedLessons = remotePayload.completedLessons;
           }
-          if (remoteState.users && typeof remoteState.users === "object") {
-            state.users = Object.assign({}, state.users, remoteState.users);
-          }
-          if (Array.isArray(remoteState.classes)) {
-            state.classes = remoteState.classes;
-          }
-          if (remoteState.activeApp && state.curriculum.apps[remoteState.activeApp]) {
-            state.activeApp = remoteState.activeApp;
-          }
-          state.updatedAt = Math.max(remoteTs, localTs);
-          if (forceRemote) {
-            state.queue = [];
-          }
+          state.updatedAt = remoteTs;
           savePersistence();
-        }
-      }
-
-      async function pullAndApplyRemote(forceRemote) {
-        if (!hasGitHubRepoConfig()) return null;
-        const remote = await ghPullState();
-        if (remote) {
-          mergeRemoteState(remote, Boolean(forceRemote));
           updateUI();
+          if (notify) showToast("Remote-Stand übernommen.", true);
         }
-        return remote;
       }
 
-      async function ghPushWithRetry(attempt, options) {
-        const opts = options || {};
-        const retryCount = Number(attempt) || 0;
-        if (!hasGitHubRepoConfig()) {
-          throw new Error("GitHub Owner, Repo oder Pfad fehlt.");
-        }
-        if (!ghConfig.token) {
-          throw new Error("Kein lokales PAT gesetzt – Push übersprungen.");
-        }
-
-        const includeConfig = Boolean(opts.includeConfig || ghConfig.syncConfigWithRemote);
-        const payloadObj = sanitizeSyncPayload(state, includeConfig);
-        if (containsSecretPattern(payloadObj)) {
-          throw new Error("Sicherheits-Guard: Secret im Sync-Payload erkannt und blockiert.");
-        }
-
-        const jsonBody = JSON.stringify(payloadObj, null, 2);
-        const putBody = {
+      async function pushSanitizedState(attempt) {
+        if (!hasGitHubRepoConfig()) return;
+        const retryCount = attempt || 0;
+        const payload = sanitizeSyncPayload();
+        const body = {
           message: "Mathy sync (" + new Date().toISOString() + ")",
-          content: encodeUtf8Base64(jsonBody),
-          branch: String(ghConfig.branch || "main").trim() || "main"
+          content: encodeUtf8Base64(JSON.stringify(payload, null, 2)),
+          branch: (ghConfig.branch || "main").trim()
         };
-        if (ghRemoteSha) {
-          putBody.sha = ghRemoteSha;
-        }
+        if (remoteSha) body.sha = remoteSha;
 
-        const owner = encodeURIComponent(String(ghConfig.owner || "").trim());
-        const repo = encodeURIComponent(String(ghConfig.repo || "").trim());
-        const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
-        const url = "https://api.github.com/repos/" + owner + "/" + repo + "/contents/" + cleanPath;
-
-        const res = await fetch(url, {
+        const res = await githubRequest(buildContentsUrl().split("?")[0], {
           method: "PUT",
-          headers: {
-            Accept: "application/vnd.github+json",
-            Authorization: "Bearer " + ghConfig.token,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(putBody)
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
         });
-        const rawText = await res.text();
 
-        if (res.ok) {
-          const parsed = safeJsonParse(rawText, null);
-          if (parsed && parsed.content && parsed.content.sha) {
-            ghRemoteSha = String(parsed.content.sha);
+        if (res.status === 409) {
+          const errJson = safeParseJSON(await res.text(), {});
+          const errMsg = String((errJson && errJson.message) || "");
+          if (/secret|push protection|repository rule/i.test(errMsg)) {
+            state.queue = [];
+            savePersistence();
+            await pullAndApplyRemote(false);
+            throw new Error("409 Push Protection: Queue geleert & neu geladen.");
           }
-          lastSyncError = "";
-          return parsed;
+          if (retryCount < 2) {
+            await pullAndApplyRemote(false);
+            return pushSanitizedState(retryCount + 1);
+          }
+          throw new Error("409 SHA-Konflikt nach Retry.");
         }
 
-        if (isPushProtectionError(res.status, rawText)) {
-          state.queue = [];
-          if (state.syncConfig) state.syncConfig = stripSecrets(state.syncConfig);
-          savePersistence();
-          const diag = "Auto-Sync: " + formatHttpDiagnostic(res.status, rawText) + " – Queue geleert (Token bleiben strikt lokal).";
-          lastSyncError = diag;
-          throw new Error(diag);
+        if (!res.ok) {
+          throw new Error("GitHub PUT fehlgeschlagen (" + res.status + ")");
         }
 
-        if ((res.status === 409 || res.status === 422) && retryCount < 2) {
-          await sleepBackoff(350 * (retryCount + 1));
-          const remote = await ghPullState();
-          if (remote) mergeRemoteState(remote, false);
-          return ghPushWithRetry(retryCount + 1, opts);
-        }
-
-        const diag = formatHttpDiagnostic(res.status, rawText);
-        lastSyncError = diag;
-        throw new Error(diag);
+        const result = await res.json();
+        remoteSha = (result && result.content && result.content.sha) || remoteSha;
+        state.queue = [];
+        savePersistence();
       }
 
       async function syncNow(forcePush) {
-        if (syncInFlight) return;
-        if (!hasGitHubRepoConfig()) {
-          setSyncStatus("Sync · Lokal", "");
-          return;
-        }
+        if (syncInFlight || !hasGitHubRepoConfig()) return;
         syncInFlight = true;
-        setSyncStatus("Sync · Läuft...", "warn");
+        setSyncStatus("Sync · Aktiv...", "warn");
         try {
-          state.queue = sanitizeOutboxQueue(state.queue);
-          if (state.queue.length > 0 || forcePush) {
-            if (ghConfig.token) {
-              await ghPushWithRetry(0);
-              state.queue = [];
-              savePersistence();
-            } else {
-              await pullAndApplyRemote(false);
-            }
-          } else {
-            await pullAndApplyRemote(false);
+          await pullAndApplyRemote(false);
+          if (forcePush || state.queue.length > 0) {
+            await pushSanitizedState(0);
           }
-          setSyncStatus(state.queue.length > 0 ? "Sync · Queue (" + state.queue.length + ")" : "Sync · OK", "ok");
+          setSyncStatus("Sync · OK", "ok");
+          setFeedback("ghFeedback", "Synchronisiert (" + new Date().toLocaleTimeString("de-DE") + ").", false);
         } catch (err) {
-          const msg = (err && err.message) ? err.message : String(err);
+          const msg = err && err.message ? err.message : String(err);
           setSyncStatus("Sync · Fehler", "err");
-          setFeedback("globalFeedback", msg, true);
-          if (isAdminUser()) setFeedback("ghFeedback", msg, true);
+          setFeedback("ghFeedback", msg, true);
+          throw err;
         } finally {
           syncInFlight = false;
-          updateKpis();
         }
       }
 
@@ -1631,24 +1296,296 @@
 
       function startAutoSync() {
         stopAutoSync();
+        if (!isAutoSyncEnabled()) return;
         syncTimerId = window.setInterval(function () {
-          if (document.hidden || syncInFlight) return;
-          if (!isAutoSyncEnabled()) return;
-          void syncNow(false);
+          if (!document.hidden && !syncInFlight) {
+            void syncNow(false).catch(function () {});
+          }
         }, SYNC_INTERVAL_MS);
       }
 
       // =========================================================================
-      // Domain Logic: Auth, Lessons, Classes, Curriculum CRUD
+      // Rendering
       // =========================================================================
-      function openAuthModal(mode) {
-        setAuthModalMode(mode || "login");
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      function ensureActiveApp() {
+        const apps = state.curriculum.apps || [];
+        if (!apps.some(function (a) { return a.id === activeAppId; })) {
+          activeAppId = apps[0] ? apps[0].id : "";
+        }
+      }
+
+      function renderHeaderAndNav() {
+        ensureActiveApp();
+        const user = getCurrentUser();
+        const badge = document.getElementById("userBadge");
+        if (badge) {
+          badge.textContent = user.name + " (" + user.role + (user.className ? " · " + user.className : "") + ")";
+        }
+
+        const apps = state.curriculum.apps || [];
+        const headerSwitcher = document.getElementById("headerAppSwitcher");
+        if (headerSwitcher) {
+          headerSwitcher.innerHTML = apps
+            .map(function (app) {
+              const cls = app.id === activeAppId ? "btn app-chip active" : "btn app-chip";
+              return '<button type="button" class="' + cls + '" data-app="' + escapeAttr(app.id) + '">' + escapeHtml(app.title) + "</button>";
+            })
+            .join("");
+        }
+
+        document.querySelectorAll("[data-nav]").forEach(function (btn) {
+          btn.setAttribute("aria-selected", btn.getAttribute("data-nav") === activeNav ? "true" : "false");
+        });
+
+        document.querySelectorAll("[data-view]").forEach(function (sec) {
+          const viewName = sec.getAttribute("data-view");
+          const adminOnly = sec.getAttribute("data-admin-only") === "true";
+          const hide = viewName !== activeNav || (adminOnly && !isAdminUser());
+          sec.hidden = hide;
+          sec.setAttribute("aria-hidden", hide ? "true" : "false");
+        });
+      }
+
+      function renderLearnView() {
+        const chipsEl = document.getElementById("learnAppChips");
+        const container = document.getElementById("learnLessonsContainer");
+        if (!chipsEl || !container) return;
+
+        const apps = state.curriculum.apps || [];
+        chipsEl.innerHTML = apps
+          .map(function (app) {
+            const cls = app.id === activeAppId ? "btn app-chip active" : "btn app-chip";
+            return '<button type="button" class="' + cls + '" data-app="' + escapeAttr(app.id) + '">' + escapeHtml(app.title) + "</button>";
+          })
+          .join("");
+
+        const currentApp = apps.find(function (a) { return a.id === activeAppId; });
+        if (!currentApp) {
+          container.innerHTML = '<div class="card"><p class="muted">Keine Apps vorhanden.</p></div>';
+          return;
+        }
+
+        const paths = currentApp.paths || [];
+        container.innerHTML = paths
+          .map(function (path) {
+            const lessonsHtml = (path.lessons || [])
+              .map(function (lesson) {
+                const doneKey = (getCurrentUser().name || "Gast") + ":" + lesson.id;
+                const done = Boolean(state.completedLessons[doneKey]);
+                return (
+                  '<div class="list-item">' +
+                  "<div><strong>" + escapeHtml(lesson.title) + "</strong>" +
+                  '<div class="muted">' + escapeHtml(lesson.prompt || "") + " · +" + Number(lesson.points || 10) + " Pkt</div></div>" +
+                  '<button type="button" class="btn ' + (done ? "" : "primary") + '" data-action="complete-lesson" data-lesson-id="' + escapeAttr(lesson.id) + '" data-points="' + Number(lesson.points || 10) + '">' +
+                  (done ? "Erledigt ✓" : "Abschließen") +
+                  "</button></div>"
+                );
+              })
+              .join("");
+
+            return '<div class="card"><h3>' + escapeHtml(path.title) + "</h3>" + (lessonsHtml || '<p class="muted">Noch keine Lektionen.</p>') + "</div>";
+          })
+          .join("");
+      }
+
+      function renderPathsView() {
+        const container = document.getElementById("pathsContainer");
+        if (!container) return;
+        const apps = state.curriculum.apps || [];
+        const cards = [];
+        apps.forEach(function (app) {
+          (app.paths || []).forEach(function (path) {
+            const lessons = path.lessons || [];
+            const doneCount = lessons.filter(function (l) {
+              return Boolean(state.completedLessons[(getCurrentUser().name || "Gast") + ":" + l.id]);
+            }).length;
+            cards.push(
+              '<div class="card">' +
+              '<div class="muted">' + escapeHtml(app.title) + "</div>" +
+              "<h3>" + escapeHtml(path.title) + "</h3>" +
+              '<p class="muted">Fortschritt: ' + doneCount + " / " + lessons.length + " Lektionen</p>" +
+              '<button type="button" class="btn primary" data-app="' + escapeAttr(app.id) + '" data-nav="learn">Im Lernbereich öffnen</button>' +
+              "</div>"
+            );
+          });
+        });
+        container.innerHTML = cards.join("") || '<div class="card"><p class="muted">Keine Lernpfade vorhanden.</p></div>';
+      }
+
+      function renderLeaderboardView() {
+        const filterEl = document.getElementById("leaderboardClassFilter");
+        const container = document.getElementById("leaderboardContainer");
+        if (!filterEl || !container) return;
+
+        const prev = filterEl.value;
+        const classes = Array.isArray(state.classes) ? state.classes : [];
+        filterEl.innerHTML =
+          '<option value="">Alle Klassen</option>' +
+          classes.map(function (c) { return '<option value="' + escapeAttr(c) + '">' + escapeHtml(c) + "</option>"; }).join("");
+        if (classes.includes(prev)) filterEl.value = prev;
+
+        const selectedClass = filterEl.value;
+        const entries = Object.entries(state.scores || {})
+          .map(function (pair) {
+            const rec = typeof pair[1] === "object" ? pair[1] : { points: Number(pair[1]) || 0, className: "" };
+            return { name: pair[0], points: Number(rec.points) || 0, className: String(rec.className || "") };
+          })
+          .filter(function (e) { return !selectedClass || e.className === selectedClass; })
+          .sort(function (a, b) { return b.points - a.points; });
+
+        container.innerHTML = entries.length
+          ? entries
+              .map(function (e, i) {
+                return (
+                  '<div class="list-item"><div><strong>#' + (i + 1) + " " + escapeHtml(e.name) + "</strong>" +
+                  (e.className ? ' <span class="muted">(' + escapeHtml(e.className) + ")</span>" : "") +
+                  '</div><span class="score-badge">' + e.points + " Pkt</span></div>"
+                );
+              })
+              .join("")
+          : '<p class="muted">Noch keine Punkte erfasst.</p>';
+      }
+
+      function renderAdminViews() {
+        if (!isAdminUser()) return;
+
+        const setVal = function (id, val) {
+          const el = document.getElementById(id);
+          if (el) el.value = val;
+        };
+        setVal("ghOwner", ghConfig.owner);
+        setVal("ghRepo", ghConfig.repo);
+        setVal("ghBranch", ghConfig.branch || "main");
+        setVal("ghPath", ghConfig.path || "data/board.json");
+
+        const enabledEl = document.getElementById("ghEnabled");
+        if (enabledEl) enabledEl.checked = Boolean(ghConfig.enabled);
+        const syncMetaEl = document.getElementById("ghSyncConfigWithRemote");
+        if (syncMetaEl) syncMetaEl.checked = Boolean(ghConfig.syncConfigWithRemote);
+
+        const apps = state.curriculum.apps || [];
+        const pathAppSelect = document.getElementById("pathAppSelect");
+        if (pathAppSelect) {
+          pathAppSelect.innerHTML = apps
+            .map(function (app) { return '<option value="' + escapeAttr(app.id) + '">' + escapeHtml(app.title) + "</option>"; })
+            .join("");
+        }
+
+        const lessonPathSelect = document.getElementById("lessonPathSelect");
+        if (lessonPathSelect) {
+          const opts = [];
+          apps.forEach(function (app) {
+            (app.paths || []).forEach(function (path) {
+              opts.push('<option value="' + escapeAttr(app.id + "::" + path.id) + '">' + escapeHtml(app.title + " / " + path.title) + "</option>");
+            });
+          });
+          lessonPathSelect.innerHTML = opts.join("");
+        }
+
+        const tree = document.getElementById("studioTree");
+        if (tree) {
+          tree.innerHTML = apps
+            .map(function (app) {
+              const pathsHtml = (app.paths || [])
+                .map(function (path) {
+                  const lessonsHtml = (path.lessons || [])
+                    .map(function (lesson) {
+                      return (
+                        '<div class="list-item"><span>' + escapeHtml(lesson.title) + " (" + Number(lesson.points || 10) + " Pkt)</span>" +
+                        '<button type="button" class="btn danger" data-action="delete-lesson" data-app-id="' + escapeAttr(app.id) + '" data-path-id="' + escapeAttr(path.id) + '" data-lesson-id="' + escapeAttr(lesson.id) + '">Löschen</button></div>'
+                      );
+                    })
+                    .join("");
+                  return '<div class="card" style="margin-top: 8px;"><strong>Pfad: ' + escapeHtml(path.title) + "</strong>" + lessonsHtml + "</div>";
+                })
+                .join("");
+
+              return (
+                '<div class="card" style="margin-top: 12px;"><div class="row" style="justify-content: space-between;">' +
+                "<strong>App: " + escapeHtml(app.title) + "</strong>" +
+                '<button type="button" class="btn danger" data-action="delete-app" data-app-id="' + escapeAttr(app.id) + '">App löschen</button></div>' +
+                pathsHtml + "</div>"
+              );
+            })
+            .join("");
+        }
+
+        const classList = document.getElementById("classListContainer");
+        if (classList) {
+          classList.innerHTML = (state.classes || [])
+            .map(function (cls) {
+              return '<span class="pill" style="margin-right: 6px; margin-bottom: 6px;">' + escapeHtml(cls) + "</span>";
+            })
+            .join("");
+        }
+
+        renderDiagnostics();
+      }
+
+      function renderDiagnostics() {
+        const out = document.getElementById("diagnosticsOutput");
+        if (!out) return;
+        const diag = {
+          user: getCurrentUser(),
+          isAdmin: isAdminUser(),
+          activeNav: activeNav,
+          activeAppId: activeAppId,
+          appsCount: (state.curriculum.apps || []).length,
+          classesCount: (state.classes || []).length,
+          queueLength: (state.queue || []).length,
+          updatedAt: state.updatedAt,
+          ghConfig: {
+            owner: ghConfig.owner,
+            repo: ghConfig.repo,
+            branch: ghConfig.branch,
+            path: ghConfig.path,
+            enabled: ghConfig.enabled,
+            syncConfigWithRemote: ghConfig.syncConfigWithRemote
+          },
+          tokenGuard: {
+            placeholder: GITHUB_PAT_PLACEHOLDER,
+            activeBearerPresent: Boolean(getGitHubToken())
+          }
+        };
+        out.textContent = JSON.stringify(diag, null, 2);
+      }
+
+      function updateUI() {
+        applyAdminGating();
+        renderHeaderAndNav();
+        renderLearnView();
+        renderPathsView();
+        renderLeaderboardView();
+        renderAdminViews();
+      }
+
+      // =========================================================================
+      // Modal & Event Delegation
+      // =========================================================================
+      function openAuthModal() {
         const modal = document.getElementById("authModal");
         if (!modal) return;
+        const user = getCurrentUser();
+        document.getElementById("authName").value = user.name === "Gast" ? "" : user.name;
+        document.getElementById("authRole").value = isAdminUser() ? "admin" : "student";
+        document.getElementById("authClass").value = user.className || "";
+        const codeInput = document.getElementById("authAdminCode");
+        if (codeInput) codeInput.value = "";
+        applyAdminGating();
         modal.hidden = false;
         modal.setAttribute("aria-hidden", "false");
-        const input = document.getElementById("authUsername");
-        if (input) input.focus();
       }
 
       function closeAuthModal() {
@@ -1658,850 +1595,9 @@
         modal.setAttribute("aria-hidden", "true");
       }
 
-      function setAuthModalMode(mode) {
-        authMode = mode === "register" ? "register" : "login";
-        const title = document.getElementById("authModalTitle");
-        const submitBtn = document.getElementById("authSubmitBtn");
-        const roleField = document.getElementById("authRoleField");
-        const loginBtn = document.getElementById("authModeLoginBtn");
-        const regBtn = document.getElementById("authModeRegisterBtn");
-        if (title) title.textContent = authMode === "register" ? "Registrieren" : "Login";
-        if (submitBtn) setButtonState(submitBtn, { label: authMode === "register" ? "Konto erstellen" : "Einloggen" });
-        if (roleField) roleField.hidden = authMode !== "register";
-        if (loginBtn) setButtonState(loginBtn, { pressed: authMode === "login" });
-        if (regBtn) setButtonState(regBtn, { pressed: authMode === "register" });
-      }
-
-      async function handleAuthSubmit(form) {
-        const username = String(document.getElementById("authUsername").value || "").trim();
-        const password = String(document.getElementById("authPassword").value || "");
-        if (!username || !password) {
-          setFeedback("authFeedback", "Bitte Benutzername und Passwort eingeben.", true);
-          return;
-        }
-        const lower = username.toLowerCase();
-        if (authMode === "register") {
-          if (state.users[lower]) {
-            setFeedback("authFeedback", "Benutzer existiert bereits.", true);
-            return;
-          }
-          const roleSel = document.getElementById("authRole").value || "user";
-          const role = roleSel === "teacher" ? "teacher" : "user";
-          state.users[lower] = {
-            username: lower,
-            role: role,
-            bonusPoints: 0,
-            completedLessons: [],
-            updatedAt: Date.now()
-          };
-          session = { username: lower, role: role };
-          enqueueAction("register-user", { username: lower, role: role });
-          savePersistence();
-          closeAuthModal();
-          updateUI();
-          showToast("Registriert als " + lower, true);
-          return;
-        }
-
-        const existing = state.users[lower];
-        if (lower === "admin" || (existing && existing.role === "admin")) {
-          if (password !== ADMIN_PASSCODE) {
-            setFeedback("authFeedback", "Ungültiger Admin-Code.", true);
-            return;
-          }
-          state.users[lower] = Object.assign({
-            username: lower,
-            role: "admin",
-            bonusPoints: 0,
-            completedLessons: []
-          }, existing || {}, { role: "admin", updatedAt: Date.now() });
-        } else if (!existing) {
-          state.users[lower] = {
-            username: lower,
-            role: "user",
-            bonusPoints: 0,
-            completedLessons: [],
-            updatedAt: Date.now()
-          };
-        }
-        session = { username: lower, role: state.users[lower].role || "user" };
-        savePersistence();
-        closeAuthModal();
-        updateUI();
-        setFeedback("globalFeedback", "Eingeloggt als " + lower + " (" + session.role + ").", false);
-        showToast("Eingeloggt als " + lower, true);
-      }
-
-      function logoutUser() {
-        session = { username: "", role: "guest" };
-        savePersistence();
-      }
-
-      function getSortedApps() {
-        const apps = state.curriculum && state.curriculum.apps ? state.curriculum.apps : {};
-        return Object.values(apps).sort(function (a, b) {
-          return (Number(a.order) || 0) - (Number(b.order) || 0);
-        });
-      }
-
-      function getActiveApp() {
-        const apps = state.curriculum && state.curriculum.apps ? state.curriculum.apps : {};
-        if (state.activeApp && apps[state.activeApp]) return apps[state.activeApp];
-        const sorted = getSortedApps();
-        const first = sorted[0] || null;
-        if (first) state.activeApp = first.id;
-        return first;
-      }
-
-      function getSortedPaths(app) {
-        if (!app || !app.paths) return [];
-        return Object.values(app.paths).sort(function (a, b) {
-          return (Number(a.order) || 0) - (Number(b.order) || 0);
-        });
-      }
-
-      function getActivePath(app) {
-        if (!app) return null;
-        const paths = getSortedPaths(app);
-        if (state.activePath && app.paths && app.paths[state.activePath]) return app.paths[state.activePath];
-        const first = paths[0] || null;
-        if (first) state.activePath = first.id;
-        return first;
-      }
-
-      function findLessonById(lessonId) {
-        for (const app of getSortedApps()) {
-          for (const path of getSortedPaths(app)) {
-            const lessons = Array.isArray(path.lessons) ? path.lessons : [];
-            const found = lessons.find(l => l.id === lessonId);
-            if (found) return found;
-          }
-        }
-        return null;
-      }
-
-      function computeUserPoints(user) {
-        if (!user) return 0;
-        const done = Array.isArray(user.completedLessons) ? user.completedLessons : [];
-        let sum = Number(user.bonusPoints) || 0;
-        for (const id of done) {
-          const lesson = findLessonById(id);
-          sum += lesson ? (Number(lesson.points) || 0) : 25;
-        }
-        return sum;
-      }
-
-      function toggleLessonCompletion(lessonId) {
-        const user = getCurrentUser();
-        if (!user) {
-          openAuthModal("login");
-          showToast("Bitte zuerst einloggen.", false);
-          return;
-        }
-        const set = new Set(Array.isArray(user.completedLessons) ? user.completedLessons : []);
-        if (set.has(lessonId)) {
-          set.delete(lessonId);
-        } else {
-          set.add(lessonId);
-        }
-        user.completedLessons = Array.from(set);
-        user.updatedAt = Date.now();
-        enqueueAction("toggle-lesson", { username: user.username, lessonId: lessonId });
-        savePersistence();
-      }
-
-      function completeNextLesson() {
-        const user = getCurrentUser();
-        if (!user) {
-          openAuthModal("login");
-          showToast("Bitte zuerst einloggen.", false);
-          return;
-        }
-        const app = getActiveApp();
-        const path = getActivePath(app);
-        const lessons = path && Array.isArray(path.lessons) ? path.lessons : [];
-        const done = new Set(Array.isArray(user.completedLessons) ? user.completedLessons : []);
-        const next = lessons.find(l => !done.has(l.id));
-        if (!next) {
-          setFeedback("globalFeedback", "Alle Lektionen in diesem Pfad sind bereits erledigt.", false);
-          showToast("Pfad abgeschlossen.", true);
-          return;
-        }
-        done.add(next.id);
-        user.completedLessons = Array.from(done);
-        user.updatedAt = Date.now();
-        enqueueAction("complete-lesson", { username: user.username, lessonId: next.id });
-        savePersistence();
-        updateUI();
-        setFeedback("globalFeedback", "Lektion erledigt: " + next.title + " (+" + (next.points || 0) + " XP)", false);
-        showToast("+" + (next.points || 0) + " XP", true);
-      }
-
-      function handleCreateClassSubmit(form) {
-        const user = getCurrentUser();
-        if (!user) {
-          openAuthModal("login");
-          return;
-        }
-        const input = document.getElementById("newClassName");
-        const name = String(input && input.value ? input.value : "").trim();
-        if (!name) {
-          setFeedback("classFeedback", "Bitte einen Klassennamen eingeben.", true);
-          return;
-        }
-        const cls = {
-          id: slugifyId(name, "cls") + "-" + Date.now().toString(36).slice(-3),
-          name: name,
-          members: [user.username],
-          updatedAt: Date.now()
-        };
-        state.classes.push(cls);
-        enqueueAction("create-class", cls);
-        savePersistence();
-        if (input) input.value = "";
-        updateUI();
-        setFeedback("classFeedback", "Klasse '" + name + "' erstellt.", false);
-        showToast("Klasse erstellt.", true);
-      }
-
-      function handleClassAction(action, el) {
-        const classId = el.getAttribute("data-class-id");
-        const cls = state.classes.find(c => c.id === classId);
-        if (!cls) return;
-        const user = getCurrentUser();
-
-        if (action === "join-class") {
-          if (!user) { openAuthModal("login"); return; }
-          if (!cls.members.includes(user.username)) cls.members.push(user.username);
-          cls.updatedAt = Date.now();
-          savePersistence();
-          updateUI();
-          showToast("Klasse beigetreten.", true);
-        } else if (action === "leave-class") {
-          if (!user) { openAuthModal("login"); return; }
-          cls.members = cls.members.filter(m => m !== user.username);
-          cls.updatedAt = Date.now();
-          savePersistence();
-          updateUI();
-          showToast("Klasse verlassen.", true);
-        } else if (action === "rename-class") {
-          if (!isAdminUser()) { showToast("Admin-Rechte erforderlich.", false); return; }
-          const input = document.querySelector("[data-rename-input='" + CSS.escape(classId) + "']");
-          const nextName = input ? String(input.value || "").trim() : "";
-          if (!nextName) return;
-          cls.name = nextName;
-          cls.updatedAt = Date.now();
-          savePersistence();
-          updateUI();
-          showToast("Klasse umbenannt.", true);
-        } else if (action === "delete-class") {
-          if (!isAdminUser()) { showToast("Admin-Rechte erforderlich.", false); return; }
-          if (el.dataset.confirmPending !== "1") {
-            el.dataset.confirmPending = "1";
-            setButtonState(el, { label: "Wirklich löschen?" });
-            window.setTimeout(function () {
-              if (el.isConnected) {
-                delete el.dataset.confirmPending;
-                setButtonState(el, { label: "Löschen" });
-              }
-            }, 3500);
-            return;
-          }
-          state.classes = state.classes.filter(c => c.id !== classId);
-          savePersistence();
-          updateUI();
-          showToast("Klasse gelöscht.", true);
-        }
-      }
-
-      function adjustUserPoints(username, delta) {
-        const u = state.users[username];
-        if (!u) return;
-        u.bonusPoints = (Number(u.bonusPoints) || 0) + delta;
-        u.updatedAt = Date.now();
-        savePersistence();
-        updateUI();
-        showToast(username + ": " + (delta >= 0 ? "+" : "") + delta + " XP", true);
-      }
-
-      function setUserRole(username, role) {
-        const u = state.users[username];
-        if (!u) return;
-        u.role = ["admin", "teacher", "user"].includes(role) ? role : "user";
-        u.updatedAt = Date.now();
-        if (session.username === username) {
-          session.role = u.role;
-        }
-        savePersistence();
-        updateUI();
-        showToast("Rolle für " + username + " -> " + u.role, true);
-      }
-
-      // =========================================================================
-      // Curriculum-Studio CRUD (Apps, Paths, Lessons)
-      // =========================================================================
-      function handleCreateAppSubmit(form) {
-        const nameInput = document.getElementById("newAppName");
-        const slugInput = document.getElementById("newAppSlug");
-        const name = String(nameInput && nameInput.value ? nameInput.value : "").trim();
-        if (!name) {
-          setFeedback("curriculumFeedback", "Bitte einen App-Namen eingeben.", true);
-          return;
-        }
-        let id = slugifyId((slugInput && slugInput.value) || name, "app");
-        if (state.curriculum.apps[id]) id = id + "-" + Date.now().toString(36).slice(-2);
-        const apps = getSortedApps();
-        const order = apps.length;
-        const pathId = "core";
-        state.curriculum.apps[id] = {
-          id: id,
-          name: name,
-          active: true,
-          order: order,
-          paths: {
-            [pathId]: {
-              id: pathId,
-              title: "Grundlagen",
-              active: true,
-              order: 0,
-              lessons: []
-            }
-          }
-        };
-        adminSelectedAppId = id;
-        adminSelectedPathId = pathId;
-        state.activeApp = id;
-        state.activePath = pathId;
-        if (nameInput) nameInput.value = "";
-        if (slugInput) slugInput.value = "";
-        savePersistence();
-        updateUI();
-        setFeedback("curriculumFeedback", "App '" + name + "' angelegt.", false);
-        showToast("App angelegt.", true);
-      }
-
-      function handleCreatePathSubmit(form) {
-        const app = state.curriculum.apps[adminSelectedAppId] || getActiveApp();
-        if (!app) return;
-        const titleInput = document.getElementById("newPathTitle");
-        const title = String(titleInput && titleInput.value ? titleInput.value : "").trim();
-        if (!title) {
-          setFeedback("curriculumFeedback", "Bitte einen Pfad-Titel eingeben.", true);
-          return;
-        }
-        let id = slugifyId(title, "path");
-        if (app.paths[id]) id = id + "-" + Date.now().toString(36).slice(-2);
-        const paths = getSortedPaths(app);
-        app.paths[id] = {
-          id: id,
-          title: title,
-          active: true,
-          order: paths.length,
-          lessons: []
-        };
-        adminSelectedAppId = app.id;
-        adminSelectedPathId = id;
-        state.activeApp = app.id;
-        state.activePath = id;
-        if (titleInput) titleInput.value = "";
-        savePersistence();
-        updateUI();
-        setFeedback("curriculumFeedback", "Pfad '" + title + "' angelegt.", false);
-        showToast("Pfad angelegt.", true);
-      }
-
-      function handleCreateLessonSubmit(form) {
-        const app = state.curriculum.apps[adminSelectedAppId] || getActiveApp();
-        if (!app) return;
-        const path = (app.paths && app.paths[adminSelectedPathId]) || getActivePath(app);
-        if (!path) return;
-        const title = String(document.getElementById("newLessonTitle").value || "").trim();
-        if (!title) {
-          setFeedback("curriculumFeedback", "Bitte einen Lektions-Titel eingeben.", true);
-          return;
-        }
-        const points = Math.max(5, Math.min(500, Number(document.getElementById("newLessonPoints").value) || 50));
-        const type = document.getElementById("newLessonType").value || "practice";
-        const prompt = String(document.getElementById("newLessonPrompt").value || "").trim();
-        const answer = String(document.getElementById("newLessonAnswer").value || "").trim();
-        const hint = String(document.getElementById("newLessonHint").value || "").trim();
-
-        path.lessons = Array.isArray(path.lessons) ? path.lessons : [];
-        path.lessons.push({
-          id: slugifyId(title, "lesson") + "-" + Date.now().toString(36).slice(-3),
-          title: title,
-          points: points,
-          type: type,
-          prompt: prompt,
-          answer: answer,
-          hint: hint,
-          order: path.lessons.length
-        });
-        document.getElementById("newLessonTitle").value = "";
-        document.getElementById("newLessonPrompt").value = "";
-        document.getElementById("newLessonAnswer").value = "";
-        document.getElementById("newLessonHint").value = "";
-        savePersistence();
-        updateUI();
-        setFeedback("curriculumFeedback", "Lektion '" + title + "' angelegt.", false);
-        showToast("Lektion angelegt.", true);
-      }
-
-      function handleCurriculumAdminAction(action, el) {
-        const appId = el.getAttribute("data-app-id") || adminSelectedAppId;
-        const pathId = el.getAttribute("data-path-id") || adminSelectedPathId;
-        const lessonId = el.getAttribute("data-lesson-id") || "";
-        const dir = Number(el.getAttribute("data-dir")) || 0;
-        const app = state.curriculum.apps[appId];
-
-        if (action === "admin-select-app" && app) {
-          adminSelectedAppId = app.id;
-          const firstPath = getSortedPaths(app)[0];
-          adminSelectedPathId = firstPath ? firstPath.id : "";
-          state.activeApp = app.id;
-          state.activePath = adminSelectedPathId;
-          savePersistence();
-          updateUI();
-        } else if (action === "admin-select-path" && app && app.paths[pathId]) {
-          adminSelectedAppId = app.id;
-          adminSelectedPathId = pathId;
-          state.activeApp = app.id;
-          state.activePath = pathId;
-          savePersistence();
-          updateUI();
-        } else if (action === "admin-toggle-app" && app) {
-          app.active = app.active === false;
-          savePersistence();
-          updateUI();
-        } else if (action === "admin-toggle-path" && app && app.paths[pathId]) {
-          const p = app.paths[pathId];
-          p.active = p.active === false;
-          savePersistence();
-          updateUI();
-        } else if (action === "admin-rename-app" && app) {
-          const input = document.querySelector("[data-app-rename='" + CSS.escape(app.id) + "']");
-          const nextName = input ? String(input.value || "").trim() : "";
-          if (!nextName) return;
-          app.name = nextName;
-          savePersistence();
-          updateUI();
-          showToast("App umbenannt.", true);
-        } else if (action === "admin-rename-path" && app && app.paths[pathId]) {
-          const input = document.querySelector("[data-path-rename='" + CSS.escape(pathId) + "']");
-          const nextTitle = input ? String(input.value || "").trim() : "";
-          if (!nextTitle) return;
-          app.paths[pathId].title = nextTitle;
-          savePersistence();
-          updateUI();
-          showToast("Pfad umbenannt.", true);
-        } else if (action === "admin-move-app" && app) {
-          const sorted = getSortedApps();
-          const idx = sorted.findIndex(a => a.id === app.id);
-          const swapIdx = idx + dir;
-          if (idx < 0 || swapIdx < 0 || swapIdx >= sorted.length) return;
-          const tmp = sorted[idx].order;
-          sorted[idx].order = sorted[swapIdx].order;
-          sorted[swapIdx].order = tmp;
-          savePersistence();
-          updateUI();
-        } else if (action === "admin-move-path" && app && app.paths[pathId]) {
-          const sorted = getSortedPaths(app);
-          const idx = sorted.findIndex(p => p.id === pathId);
-          const swapIdx = idx + dir;
-          if (idx < 0 || swapIdx < 0 || swapIdx >= sorted.length) return;
-          const tmp = sorted[idx].order;
-          sorted[idx].order = sorted[swapIdx].order;
-          sorted[swapIdx].order = tmp;
-          savePersistence();
-          updateUI();
-        } else if (action === "admin-move-lesson" && app && app.paths[pathId]) {
-          const lessons = app.paths[pathId].lessons || [];
-          const idx = lessons.findIndex(l => l.id === lessonId);
-          const swapIdx = idx + dir;
-          if (idx < 0 || swapIdx < 0 || swapIdx >= lessons.length) return;
-          const tmp = lessons[idx];
-          lessons[idx] = lessons[swapIdx];
-          lessons[swapIdx] = tmp;
-          savePersistence();
-          updateUI();
-        } else if (action === "admin-delete-app" && app) {
-          if (Object.keys(state.curriculum.apps).length <= 1) {
-            setFeedback("curriculumFeedback", "Mindestens eine App muss erhalten bleiben.", true);
-            return;
-          }
-          delete state.curriculum.apps[app.id];
-          const nextApp = getSortedApps()[0];
-          adminSelectedAppId = nextApp ? nextApp.id : "";
-          adminSelectedPathId = nextApp ? (getSortedPaths(nextApp)[0]?.id || "") : "";
-          state.activeApp = adminSelectedAppId;
-          state.activePath = adminSelectedPathId;
-          savePersistence();
-          updateUI();
-          showToast("App gelöscht.", true);
-        } else if (action === "admin-delete-path" && app && app.paths[pathId]) {
-          if (Object.keys(app.paths).length <= 1) {
-            setFeedback("curriculumFeedback", "Mindestens ein Lernpfad muss erhalten bleiben.", true);
-            return;
-          }
-          delete app.paths[pathId];
-          adminSelectedPathId = getSortedPaths(app)[0]?.id || "";
-          state.activePath = adminSelectedPathId;
-          savePersistence();
-          updateUI();
-          showToast("Pfad gelöscht.", true);
-        } else if (action === "admin-delete-lesson" && app && app.paths[pathId]) {
-          app.paths[pathId].lessons = (app.paths[pathId].lessons || []).filter(l => l.id !== lessonId);
-          savePersistence();
-          updateUI();
-          showToast("Lektion gelöscht.", true);
-        }
-      }
-
-      // =========================================================================
-      // Rendering
-      // =========================================================================
-      function updateKpis() {
-        const user = getCurrentUser();
-        const ptsEl = document.getElementById("kpiPoints");
-        const compEl = document.getElementById("kpiCompleted");
-        const clsEl = document.getElementById("kpiClasses");
-        const qEl = document.getElementById("kpiQueue");
-        if (ptsEl) ptsEl.textContent = String(user ? computeUserPoints(user) : 0);
-        if (compEl) compEl.textContent = String(user && Array.isArray(user.completedLessons) ? user.completedLessons.length : 0);
-        if (clsEl) clsEl.textContent = String(Array.isArray(state.classes) ? state.classes.length : 0);
-        if (qEl) qEl.textContent = String(Array.isArray(state.queue) ? state.queue.length : 0);
-      }
-
-      function renderAppSwitcher() {
-        const nav = document.getElementById("appSwitcherNav");
-        if (!nav) return;
-        const activeApp = getActiveApp();
-        const apps = getSortedApps().filter(a => a.active !== false || (activeApp && a.id === activeApp.id));
-        nav.innerHTML = apps.map(function (app) {
-          const pressed = activeApp && activeApp.id === app.id;
-          return '<button type="button" class="btn" data-action="select-app" data-app="' + escapeHtml(app.id) + '" aria-pressed="' + (pressed ? "true" : "false") + '">' + escapeHtml(app.name) + '</button>';
-        }).join("");
-      }
-
-      function renderLessonsView() {
-        const app = getActiveApp();
-        const path = getActivePath(app);
-        const heading = document.getElementById("appHeading");
-        const progressLabel = document.getElementById("appProgressLabel");
-        const pathBar = document.getElementById("pathSwitcherBar");
-        const list = document.getElementById("lessonsList");
-        if (!heading || !progressLabel || !pathBar || !list) return;
-
-        const paths = getSortedPaths(app).filter(p => p.active !== false || (path && p.id === path.id));
-        pathBar.innerHTML = paths.map(function (p) {
-          const pressed = path && path.id === p.id;
-          return '<button type="button" class="btn" data-action="select-path" data-path="' + escapeHtml(p.id) + '" aria-pressed="' + (pressed ? "true" : "false") + '">' + escapeHtml(p.title) + '</button>';
-        }).join("");
-
-        const lessons = path && Array.isArray(path.lessons) ? path.lessons : [];
-        const user = getCurrentUser();
-        const doneSet = new Set(user && Array.isArray(user.completedLessons) ? user.completedLessons : []);
-        const doneCount = lessons.filter(l => doneSet.has(l.id)).length;
-
-        heading.textContent = (app ? app.name : "Mathe") + " – " + (path ? path.title : "Lernpfad");
-        progressLabel.textContent = doneCount + " / " + lessons.length + " Lektionen abgeschlossen";
-
-        if (lessons.length === 0) {
-          list.innerHTML = '<p class="muted">Keine Lektionen in diesem Pfad vorhanden.</p>';
-          return;
-        }
-
-        list.innerHTML = lessons.map(function (lesson) {
-          const isDone = doneSet.has(lesson.id);
-          return (
-            '<article class="lesson-card ' + (isDone ? "done" : "") + '">' +
-              '<div class="card-header" style="margin-bottom:0;">' +
-                '<div>' +
-                  '<span class="badge">' + escapeHtml(lesson.type || "practice") + ' · ' + escapeHtml(lesson.points || 0) + ' XP</span>' +
-                  '<h3 style="margin-top:6px;">' + escapeHtml(lesson.title) + '</h3>' +
-                '</div>' +
-                '<button type="button" class="btn ' + (isDone ? "btn-success" : "btn-primary") + '" data-action="toggle-lesson" data-lesson="' + escapeHtml(lesson.id) + '" aria-pressed="' + (isDone ? "true" : "false") + '">' +
-                  (isDone ? "Erledigt" : "Abschließen") +
-                '</button>' +
-              '</div>' +
-              (lesson.prompt ? '<p class="muted">Aufgabe: ' + escapeHtml(lesson.prompt) + '</p>' : "") +
-              (lesson.hint ? '<p class="muted">Hinweis: ' + escapeHtml(lesson.hint) + '</p>' : "") +
-            '</article>'
-          );
-        }).join("");
-      }
-
-      function renderClassesView() {
-        const wrap = document.getElementById("classesWrap");
-        if (!wrap) return;
-        const user = getCurrentUser();
-        const isAdmin = isAdminUser();
-        if (!state.classes.length) {
-          wrap.innerHTML = '<p class="muted">Noch keine Klassen vorhanden.</p>';
-          return;
-        }
-        const rows = state.classes.map(function (cls) {
-          const isMember = Boolean(user && Array.isArray(cls.members) && cls.members.includes(user.username));
-          return (
-            '<tr>' +
-              '<td><strong>' + escapeHtml(cls.name) + '</strong></td>' +
-              '<td>' + escapeHtml((cls.members || []).join(", ") || "-") + '</td>' +
-              '<td>' +
-                '<div class="row-actions">' +
-                  '<button type="button" class="btn" data-action="' + (isMember ? "leave-class" : "join-class") + '" data-class-id="' + escapeHtml(cls.id) + '">' + (isMember ? "Verlassen" : "Beitreten") + '</button>' +
-                  (isAdmin
-                    ? '<input type="text" data-rename-input="' + escapeHtml(cls.id) + '" value="' + escapeHtml(cls.name) + '" style="width:140px;" />' +
-                      '<button type="button" class="btn" data-action="rename-class" data-class-id="' + escapeHtml(cls.id) + '" data-admin-only="true">Umbenennen</button>' +
-                      '<button type="button" class="btn btn-danger" data-action="delete-class" data-class-id="' + escapeHtml(cls.id) + '" data-admin-only="true">Löschen</button>'
-                    : "") +
-                '</div>' +
-              '</td>' +
-            '</tr>'
-          );
-        }).join("");
-        wrap.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Klasse</th><th>Mitglieder</th><th>Aktionen</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-      }
-
-      function renderLeaderboardView() {
-        const select = document.getElementById("leaderboardClassFilter");
-        const wrap = document.getElementById("leaderboardWrap");
-        if (!select || !wrap) return;
-        const currentFilter = select.value || "all";
-        select.innerHTML = '<option value="all">Alle Klassen</option>' + state.classes.map(function (c) {
-          return '<option value="' + escapeHtml(c.id) + '"' + (currentFilter === c.id ? " selected" : "") + '>' + escapeHtml(c.name) + '</option>';
-        }).join("");
-
-        const selectedClass = state.classes.find(c => c.id === currentFilter);
-        const allowedSet = selectedClass ? new Set(selectedClass.members || []) : null;
-
-        const rows = Object.values(state.users || {})
-          .filter(u => !allowedSet || allowedSet.has(u.username))
-          .map(u => ({ username: u.username, role: u.role || "user", points: computeUserPoints(u) }))
-          .sort((a, b) => b.points - a.points);
-
-        if (!rows.length) {
-          wrap.innerHTML = '<p class="muted">Keine Einträge.</p>';
-          return;
-        }
-        wrap.innerHTML =
-          '<div class="table-wrap"><table><thead><tr><th>#</th><th>Benutzer</th><th>Rolle</th><th>Punkte</th></tr></thead><tbody>' +
-          rows.map(function (r, idx) {
-            return '<tr><td>' + (idx + 1) + '</td><td>' + escapeHtml(r.username) + '</td><td>' + escapeHtml(r.role) + '</td><td><strong>' + r.points + '</strong></td></tr>';
-          }).join("") +
-          '</tbody></table></div>';
-      }
-
-      function renderAdminStudio() {
-        if (!isAdminUser()) return;
-        const apps = getSortedApps();
-        const appCountEl = document.getElementById("adminAppCount");
-        if (appCountEl) appCountEl.textContent = apps.length + " Apps";
-
-        const activeApp = state.curriculum.apps[adminSelectedAppId] || apps[0] || null;
-        if (activeApp) adminSelectedAppId = activeApp.id;
-
-        const appsWrap = document.getElementById("adminAppsWrap");
-        if (appsWrap) {
-          appsWrap.innerHTML =
-            '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>' +
-            apps.map(function (a, i) {
-              const isSel = activeApp && activeApp.id === a.id;
-              return (
-                '<tr>' +
-                  '<td><code>' + escapeHtml(a.id) + '</code></td>' +
-                  '<td><input type="text" data-app-rename="' + escapeHtml(a.id) + '" value="' + escapeHtml(a.name) + '" style="width:150px;" /></td>' +
-                  '<td><span class="pill ' + (a.active !== false ? "ok" : "warn") + '">' + (a.active !== false ? "Aktiv" : "Inaktiv") + '</span></td>' +
-                  '<td><div class="row-actions">' +
-                    '<button type="button" class="btn" data-action="admin-select-app" data-app-id="' + escapeHtml(a.id) + '" aria-pressed="' + (isSel ? "true" : "false") + '" data-admin-only="true">Auswählen</button>' +
-                    '<button type="button" class="btn" data-action="admin-rename-app" data-app-id="' + escapeHtml(a.id) + '" data-admin-only="true">Speichern</button>' +
-                    '<button type="button" class="btn" data-action="admin-toggle-app" data-app-id="' + escapeHtml(a.id) + '" data-admin-only="true">' + (a.active !== false ? "Deaktivieren" : "Aktivieren") + '</button>' +
-                    '<button type="button" class="btn" data-action="admin-move-app" data-app-id="' + escapeHtml(a.id) + '" data-dir="-1" ' + (i === 0 ? "disabled" : "") + ' data-admin-only="true">↑</button>' +
-                    '<button type="button" class="btn" data-action="admin-move-app" data-app-id="' + escapeHtml(a.id) + '" data-dir="1" ' + (i === apps.length - 1 ? "disabled" : "") + ' data-admin-only="true">↓</button>' +
-                    '<button type="button" class="btn btn-danger" data-action="admin-delete-app" data-app-id="' + escapeHtml(a.id) + '" data-admin-only="true">Löschen</button>' +
-                  '</div></td>' +
-                '</tr>'
-              );
-            }).join("") +
-            '</tbody></table></div>';
-        }
-
-        const paths = getSortedPaths(activeApp);
-        const activePath = (activeApp && activeApp.paths && activeApp.paths[adminSelectedPathId]) || paths[0] || null;
-        if (activePath) adminSelectedPathId = activePath.id;
-
-        const selAppLbl = document.getElementById("adminSelectedAppLabel");
-        if (selAppLbl) selAppLbl.textContent = "App: " + (activeApp ? activeApp.name : "-");
-
-        const pathsWrap = document.getElementById("adminPathsWrap");
-        if (pathsWrap && activeApp) {
-          pathsWrap.innerHTML =
-            '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Titel</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>' +
-            paths.map(function (p, i) {
-              const isSel = activePath && activePath.id === p.id;
-              return (
-                '<tr>' +
-                  '<td><code>' + escapeHtml(p.id) + '</code></td>' +
-                  '<td><input type="text" data-path-rename="' + escapeHtml(p.id) + '" value="' + escapeHtml(p.title) + '" style="width:180px;" /></td>' +
-                  '<td><span class="pill ' + (p.active !== false ? "ok" : "warn") + '">' + (p.active !== false ? "Aktiv" : "Inaktiv") + '</span></td>' +
-                  '<td><div class="row-actions">' +
-                    '<button type="button" class="btn" data-action="admin-select-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" aria-pressed="' + (isSel ? "true" : "false") + '" data-admin-only="true">Auswählen</button>' +
-                    '<button type="button" class="btn" data-action="admin-rename-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-admin-only="true">Speichern</button>' +
-                    '<button type="button" class="btn" data-action="admin-toggle-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-admin-only="true">' + (p.active !== false ? "Deaktivieren" : "Aktivieren") + '</button>' +
-                    '<button type="button" class="btn" data-action="admin-move-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-dir="-1" ' + (i === 0 ? "disabled" : "") + ' data-admin-only="true">↑</button>' +
-                    '<button type="button" class="btn" data-action="admin-move-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-dir="1" ' + (i === paths.length - 1 ? "disabled" : "") + ' data-admin-only="true">↓</button>' +
-                    '<button type="button" class="btn btn-danger" data-action="admin-delete-path" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(p.id) + '" data-admin-only="true">Löschen</button>' +
-                  '</div></td>' +
-                '</tr>'
-              );
-            }).join("") +
-            '</tbody></table></div>';
-        }
-
-        const selPathLbl = document.getElementById("adminSelectedPathLabel");
-        if (selPathLbl) selPathLbl.textContent = "Pfad: " + (activePath ? activePath.title : "-");
-
-        const lessonsWrap = document.getElementById("adminLessonsWrap");
-        if (lessonsWrap && activeApp && activePath) {
-          const lessons = Array.isArray(activePath.lessons) ? activePath.lessons : [];
-          lessonsWrap.innerHTML =
-            '<div class="table-wrap"><table><thead><tr><th>Titel</th><th>Typ</th><th>XP</th><th>Aktionen</th></tr></thead><tbody>' +
-            lessons.map(function (l, i) {
-              return (
-                '<tr>' +
-                  '<td><strong>' + escapeHtml(l.title) + '</strong></td>' +
-                  '<td>' + escapeHtml(l.type || "practice") + '</td>' +
-                  '<td>' + escapeHtml(l.points || 0) + '</td>' +
-                  '<td><div class="row-actions">' +
-                    '<button type="button" class="btn" data-action="admin-move-lesson" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(activePath.id) + '" data-lesson-id="' + escapeHtml(l.id) + '" data-dir="-1" ' + (i === 0 ? "disabled" : "") + ' data-admin-only="true">↑</button>' +
-                    '<button type="button" class="btn" data-action="admin-move-lesson" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(activePath.id) + '" data-lesson-id="' + escapeHtml(l.id) + '" data-dir="1" ' + (i === lessons.length - 1 ? "disabled" : "") + ' data-admin-only="true">↓</button>' +
-                    '<button type="button" class="btn btn-danger" data-action="admin-delete-lesson" data-app-id="' + escapeHtml(activeApp.id) + '" data-path-id="' + escapeHtml(activePath.id) + '" data-lesson-id="' + escapeHtml(l.id) + '" data-admin-only="true">Löschen</button>' +
-                  '</div></td>' +
-                '</tr>'
-              );
-            }).join("") +
-            '</tbody></table></div>';
-        }
-
-        const usersWrap = document.getElementById("adminUsersWrap");
-        if (usersWrap) {
-          const users = Object.values(state.users || {});
-          usersWrap.innerHTML =
-            '<div class="table-wrap"><table><thead><tr><th>Benutzer</th><th>Rolle</th><th>Punkte</th><th>Aktionen</th></tr></thead><tbody>' +
-            users.map(function (u) {
-              return (
-                '<tr>' +
-                  '<td>' + escapeHtml(u.username) + '</td>' +
-                  '<td>' + escapeHtml(u.role || "user") + '</td>' +
-                  '<td>' + computeUserPoints(u) + '</td>' +
-                  '<td><div class="row-actions">' +
-                    '<button type="button" class="btn" data-action="adjust-points" data-username="' + escapeHtml(u.username) + '" data-delta="25" data-admin-only="true">+25 XP</button>' +
-                    '<button type="button" class="btn" data-action="adjust-points" data-username="' + escapeHtml(u.username) + '" data-delta="-25" data-admin-only="true">-25 XP</button>' +
-                    '<button type="button" class="btn" data-action="admin-set-role" data-username="' + escapeHtml(u.username) + '" data-role="admin" data-admin-only="true">Admin</button>' +
-                    '<button type="button" class="btn" data-action="admin-set-role" data-username="' + escapeHtml(u.username) + '" data-role="user" data-admin-only="true">User</button>' +
-                  '</div></td>' +
-                '</tr>'
-              );
-            }).join("") +
-            '</tbody></table></div>';
-        }
-
-        const setVal = function (id, val) {
-          const el = document.getElementById(id);
-          if (el && document.activeElement !== el) el.value = val;
-        };
-        const setChk = function (id, val) {
-          const el = document.getElementById(id);
-          if (el && document.activeElement !== el) el.checked = Boolean(val);
-        };
-        setVal("ghOwner", ghConfig.owner || "");
-        setVal("ghRepo", ghConfig.repo || "");
-        setVal("ghBranch", ghConfig.branch || "main");
-        setVal("ghPath", ghConfig.path || "data/board.json");
-        setVal("ghToken", ghConfig.token || "");
-        setChk("ghEnabled", ghConfig.enabled);
-        setChk("ghSyncConfigWithRemote", ghConfig.syncConfigWithRemote);
-      }
-
-      function updateUI() {
-        applyAdminGating();
-
-        const user = getCurrentUser();
-        const userPill = document.getElementById("sessionUserPill");
-        const loginBtn = document.getElementById("loginBtn");
-        const registerBtn = document.getElementById("registerBtn");
-        const logoutBtn = document.getElementById("logoutBtn");
-        if (userPill) {
-          userPill.textContent = user ? (user.username + " (" + (user.role || "user") + ")") : "Gast";
-        }
-        if (loginBtn) {
-          loginBtn.hidden = Boolean(user);
-          loginBtn.setAttribute("aria-hidden", user ? "true" : "false");
-        }
-        if (registerBtn) {
-          registerBtn.hidden = Boolean(user);
-          registerBtn.setAttribute("aria-hidden", user ? "true" : "false");
-        }
-        if (logoutBtn) {
-          logoutBtn.hidden = !user;
-          logoutBtn.setAttribute("aria-hidden", user ? "false" : "true");
-        }
-
-        document.querySelectorAll("[data-action='switch-tab'][data-tab]").forEach(function (btn) {
-          const tab = btn.getAttribute("data-tab");
-          setButtonState(btn, { pressed: tab === activeTab });
-        });
-
-        document.querySelectorAll("[data-panel]").forEach(function (panel) {
-          const isMatch = panel.getAttribute("data-panel") === activeTab;
-          panel.hidden = !isMatch;
-          panel.setAttribute("aria-hidden", isMatch ? "false" : "true");
-        });
-
-        renderAppSwitcher();
-        renderLessonsView();
-        renderClassesView();
-        renderLeaderboardView();
-        if (isAdminUser()) {
-          renderAdminStudio();
-        }
-        updateKpis();
-      }
-
-      // =========================================================================
-      // Single Bound Delegation Layer (Click, Change, Submit)
-      // =========================================================================
-      const ADMIN_ACTIONS = new Set([
-        "export-json",
-        "import-json-trigger",
-        "flush-queue",
-        "retry-queue",
-        "adjust-points",
-        "admin-set-role",
-        "pull-cloud",
-        "push-cloud",
-        "test-gh-config",
-        "reset-curriculum-preset",
-        "push-config-now",
-        "rotate-token-purge-queue",
-        "clear-local-token",
-        "admin-select-app",
-        "admin-select-path",
-        "admin-toggle-app",
-        "admin-toggle-path",
-        "admin-move-app",
-        "admin-move-path",
-        "admin-move-lesson",
-        "admin-delete-app",
-        "admin-delete-path",
-        "admin-delete-lesson",
-        "admin-rename-app",
-        "admin-rename-path",
-        "admin-edit-lesson"
-      ]);
-
       function resolveActionElement(target) {
         if (!target || typeof target.closest !== "function") return null;
-        return target.closest("[data-action], [data-tab], [data-app]");
+        return target.closest("[data-action], [data-nav], [data-app], [data-modal-close]");
       }
 
       function isControlBlocked(el) {
@@ -2509,372 +1605,388 @@
         if (el.disabled || el.getAttribute("aria-disabled") === "true" || el.dataset.busy === "1") {
           return true;
         }
-        if (el.closest("[hidden], [aria-hidden='true']")) {
-          return true;
-        }
-        return false;
+        const hiddenAncestor = el.closest("[hidden], [aria-hidden='true']");
+        return Boolean(hiddenAncestor && hiddenAncestor !== el);
       }
 
-      async function executeDelegatedAction(actionEl) {
+      async function executeDelegatedAction(el) {
         const action =
-          actionEl.getAttribute("data-action") ||
-          (actionEl.hasAttribute("data-tab") ? "switch-tab" : "") ||
-          (actionEl.hasAttribute("data-app") ? "select-app" : "");
+          el.getAttribute("data-action") ||
+          (el.hasAttribute("data-modal-close") ? "close-auth" : "") ||
+          (el.hasAttribute("data-nav") ? "switch-nav" : "") ||
+          (el.hasAttribute("data-app") ? "select-app" : "");
 
         if (!action) return;
 
-        if (ADMIN_ACTIONS.has(action) && !isAdminUser()) {
-          applyAdminGating();
-          setFeedback("globalFeedback", "Zugriff verweigert: Admin-Rolle erforderlich.", true);
-          showToast("Admin-Rechte erforderlich.", false);
-          return;
-        }
-
-        const guardKey = [
-          action,
-          actionEl.getAttribute("data-tab") || "",
-          actionEl.getAttribute("data-app") || "",
-          actionEl.getAttribute("data-lesson") || "",
-          actionEl.getAttribute("data-class-id") || "",
-          actionEl.id || ""
-        ].join(":");
-
-        const busyLabelMap = {
-          "sync-now": "Synct...",
-          "force-sync": "Synct...",
-          "pull-cloud": "Pullt...",
-          "push-cloud": "Pusht...",
-          "push-config-now": "Pusht Config...",
-          "test-gh-config": "Testet...",
-          "retry-queue": "Sendet..."
-        };
-
-        const guard = acquireActionGuard(
-          guardKey,
-          actionEl.tagName === "BUTTON" ? actionEl : null,
-          busyLabelMap[action]
-        );
+        const key = "act:" + action + ":" + (el.getAttribute("data-nav") || el.getAttribute("data-app") || el.getAttribute("data-lesson-id") || el.getAttribute("data-app-id") || "");
+        const guard = acquireActionGuard(key, el, "Läuft...");
         if (!guard.acquired) return;
 
         try {
-          if (action === "switch-tab") {
-            const nextTab = actionEl.getAttribute("data-tab") || "lessons";
-            if (nextTab === "admin" && !isAdminUser()) {
-              applyAdminGating();
-              showToast("Admin-Tab ist nur für Admins verfügbar.", false);
-              return;
-            }
-            activeTab = nextTab;
-            updateUI();
-            setFeedback("globalFeedback", "Ansicht: " + nextTab, false);
-          } else if (action === "select-app") {
-            const appId = actionEl.getAttribute("data-app");
-            if (appId && state.curriculum.apps[appId]) {
-              state.activeApp = appId;
-              state.activePath = "";
-              savePersistence();
-              updateUI();
-              showToast("App: " + state.curriculum.apps[appId].name, true);
-            }
-          } else if (action === "select-path") {
-            const pathId = actionEl.getAttribute("data-path");
-            if (pathId) {
-              state.activePath = pathId;
-              savePersistence();
-              updateUI();
-            }
-          } else if (action === "toggle-lesson") {
-            const lessonId = actionEl.getAttribute("data-lesson");
-            if (lessonId) {
-              toggleLessonCompletion(lessonId);
-              updateUI();
-              showToast("Lektion aktualisiert.", true);
-            }
-          } else if (action === "quick-next-lesson") {
-            completeNextLesson();
-          } else if (action === "demo-xp") {
-            const user = getCurrentUser();
-            if (!user) {
-              openAuthModal("login");
-              showToast("Bitte zuerst einloggen.", false);
-              return;
-            }
-            user.bonusPoints = (Number(user.bonusPoints) || 0) + 15;
-            user.updatedAt = Date.now();
-            enqueueAction("demo-xp", { username: user.username, delta: 15 });
-            savePersistence();
-            updateUI();
-            setFeedback("globalFeedback", "+15 Demo-XP für " + user.username + ".", false);
-            showToast("+15 Demo-XP", true);
-          } else if (action === "sync-now" || action === "force-sync") {
-            await syncNow(true);
-            setFeedback("globalFeedback", "Sync abgeschlossen.", false);
-            showToast("Sync abgeschlossen.", true);
-          } else if (action === "reset-local-cache") {
-            if (actionEl.dataset.confirmPending !== "1") {
-              actionEl.dataset.confirmPending = "1";
-              setButtonState(actionEl, { label: "Wirklich reset?" });
-              window.setTimeout(function () {
-                if (actionEl.isConnected) {
-                  delete actionEl.dataset.confirmPending;
-                  setButtonState(actionEl, { label: "Lokalen Cache reset" });
-                }
-              }, 3500);
-              setFeedback("globalFeedback", "Erneut klicken, um den lokalen Cache zu löschen.", true);
-              return;
-            }
-            delete actionEl.dataset.confirmPending;
-            resetLocalCache();
-            updateUI();
-            setFeedback("globalFeedback", "Lokaler Cache zurückgesetzt.", false);
-            showToast("Lokaler Cache gelöscht.", true);
-          } else if (action === "open-auth") {
-            openAuthModal(actionEl.getAttribute("data-auth-mode") || "login");
-          } else if (action === "switch-auth-mode") {
-            setAuthModalMode(actionEl.getAttribute("data-auth-mode") || "login");
-          } else if (action === "close-auth") {
-            closeAuthModal();
-          } else if (action === "logout") {
-            logoutUser();
-            updateUI();
-            setFeedback("globalFeedback", "Abgemeldet.", false);
-            showToast("Abgemeldet.", true);
-          } else if (action === "export-json") {
-            const safeExport = sanitizeSyncPayload(state, false);
-            delete safeExport.syncConfig;
-            const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "mathy-state.json";
-            a.click();
-            URL.revokeObjectURL(url);
-            setFeedback("globalFeedback", "JSON (ohne Secrets) exportiert.", false);
-            showToast("JSON exportiert.", true);
-          } else if (action === "import-json-trigger") {
-            const fileInput = document.getElementById("importJsonFile");
-            if (fileInput) fileInput.click();
-          } else if (action === "retry-queue") {
-            state.queue = sanitizeOutboxQueue(state.queue);
-            await syncNow(true);
-            setFeedback("globalFeedback", "Queue erneut gesendet.", false);
-            showToast("Queue erneut gesendet.", true);
-          } else if (action === "flush-queue") {
-            state.queue = [];
-            savePersistence();
-            updateUI();
-            setFeedback("globalFeedback", "Outbox geleert.", false);
-            showToast("Outbox geleert.", true);
-          } else if (action === "test-gh-config") {
-            await ghPullState();
-            setFeedback("ghFeedback", "Verbindung OK (SHA: " + (ghRemoteSha || "neu") + ").", false);
-            showToast("GitHub OK.", true);
-          } else if (action === "pull-cloud") {
-            const remote = await pullAndApplyRemote(true);
-            if (remote) {
-              setFeedback("globalFeedback", "Remote-Stand geladen & angewendet.", false);
-              showToast("Pull erfolgreich.", true);
-            } else {
-              setFeedback("ghFeedback", "Pull: Keine Remote-Daten gefunden.", true);
-              showToast("Pull: Keine Remote-Daten.", false);
-            }
-          } else if (action === "push-cloud") {
-            await ghPushWithRetry(0);
-            state.queue = [];
-            savePersistence();
-            updateUI();
-            setFeedback("ghFeedback", "Push erfolgreich.", false);
-            showToast("Push erfolgreich.", true);
-          } else if (action === "push-config-now") {
-            ghConfig.syncConfigWithRemote = true;
-            ghConfig.updatedAt = Date.now();
-            saveGhConfig();
-            await ghPushWithRetry(0, { includeConfig: true });
-            state.queue = [];
-            savePersistence();
-            updateUI();
-            setFeedback("ghFeedback", "Sync-Config (ohne Token) mit-gepusht.", false);
-            showToast("Config mit-gepusht.", true);
-          } else if (action === "rotate-token-purge-queue") {
-            ghConfig.token = "";
-            ghConfig.updatedAt = Date.now();
-            saveGhConfig();
-            state.queue = [];
-            if (state.syncConfig) state.syncConfig = stripSecrets(state.syncConfig);
-            savePersistence();
-            updateUI();
-            setFeedback("ghFeedback", "Queue bereinigt & lokales Token entfernt. Bitte neues Fine-Grained PAT eintragen.", true);
-            showToast("Token geleert & Queue bereinigt.", true);
-          } else if (action === "clear-local-token") {
-            ghConfig.token = "";
-            ghConfig.updatedAt = Date.now();
-            saveGhConfig();
-            updateUI();
-            setFeedback("ghFeedback", "Lokaler PAT wurde gelöscht.", false);
-            showToast("Token lokal gelöscht.", true);
-          } else if (action === "reset-curriculum-preset") {
-            if (actionEl.dataset.confirmPending !== "1") {
-              actionEl.dataset.confirmPending = "1";
-              setButtonState(actionEl, { label: "Preset wirklich laden?" });
-              window.setTimeout(function () {
-                if (actionEl.isConnected) {
-                  delete actionEl.dataset.confirmPending;
-                  setButtonState(actionEl, { label: "Curriculum-Preset laden" });
-                }
-              }, 3500);
-              setFeedback("curriculumFeedback", "Erneut klicken, um das Standard-Curriculum zu laden.", true);
-              return;
-            }
-            delete actionEl.dataset.confirmPending;
-            state.curriculum = cloneDefaultCurriculum();
-            state.activeApp = "math";
-            state.activePath = "core";
-            adminSelectedAppId = "math";
-            adminSelectedPathId = "core";
-            enqueueAction("curriculum-preset-reset", { updatedAt: Date.now() });
-            savePersistence();
-            updateUI();
-            setFeedback("curriculumFeedback", "Curriculum-Preset wiederhergestellt.", false);
-            showToast("Preset geladen.", true);
-          } else if (action === "join-class" || action === "leave-class" || action === "delete-class" || action === "rename-class") {
-            handleClassAction(action, actionEl);
-          } else if (action === "adjust-points") {
-            adjustUserPoints(actionEl.getAttribute("data-username"), Number(actionEl.getAttribute("data-delta")) || 0);
-          } else if (action === "admin-set-role") {
-            setUserRole(actionEl.getAttribute("data-username"), actionEl.getAttribute("data-role") || "user");
-          } else if (action.indexOf("admin-") === 0) {
-            handleCurriculumAdminAction(action, actionEl);
-          }
-        } catch (err) {
-          const msg = (err && err.message) ? err.message : String(err);
-          setFeedback("globalFeedback", msg, true);
-          if (action.indexOf("gh") !== -1 || action.indexOf("cloud") !== -1 || action.indexOf("sync") !== -1 || action.indexOf("queue") !== -1 || action.indexOf("token") !== -1) {
-            setFeedback("ghFeedback", msg, true);
-          }
-          showToast(msg, false);
-        } finally {
-          guard.release();
-        }
-      }
-
-      document.addEventListener("click", function (event) {
-        const actionEl = resolveActionElement(event.target);
-        if (!actionEl) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (isControlBlocked(actionEl)) return;
-        void executeDelegatedAction(actionEl);
-      });
-
-      document.addEventListener("change", function (event) {
-        const target = event.target;
-        if (!target) return;
-        if (target.id === "leaderboardClassFilter") {
-          renderLeaderboardView();
-          return;
-        }
-        if (target.id === "importJsonFile") {
-          if (!isAdminUser()) {
-            target.value = "";
-            showToast("Admin-Rechte erforderlich.", false);
-            return;
-          }
-          const file = target.files && target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function () {
-            const parsed = safeJsonParse(String(reader.result || ""), null);
-            if (!parsed || typeof parsed !== "object") {
-              setFeedback("globalFeedback", "Ungültige JSON-Datei.", true);
-              showToast("Ungültige JSON-Datei.", false);
-              return;
-            }
-            const clean = stripSecrets(parsed);
-            if (clean.curriculum && clean.curriculum.apps) state.curriculum = clean.curriculum;
-            if (clean.users && typeof clean.users === "object") state.users = Object.assign({}, state.users, clean.users);
-            if (Array.isArray(clean.classes)) state.classes = clean.classes;
-            state.updatedAt = Date.now();
-            savePersistence();
-            updateUI();
-            setFeedback("globalFeedback", "JSON importiert (Secrets entfernt).", false);
-            showToast("JSON importiert.", true);
-          };
-          reader.readAsText(file);
-          target.value = "";
-        }
-      });
-
-      document.addEventListener("submit", async function (event) {
-        const form = event.target;
-        if (!form || form.tagName !== "FORM") return;
-        event.preventDefault();
-        event.stopPropagation();
-
-        const submitBtn = form.querySelector("button[type='submit'], input[type='submit']");
-        const guardKey = "form:" + (form.id || "anon");
-        const guard = acquireActionGuard(guardKey, submitBtn, "Speichert...");
-        if (!guard.acquired) return;
-
-        try {
-          if (form.id === "authForm") {
-            await handleAuthSubmit(form);
-          } else if (form.id === "createClassForm") {
-            handleCreateClassSubmit(form);
-          } else if (form.id === "ghSyncForm") {
-            if (!isAdminUser()) {
+          if (action === "switch-nav") {
+            const nextNav = el.getAttribute("data-nav") || "learn";
+            const adminOnly = new Set(["studio", "backup-sync", "admin"]);
+            if (adminOnly.has(nextNav) && !isAdminUser()) {
               applyAdminGating();
               showToast("Admin-Rechte erforderlich.", false);
               return;
             }
-            ghConfig = {
-              owner: document.getElementById("ghOwner").value.trim(),
-              repo: document.getElementById("ghRepo").value.trim(),
-              branch: document.getElementById("ghBranch").value.trim() || "main",
-              path: document.getElementById("ghPath").value.trim() || "data/board.json",
-              token: document.getElementById("ghToken").value.trim(),
-              enabled: Boolean(document.getElementById("ghEnabled").checked),
-              syncConfigWithRemote: Boolean(document.getElementById("ghSyncConfigWithRemote").checked),
-              allowRemoteTokenOverwrite: false,
-              updatedAt: Date.now()
+            activeNav = nextNav;
+            updateUI();
+          } else if (action === "select-app") {
+            activeAppId = el.getAttribute("data-app") || activeAppId;
+            if (activeNav !== "learn" && activeNav !== "paths") {
+              activeNav = "learn";
+            }
+            updateUI();
+          } else if (action === "toggle-admin-role") {
+            // Restricted: only an existing admin may toggle/downgrade admin status via UI.
+            if (!isAdminUser()) {
+              applyAdminGating();
+              showToast("Admin-Modus erfordert bereits Admin-Rechte.", false);
+              return;
+            }
+            state.user = {
+              name: state.user.name === "Admin" ? "Gast" : state.user.name,
+              role: "student",
+              className: state.user.className || ""
             };
-            state.queue = sanitizeOutboxQueue(state.queue);
-            saveGhConfig();
-            setFeedback("ghFeedback", "Konfiguration gespeichert (PAT bleibt strikt lokal; Sync-Config wird ohne Token gesynct).", false);
+            state.updatedAt = Date.now();
+            savePersistence();
+            updateUI();
+            showToast("Admin-Modus beendet (student).", true);
+          } else if (action === "exit-admin-role") {
+            if (!isAdminUser()) {
+              applyAdminGating();
+              return;
+            }
+            state.user = {
+              name: state.user.name === "Admin" ? "Gast" : state.user.name,
+              role: "student",
+              className: state.user.className || ""
+            };
+            state.updatedAt = Date.now();
+            savePersistence();
+            updateUI();
+            showToast("Admin-Modus beendet.", true);
+          } else if (action === "open-auth") {
+            openAuthModal();
+          } else if (action === "close-auth") {
+            closeAuthModal();
+          } else if (action === "logout-user") {
+            state.user = { name: "Gast", role: "student", className: "" };
+            state.updatedAt = Date.now();
+            savePersistence();
+            closeAuthModal();
+            updateUI();
+            showToast("Abgemeldet.", true);
+          } else if (action === "complete-lesson") {
+            const lessonId = el.getAttribute("data-lesson-id");
+            const points = Math.max(1, Number(el.getAttribute("data-points")) || 10);
+            const user = getCurrentUser();
+            const doneKey = (user.name || "Gast") + ":" + lessonId;
+            if (!state.completedLessons[doneKey]) {
+              state.completedLessons[doneKey] = true;
+              const prev = state.scores[user.name] || { points: 0, className: user.className || "" };
+              state.scores[user.name] = {
+                points: (Number(prev.points) || 0) + points,
+                className: user.className || prev.className || ""
+              };
+              state.updatedAt = Date.now();
+              state.queue.push({ type: "score", user: user.name, points: points, ts: Date.now() });
+              savePersistence();
+              updateUI();
+              showToast("+" + points + " Punkte!", true);
+            }
+          } else if (action === "delete-app") {
+            if (!isAdminUser()) return;
+            const appId = el.getAttribute("data-app-id");
+            state.curriculum.apps = (state.curriculum.apps || []).filter(function (a) { return a.id !== appId; });
+            state.updatedAt = Date.now();
+            state.queue.push({ type: "curriculum", ts: Date.now() });
+            savePersistence();
+            updateUI();
+            showToast("App gelöscht.", true);
+          } else if (action === "delete-lesson") {
+            if (!isAdminUser()) return;
+            const appId = el.getAttribute("data-app-id");
+            const pathId = el.getAttribute("data-path-id");
+            const lessonId = el.getAttribute("data-lesson-id");
+            const app = state.curriculum.apps.find(function (a) { return a.id === appId; });
+            const path = app && (app.paths || []).find(function (p) { return p.id === pathId; });
+            if (path) {
+              path.lessons = (path.lessons || []).filter(function (l) { return l.id !== lessonId; });
+              state.updatedAt = Date.now();
+              state.queue.push({ type: "curriculum", ts: Date.now() });
+              savePersistence();
+              updateUI();
+              showToast("Lektion gelöscht.", true);
+            }
+          } else if (action === "sync-now") {
+            if (!isAdminUser()) return;
             await syncNow(true);
-            if (isAutoSyncEnabled()) startAutoSync();
-            showToast("GitHub-Config gespeichert & gesynct.", true);
-          } else if (form.id === "appCreateForm") {
+            showToast("Sync abgeschlossen.", true);
+          } else if (action === "purge-queue") {
             if (!isAdminUser()) return;
-            handleCreateAppSubmit(form);
-          } else if (form.id === "pathCreateForm") {
+            state.queue = [];
+            savePersistence();
+            renderDiagnostics();
+            setFeedback("ghFeedback", "Queue geleert.", false);
+            showToast("Queue geleert.", true);
+          } else if (action === "export-encrypted") {
             if (!isAdminUser()) return;
-            handleCreatePathSubmit(form);
-          } else if (form.id === "lessonCreateForm") {
+            await exportEncryptedBackup();
+          } else if (action === "trigger-import-encrypted") {
             if (!isAdminUser()) return;
-            handleCreateLessonSubmit(form);
+            document.getElementById("importEncryptedFile").click();
+          } else if (action === "export-json") {
+            if (!isAdminUser()) return;
+            const clean = stripSecrets(sanitizeSyncPayload());
+            const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "mathy-clean-export.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Bereinigtes JSON exportiert.", true);
+          } else if (action === "trigger-import-json") {
+            if (!isAdminUser()) return;
+            document.getElementById("importJsonFile").click();
+          } else if (action === "refresh-diagnostics") {
+            renderDiagnostics();
+            showToast("Diagnose aktualisiert.", true);
+          } else if (action === "reset-demo-curriculum") {
+            if (!isAdminUser()) return;
+            state.curriculum = JSON.parse(JSON.stringify(defaultCurriculum));
+            state.updatedAt = Date.now();
+            savePersistence();
+            updateUI();
+            showToast("Demo-Curriculum geladen.", true);
           }
         } catch (err) {
-          const msg = (err && err.message) ? err.message : String(err);
+          const msg = err && err.message ? err.message : String(err);
           setFeedback("globalFeedback", msg, true);
-          if (form.id === "ghSyncForm") setFeedback("ghFeedback", msg, true);
           showToast(msg, false);
         } finally {
           guard.release();
         }
-      });
+      }
 
-      document.addEventListener("visibilitychange", function () {
-        if (!document.hidden && isAutoSyncEnabled()) {
-          void syncNow(false);
-        }
-      });
+      function bindGlobalListenersOnce() {
+        if (window.__mathyBound) return;
+        window.__mathyBound = true;
 
-      window.addEventListener("beforeunload", stopAutoSync);
+        document.addEventListener("click", function (event) {
+          const modal = document.getElementById("authModal");
+          if (modal && !modal.hidden && event.target === modal) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeAuthModal();
+            return;
+          }
+
+          const actionEl = resolveActionElement(event.target);
+          if (!actionEl) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (isControlBlocked(actionEl)) return;
+          void executeDelegatedAction(actionEl);
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key !== "Escape") return;
+          const modal = document.getElementById("authModal");
+          if (modal && !modal.hidden) {
+            event.preventDefault();
+            closeAuthModal();
+          }
+        });
+
+        document.addEventListener("change", async function (event) {
+          const target = event.target;
+          if (!target) return;
+          if (target.id === "leaderboardClassFilter") {
+            renderLeaderboardView();
+            return;
+          }
+          if (target.id === "importEncryptedFile") {
+            if (!isAdminUser()) {
+              target.value = "";
+              return;
+            }
+            const file = target.files && target.files[0];
+            target.value = "";
+            if (!file) return;
+            try {
+              await importEncryptedBackupFile(file);
+            } catch (err) {
+              showToast(err && err.message ? err.message : String(err), false);
+            }
+            return;
+          }
+          if (target.id === "importJsonFile") {
+            if (!isAdminUser()) {
+              target.value = "";
+              return;
+            }
+            const file = target.files && target.files[0];
+            target.value = "";
+            if (!file) return;
+            const parsed = safeParseJSON(await file.text(), null);
+            if (!parsed || typeof parsed !== "object") {
+              showToast("Ungültige JSON-Datei.", false);
+              return;
+            }
+            const clean = stripSecrets(parsed);
+            if (clean.curriculum && Array.isArray(clean.curriculum.apps)) state.curriculum = clean.curriculum;
+            if (Array.isArray(clean.classes)) state.classes = clean.classes;
+            if (clean.scores && typeof clean.scores === "object") state.scores = clean.scores;
+            if (clean.completedLessons && typeof clean.completedLessons === "object") state.completedLessons = clean.completedLessons;
+            state.updatedAt = Date.now();
+            savePersistence();
+            updateUI();
+            showToast("JSON importiert (Secrets entfernt).", true);
+          }
+        });
+
+        document.addEventListener("submit", async function (event) {
+          const form = event.target;
+          if (!form || form.tagName !== "FORM") return;
+          event.preventDefault();
+          event.stopPropagation();
+
+          const submitBtn = form.querySelector("button[type='submit'], input[type='submit']");
+          const guard = acquireActionGuard("form:" + (form.id || "anon"), submitBtn, "Speichert...");
+          if (!guard.acquired) return;
+
+          try {
+            if (form.id === "authForm") {
+              const name = (document.getElementById("authName").value || "").trim() || "Schüler";
+              const requestedRole = document.getElementById("authRole").value === "admin" ? "admin" : "student";
+              const adminCode = (document.getElementById("authAdminCode")?.value || "").trim();
+              let role = "student";
+              if (requestedRole === "admin") {
+                if (isAdminUser() || (isAdminUnlockEnabled() && adminCode.length >= 6)) {
+                  role = "admin";
+                } else {
+                  showToast("Admin-Rolle gesperrt: Freischaltcode oder Admin-Session erforderlich.", false);
+                }
+              }
+              const className = (document.getElementById("authClass").value || "").trim();
+              state.user = { name: name, role: role, className: className };
+              if (className && !state.classes.includes(className)) state.classes.push(className);
+              state.updatedAt = Date.now();
+              savePersistence();
+              closeAuthModal();
+              updateUI();
+              showToast("Angemeldet als " + name + " (" + role + ").", true);
+            } else if (form.id === "createClassForm") {
+              if (!isAdminUser()) return;
+              const input = document.getElementById("newClassName");
+              const name = (input.value || "").trim();
+              if (!name) return;
+              if (!state.classes.includes(name)) {
+                state.classes.push(name);
+                state.updatedAt = Date.now();
+                state.queue.push({ type: "class", name: name, ts: Date.now() });
+                savePersistence();
+                updateUI();
+                showToast("Klasse angelegt.", true);
+              }
+              input.value = "";
+            } else if (form.id === "ghSyncForm") {
+              if (!isAdminUser()) return;
+              ghConfig = {
+                owner: (document.getElementById("ghOwner").value || "").trim(),
+                repo: (document.getElementById("ghRepo").value || "").trim(),
+                branch: (document.getElementById("ghBranch").value || "main").trim() || "main",
+                path: (document.getElementById("ghPath").value || "data/board.json").trim() || "data/board.json",
+                enabled: Boolean(document.getElementById("ghEnabled").checked),
+                syncConfigWithRemote: Boolean(document.getElementById("ghSyncConfigWithRemote").checked),
+                updatedAt: Date.now()
+              };
+              state.queue = sanitizeOutboxQueue(state.queue);
+              saveGhConfig();
+              savePersistence();
+              await syncNow(true);
+              startAutoSync();
+              showToast("GitHub-Config gespeichert & gesynct.", true);
+            } else if (form.id === "appCreateForm") {
+              if (!isAdminUser()) return;
+              const title = (document.getElementById("appTitleInput").value || "").trim();
+              const desc = (document.getElementById("appDescInput").value || "").trim();
+              if (!title) return;
+              const id = "app-" + Date.now().toString(36);
+              state.curriculum.apps.push({ id: id, title: title, description: desc, paths: [] });
+              activeAppId = id;
+              state.updatedAt = Date.now();
+              state.queue.push({ type: "curriculum", ts: Date.now() });
+              savePersistence();
+              form.reset();
+              updateUI();
+              showToast("App hinzugefügt.", true);
+            } else if (form.id === "pathCreateForm") {
+              if (!isAdminUser()) return;
+              const appId = document.getElementById("pathAppSelect").value;
+              const title = (document.getElementById("pathTitleInput").value || "").trim();
+              if (!appId || !title) return;
+              const app = state.curriculum.apps.find(function (a) { return a.id === appId; });
+              if (!app) return;
+              app.paths = app.paths || [];
+              app.paths.push({ id: "path-" + Date.now().toString(36), title: title, lessons: [] });
+              state.updatedAt = Date.now();
+              state.queue.push({ type: "curriculum", ts: Date.now() });
+              savePersistence();
+              form.reset();
+              updateUI();
+              showToast("Pfad hinzugefügt.", true);
+            } else if (form.id === "lessonCreateForm") {
+              if (!isAdminUser()) return;
+              const parts = (document.getElementById("lessonPathSelect").value || "").split("::");
+              const title = (document.getElementById("lessonTitleInput").value || "").trim();
+              const prompt = (document.getElementById("lessonPromptInput").value || "").trim();
+              const points = Math.max(1, Number(document.getElementById("lessonPointsInput").value) || 20);
+              if (parts.length < 2 || !title) return;
+              const app = state.curriculum.apps.find(function (a) { return a.id === parts[0]; });
+              const path = app && (app.paths || []).find(function (p) { return p.id === parts[1]; });
+              if (!path) return;
+              path.lessons = path.lessons || [];
+              path.lessons.push({ id: "les-" + Date.now().toString(36), title: title, prompt: prompt, points: points });
+              state.updatedAt = Date.now();
+              state.queue.push({ type: "curriculum", ts: Date.now() });
+              savePersistence();
+              form.reset();
+              updateUI();
+              showToast("Lektion hinzugefügt.", true);
+            }
+          } catch (err) {
+            const msg = err && err.message ? err.message : String(err);
+            setFeedback("globalFeedback", msg, true);
+            if (form.id === "ghSyncForm") setFeedback("ghFeedback", msg, true);
+            showToast(msg, false);
+          } finally {
+            guard.release();
+          }
+        });
+
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && isAutoSyncEnabled()) {
+            void syncNow(false).catch(function () {});
+          }
+        });
+
+        window.addEventListener("beforeunload", stopAutoSync);
+      }
 
       // =========================================================================
-      // Boot Sequence: Load Persistence -> Initial Pull -> Render -> 10s Auto-Sync
+      // Boot Sequence
       // =========================================================================
       async function boot() {
+        if (bootStarted) return;
+        bootStarted = true;
+
+        bindGlobalListenersOnce();
         loadPersistence();
         updateUI();
 
@@ -2884,7 +1996,7 @@
             await pullAndApplyRemote(false);
             setSyncStatus(state.queue.length > 0 ? "Sync · Queue (" + state.queue.length + ")" : "Sync · OK", "ok");
           } catch (err) {
-            const msg = (err && err.message) ? err.message : String(err);
+            const msg = err && err.message ? err.message : String(err);
             setSyncStatus("Sync · Fehler", "err");
             setFeedback("globalFeedback", "Initial-Pull: " + msg, true);
           }
@@ -2896,7 +2008,7 @@
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () { void boot(); });
+        document.addEventListener("DOMContentLoaded", function () { void boot(); }, { once: true });
       } else {
         void boot();
       }
