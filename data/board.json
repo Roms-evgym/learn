@@ -1,40 +1,92 @@
 {
-  "updatedAt": 1797706381583,
-  "classes": {
-    "cls-7a": {
-      "id": "cls-7a",
-      "name": "7A Mathematik",
-      "members": [
-        "admin"
-      ]
-    },
-    "cls-default": {
-      "id": "cls-default",
-      "name": "Evgym 2b",
-      "members": []
-    }
-  },
-  "users": {
-    "admin": {
-      "username": "admin",
-      "role": "admin",
-      "bonusPoints": 0,
-      "completed": {},
-      "classIds": [
-        "cls-7a"
-      ]
-    },
-    "romsy1314": {
-      "username": "romsy1314",
-      "role": "admin",
-      "bonusPoints": 0,
-      "completed": {},
-      "classIds": []
-    }
-  },
-  "queue": [],
+  "version": 2,
+  "updatedAt": 1797707444349,
+  "activeApp": "math",
+  "activePath": "core",
   "curriculum": {
     "apps": {
+      "math": {
+        "id": "math",
+        "name": "Mathe",
+        "active": true,
+        "order": 0,
+        "paths": {
+          "core": {
+            "id": "core",
+            "title": "Grundlagen & Algebra",
+            "active": true,
+            "order": 0,
+            "lessons": [
+              {
+                "id": "fractions",
+                "title": "Brüche & Kürzen",
+                "points": 50,
+                "type": "practice",
+                "prompt": "Kürze 12/18",
+                "answer": "2/3",
+                "hint": "Teile durch 6",
+                "order": 0
+              },
+              {
+                "id": "linear",
+                "title": "Lineare Gleichungen",
+                "points": 75,
+                "type": "quiz",
+                "prompt": "2x + 4 = 12",
+                "answer": "x = 4",
+                "hint": "-4 auf beiden Seiten",
+                "order": 1
+              },
+              {
+                "id": "geometry",
+                "title": "Flächen & Winkel",
+                "points": 60,
+                "type": "challenge",
+                "prompt": "Fläche Quadrat a=5",
+                "answer": "25",
+                "hint": "a * a",
+                "order": 2
+              }
+            ]
+          }
+        }
+      },
+      "logic": {
+        "id": "logic",
+        "name": "Logik",
+        "active": true,
+        "order": 1,
+        "paths": {
+          "foundations": {
+            "id": "foundations",
+            "title": "Aussagen & Folgen",
+            "active": true,
+            "order": 0,
+            "lessons": [
+              {
+                "id": "truth",
+                "title": "Wahrheitstabellen",
+                "points": 55,
+                "type": "practice",
+                "prompt": "1 UND 0",
+                "answer": "0",
+                "hint": "Konjunktion",
+                "order": 0
+              },
+              {
+                "id": "sequences",
+                "title": "Zahlenfolgen",
+                "points": 65,
+                "type": "quiz",
+                "prompt": "2, 4, 8, ?",
+                "answer": "16",
+                "hint": "Verdoppeln",
+                "order": 1
+              }
+            ]
+          }
+        }
+      },
       "stats": {
         "id": "stats",
         "name": "Statistik",
@@ -56,6 +108,16 @@
                 "answer": "6",
                 "hint": "(4+8)/2",
                 "order": 0
+              },
+              {
+                "id": "prob",
+                "title": "Wahrscheinlichkeit",
+                "points": 70,
+                "type": "challenge",
+                "prompt": "Münze Kopf",
+                "answer": "1/2",
+                "hint": "50%",
+                "order": 1
               }
             ]
           }
@@ -63,5 +125,62 @@
       }
     }
   },
-  "syncConfig": null
+  "users": {
+    "admin": {
+      "username": "admin",
+      "role": "admin",
+      "bonusPoints": 0,
+      "completed": {},
+      "classIds": [
+        "cls-7a"
+      ]
+    },
+    "romsy1314": {
+      "username": "romsy1314",
+      "role": "admin",
+      "bonusPoints": 0,
+      "completed": {},
+      "classIds": []
+    }
+  },
+  "classes": [
+    {
+      "id": "cls-7a",
+      "name": "7A Mathematik",
+      "members": [
+        "admin"
+      ],
+      "updatedAt": 1797707440320
+    }
+  ],
+  "queue": [
+    {
+      "at": 1797706872270,
+      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
+    },
+    {
+      "at": 1797706883445,
+      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
+    },
+    {
+      "at": 1797706888757,
+      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
+    },
+    {
+      "at": 1797706896406,
+      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
+    },
+    {
+      "at": 1797706897983,
+      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
+    }
+  ],
+  "syncConfig": {
+    "owner": "roms-evgym",
+    "repo": "learn",
+    "branch": "main",
+    "path": "data/board.json",
+    "enabled": true,
+    "updatedAt": 1797706914764
+  }
 }
