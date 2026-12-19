@@ -12,8 +12,8 @@
     :root {
       --bg-0: #060a13;
       --bg-1: #0c1426;
-      --surface: rgba(15, 23, 42, 0.84);
-      --surface-2: rgba(24, 37, 65, 0.9);
+      --surface: rgba(15, 23, 42, 0.86);
+      --surface-2: rgba(24, 37, 65, 0.92);
       --border: rgba(125, 211, 252, 0.2);
       --text: #e6eefc;
       --muted: #93a7c8;
@@ -80,6 +80,7 @@
       font-size: 1.2rem;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #061021;
+      flex-shrink: 0;
     }
 
     .brand h1 {
@@ -203,6 +204,7 @@
       border: 2px solid rgba(230, 238, 252, 0.3);
       border-top-color: var(--accent);
       animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
     }
 
     @keyframes spin {
@@ -400,7 +402,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header with App Switcher & Role Switcher -->
+    <!-- Top Header with App Switcher & Auth Trigger -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">M</div>
@@ -424,14 +426,14 @@
       <!-- Sidebar Navigation -->
       <aside class="sidebar" aria-label="Menünavigation">
         <div class="sidebar-title">Lernen</div>
-        <button type="button" class="nav-item" role="tab" data-nav="learn" aria-selected="true">Lernen</button>
-        <button type="button" class="nav-item" role="tab" data-nav="paths" aria-selected="false">Lernpfade</button>
-        <button type="button" class="nav-item" role="tab" data-nav="leaderboard" aria-selected="false">Rangliste</button>
+        <button type="button" class="nav-item" role="tab" data-nav="learn" data-tab="learn" aria-selected="true">Lernen</button>
+        <button type="button" class="nav-item" role="tab" data-nav="paths" data-tab="paths" aria-selected="false">Lernpfade</button>
+        <button type="button" class="nav-item" role="tab" data-nav="leaderboard" data-tab="leaderboard" aria-selected="false">Rangliste</button>
 
         <div class="sidebar-title" data-admin-only="true" hidden aria-hidden="true">Verwaltung</div>
-        <button type="button" class="nav-item" role="tab" data-nav="studio" data-admin-only="true" hidden aria-hidden="true">Curriculum-Studio</button>
-        <button type="button" class="nav-item" role="tab" data-nav="backup-sync" data-admin-only="true" hidden aria-hidden="true">Backup &amp; Sync</button>
-        <button type="button" class="nav-item" role="tab" data-nav="admin" data-admin-only="true" hidden aria-hidden="true">Admin</button>
+        <button type="button" class="nav-item" role="tab" data-nav="studio" data-tab="studio" data-admin-only="true" hidden aria-hidden="true">Curriculum-Studio</button>
+        <button type="button" class="nav-item" role="tab" data-nav="backup-sync" data-tab="backup-sync" data-admin-only="true" hidden aria-hidden="true">Backup &amp; Sync</button>
+        <button type="button" class="nav-item" role="tab" data-nav="admin" data-tab="admin" data-admin-only="true" hidden aria-hidden="true">Admin</button>
       </aside>
 
       <!-- Main Workspace -->
@@ -605,32 +607,55 @@
   <div id="authModal" class="modal-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal-card">
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <h3 id="authModalTitle" style="margin: 0;">Rolle &amp; Anmeldung</h3>
-        <button type="button" class="btn" data-modal-close="true" aria-label="Schließen">✕</button>
+        <h3 id="authModalTitle" style="margin: 0;">Anmelden &amp; Registrieren</h3>
+        <button type="button" class="btn" data-close-modal="true" data-modal-close="true" aria-label="Schließen">✕</button>
       </div>
-      <form id="authForm" class="form-grid">
+
+      <!-- Auth Modal Tabs -->
+      <div class="row" role="tablist" aria-label="Konto-Aktion" style="margin-bottom: 14px;">
+        <button type="button" class="btn primary" role="tab" id="authTabLogin" data-auth-tab="login" aria-selected="true" style="flex: 1 1 120px; justify-content: center;">Anmelden</button>
+        <button type="button" class="btn" role="tab" id="authTabRegister" data-auth-tab="register" aria-selected="false" style="flex: 1 1 120px; justify-content: center;">Registrieren</button>
+      </div>
+
+      <div id="authFeedback" class="feedback" role="status" aria-live="polite" hidden aria-hidden="true"></div>
+
+      <!-- Login Form -->
+      <form id="authLoginForm" class="form-grid" data-auth-panel="login">
         <label class="field">
-          Name
-          <input id="authName" type="text" placeholder="z. B. Lehrkraft" required />
+          Benutzername oder E-Mail
+          <input id="loginIdentifier" type="text" placeholder="z. B. admin oder max@schule.de" autocomplete="username" required />
         </label>
         <label class="field">
-          Rolle
-          <select id="authRole">
-            <option value="student">Schüler (student)</option>
-            <option value="admin" data-admin-only="true" hidden>Admin (admin)</option>
-          </select>
-        </label>
-        <label class="field" data-admin-unlock-wrap="true">
-          Admin-Freischaltcode (nur für Admin-Zugang)
-          <input id="authAdminCode" type="password" placeholder="Optionaler Code für Admin-Rolle" autocomplete="off" />
-        </label>
-        <label class="field">
-          Klasse (optional)
-          <input id="authClass" type="text" placeholder="z. B. 7b" />
+          Passwort
+          <input id="loginPassword" type="password" placeholder="Passwort eingeben" autocomplete="current-password" required />
         </label>
         <div class="row">
-          <button type="submit" class="btn primary">Übernehmen</button>
+          <button type="submit" class="btn primary">Anmelden</button>
           <button type="button" class="btn" data-action="logout-user">Abmelden</button>
+        </div>
+      </form>
+
+      <!-- Register Form (always student role) -->
+      <form id="authRegisterForm" class="form-grid" data-auth-panel="register" hidden aria-hidden="true">
+        <label class="field">
+          Name / Anzeigename
+          <input id="regName" type="text" placeholder="z. B. Max Mustermann" autocomplete="name" required />
+        </label>
+        <label class="field">
+          E-Mail oder Benutzername
+          <input id="regIdentifier" type="text" placeholder="z. B. max@schule.de" autocomplete="username" required />
+        </label>
+        <label class="field">
+          Passwort (mind. 6 Zeichen)
+          <input id="regPassword" type="password" placeholder="Mindestens 6 Zeichen" autocomplete="new-password" minlength="6" required />
+        </label>
+        <label class="field">
+          Passwort bestätigen
+          <input id="regPasswordConfirm" type="password" placeholder="Passwort wiederholen" autocomplete="new-password" minlength="6" required />
+        </label>
+        <p class="muted" style="margin: 0;">Neue Konten erhalten automatisch die Rolle <strong>student</strong>. Das Passwort wird lokal mit zufälligem Salt und SHA-256 gehasht.</p>
+        <div class="row">
+          <button type="submit" class="btn primary">Konto erstellen</button>
         </div>
       </form>
     </div>
@@ -643,13 +668,11 @@
       "use strict";
 
       // =========================================================================
-      // Constants, Guards & Early Core Declarations
+      // 1. Constants, Guards & Early Helper Definitions
       // =========================================================================
       const STORAGE_KEY = "mathy_state_v1";
       const COOKIE_KEY = "mathy_state_cookie";
       const GH_CONFIG_KEY = "mathy_gh_config_v1";
-      const LOCAL_PAT_KEY = "mathy_local_github_pat_v1";
-      const ADMIN_UNLOCK_HASH_KEY = "mathy_admin_unlock_code_v1";
       const SYNC_INTERVAL_MS = 10000;
       const ACTION_GUARD_TTL_MS = 8000;
       const PBKDF2_ITERATIONS = 250000;
@@ -666,7 +689,9 @@
         "pat",
         "authorization",
         "secret",
-        "password"
+        "password",
+        "passwordHash",
+        "salt"
       ]);
 
       let syncTimerId = null;
@@ -675,6 +700,16 @@
       let activeNav = "learn";
       let activeAppId = "";
       let bootStarted = false;
+
+      let ghConfig = {
+        owner: "",
+        repo: "",
+        branch: "main",
+        path: "data/board.json",
+        enabled: false,
+        syncConfigWithRemote: false,
+        updatedAt: Date.now()
+      };
 
       const inFlightActions = new Set();
       const inFlightTimers = new Map();
@@ -714,23 +749,26 @@
         ]
       };
 
+      const DEFAULT_ADMIN_SEED = {
+        id: "admin",
+        name: "Admin",
+        username: "Admin",
+        email: "admin@mathy.local",
+        role: "admin",
+        salt: "mathy-default-admin-salt-v1",
+        passwordHash: "",
+        createdAt: 0
+      };
+      const DEFAULT_ADMIN_PASSWORD = String(1314);
+
       const state = {
-        user: { name: "Gast", role: "student", className: "" },
+        user: { name: "Gast", role: "student" },
+        users: [],
         curriculum: JSON.parse(JSON.stringify(defaultCurriculum)),
         classes: ["7a", "7b"],
         scores: {},
         completedLessons: {},
         queue: [],
-        updatedAt: Date.now()
-      };
-
-      let ghConfig = {
-        owner: "",
-        repo: "",
-        branch: "main",
-        path: "data/board.json",
-        enabled: false,
-        syncConfigWithRemote: false,
         updatedAt: Date.now()
       };
 
@@ -743,144 +781,104 @@
         }
       }
 
+      function normalizeIdentifier(val) {
+        return String(val || "").trim().toLowerCase();
+      }
+
       function getCurrentUser() {
-        if (state && state.user && typeof state.user === "object") {
-          return state.user;
-        }
-        return { name: "Gast", role: "student", className: "" };
+        const u = state && state.user && typeof state.user === "object" ? state.user : null;
+        const name = u && typeof u.name === "string" && u.name.trim() ? u.name.trim() : "Gast";
+        const role = u && String(u.role || "").toLowerCase() === "admin" ? "admin" : "student";
+        return { name: name, role: role };
       }
 
       function isAdminUser() {
-        const user = getCurrentUser();
-        return String(user.role || "").toLowerCase() === "admin";
+        return getCurrentUser().role === "admin";
       }
 
-      function isAdminUnlockEnabled() {
-        try {
-          const params = new URLSearchParams(window.location.search || "");
-          if (params.get("adminUnlock") === "1") return true;
-          return window.localStorage.getItem(ADMIN_UNLOCK_HASH_KEY) === "enabled";
-        } catch (_err) {
-          return false;
+      function stripSecrets(value) {
+        if (Array.isArray(value)) {
+          return value.map(stripSecrets);
         }
+        if (value && typeof value === "object") {
+          const out = {};
+          Object.keys(value).forEach(function (k) {
+            if (SECRET_KEYS.has(k) || SECRET_KEYS.has(String(k).toLowerCase())) return;
+            out[k] = stripSecrets(value[k]);
+          });
+          return out;
+        }
+        return value;
       }
 
-      function readCookie(name) {
-        try {
-          const parts = document.cookie ? document.cookie.split("; ") : [];
-          for (const part of parts) {
-            if (part.startsWith(name + "=")) {
-              return decodeURIComponent(part.slice(name.length + 1));
+      function sanitizeOutboxQueue(queue) {
+        if (!Array.isArray(queue)) return [];
+        return queue
+          .filter(function (item) { return item && typeof item === "object"; })
+          .map(function (item) { return stripSecrets(item); })
+          .slice(-200);
+      }
+
+      function sanitizeSyncPayload() {
+        return stripSecrets({
+          curriculum: state.curriculum,
+          classes: Array.isArray(state.classes) ? state.classes.slice() : [],
+          scores: state.scores || {},
+          completedLessons: state.completedLessons || {},
+          queue: sanitizeOutboxQueue(state.queue),
+          updatedAt: Number(state.updatedAt) || Date.now()
+        });
+      }
+
+      function applyAdminGating() {
+        const admin = isAdminUser();
+        document.querySelectorAll("[data-admin-only='true']").forEach(function (el) {
+          el.hidden = !admin;
+          el.setAttribute("aria-hidden", admin ? "false" : "true");
+          if (el.tagName === "BUTTON" || el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") {
+            if (el.dataset.busy !== "1") {
+              el.disabled = !admin;
             }
           }
-        } catch (_err) {
-          return "";
-        }
-        return "";
-      }
-
-      function savePersistence() {
-        state.queue = sanitizeOutboxQueue(state.queue);
-        const cleanState = stripSecrets(state);
-        const serialized = JSON.stringify(cleanState);
-        try {
-          window.localStorage.setItem(STORAGE_KEY, serialized);
-        } catch (_err) {
-          // Ignore storage quota errors
-        }
-        writeCookie(COOKIE_KEY, JSON.stringify({ user: cleanState.user, updatedAt: cleanState.updatedAt }), 60 * 60 * 24 * 30);
-      }
-
-      function saveGhConfig() {
-        ghConfig = {
-          owner: String(ghConfig.owner || "").trim(),
-          repo: String(ghConfig.repo || "").trim(),
-          branch: String(ghConfig.branch || "main").trim() || "main",
-          path: String(ghConfig.path || "data/board.json").trim() || "data/board.json",
-          enabled: Boolean(ghConfig.enabled),
-          syncConfigWithRemote: Boolean(ghConfig.syncConfigWithRemote),
-          updatedAt: Date.now()
-        };
-        try {
-          window.localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
-        } catch (_err) {
-          // Ignore
-        }
-      }
-
-      function loadPersistence() {
-        let raw = "";
-        try {
-          raw = window.localStorage.getItem(STORAGE_KEY) || "";
-        } catch (_err) {
-          raw = "";
-        }
-        const parsed = safeParseJSON(raw, null);
-        if (parsed && typeof parsed === "object") {
-          const clean = stripSecrets(parsed);
-          if (clean.user && typeof clean.user === "object") {
-            state.user = {
-              name: String(clean.user.name || "Gast"),
-              role: String(clean.user.role || "student").toLowerCase() === "admin" ? "admin" : "student",
-              className: String(clean.user.className || "")
-            };
-          }
-          if (clean.curriculum && Array.isArray(clean.curriculum.apps) && clean.curriculum.apps.length > 0) {
-            state.curriculum = clean.curriculum;
-          }
-          if (Array.isArray(clean.classes)) state.classes = clean.classes;
-          if (clean.scores && typeof clean.scores === "object") state.scores = clean.scores;
-          if (clean.completedLessons && typeof clean.completedLessons === "object") state.completedLessons = clean.completedLessons;
-          state.queue = sanitizeOutboxQueue(clean.queue);
-          state.updatedAt = Number(clean.updatedAt) || Date.now();
-        } else {
-          const snap = safeParseJSON(readCookie(COOKIE_KEY), null);
-          if (snap && snap.user) {
-            state.user = {
-              name: String(snap.user.name || "Gast"),
-              role: String(snap.user.role || "student").toLowerCase() === "admin" ? "admin" : "student",
-              className: String(snap.user.className || "")
-            };
-          }
-        }
-
-        let ghRaw = "";
-        try {
-          ghRaw = window.localStorage.getItem(GH_CONFIG_KEY) || "";
-        } catch (_err) {
-          ghRaw = "";
-        }
-        const ghParsed = safeParseJSON(ghRaw, null);
-        if (ghParsed && typeof ghParsed === "object") {
-          ghConfig = {
-            owner: String(ghParsed.owner || ""),
-            repo: String(ghParsed.repo || ""),
-            branch: String(ghParsed.branch || "main") || "main",
-            path: String(ghParsed.path || "data/board.json") || "data/board.json",
-            enabled: Boolean(ghParsed.enabled),
-            syncConfigWithRemote: Boolean(ghParsed.syncConfigWithRemote),
-            updatedAt: Number(ghParsed.updatedAt) || Date.now()
-          };
+        });
+        const adminNavs = new Set(["studio", "backup-sync", "admin"]);
+        if (!admin && adminNavs.has(activeNav)) {
+          activeNav = "learn";
         }
       }
 
       // =========================================================================
-      // RBAC Gating, Feedback & Non-Destructive Button Guard
+      // 2. Feedback, Toasts, Modal & Action Guard Helpers
       // =========================================================================
-      function setFeedback(elementId, message, isError) {
-        const el = document.getElementById(elementId);
+      function setFeedback(id, msg, isErr) {
+        const el = document.getElementById(id);
         if (!el) return;
-        el.textContent = String(message || "");
-        el.classList.remove("ok", "err");
-        if (isError) el.classList.add("err");
+        el.textContent = String(msg || "");
+        el.classList.toggle("err", Boolean(isErr));
+        el.classList.toggle("ok", !isErr && Boolean(msg));
+        el.hidden = false;
+        el.setAttribute("aria-hidden", "false");
       }
 
-      function showToast(message, isOk) {
+      function setAuthFeedback(msg, isErr) {
+        setFeedback("authFeedback", msg, isErr);
+      }
+
+      function clearAuthFeedback() {
+        const el = document.getElementById("authFeedback");
+        if (!el) return;
+        el.textContent = "";
+        el.classList.remove("err", "ok");
+        el.hidden = true;
+        el.setAttribute("aria-hidden", "true");
+      }
+
+      function showToast(msg, isOk) {
         const stack = document.getElementById("toastStack");
         if (!stack) return;
         const toast = document.createElement("div");
-        toast.className = "toast" + (isOk === false ? " err" : "");
-        toast.textContent = String(message || "");
+        toast.className = "toast" + (isOk ? "" : " err");
+        toast.textContent = String(msg || "");
         stack.appendChild(toast);
         window.setTimeout(function () {
           toast.remove();
@@ -895,181 +893,158 @@
         if (tone) pill.classList.add(tone);
       }
 
-      function captureButtonLabelSlot(el) {
-        if (!el || el.tagName === "INPUT") return null;
-        let slot = buttonLabelSlots.get(el);
-        if (!slot) {
-          slot = el.querySelector("[data-btn-label]");
-          if (!slot) {
-            slot = document.createElement("span");
-            slot.setAttribute("data-btn-label", "1");
-            while (el.firstChild) {
-              slot.appendChild(el.firstChild);
-            }
-            el.appendChild(slot);
+      function setButtonState(btn, busy, busyLabel) {
+        if (!btn) return;
+        if (busy) {
+          if (!buttonLabelSlots.has(btn)) {
+            buttonLabelSlots.set(btn, btn.innerHTML);
           }
-          if (!el.dataset.defaultLabel) {
-            el.dataset.defaultLabel = slot.textContent || "";
-          }
-          buttonLabelSlots.set(el, slot);
-        }
-        return slot;
-      }
-
-      function setButtonState(el, opts) {
-        if (!el) return;
-        const options = opts || {};
-        const isBusy = Boolean(options.busy);
-        const isDisabled = Boolean(options.disabled || isBusy);
-
-        if (el.tagName === "BUTTON" || el.tagName === "INPUT" || el.tagName === "SELECT") {
-          el.disabled = isDisabled;
-        }
-        el.setAttribute("aria-disabled", isDisabled ? "true" : "false");
-        el.setAttribute("aria-busy", isBusy ? "true" : "false");
-        if (isBusy) {
-          el.dataset.busy = "1";
+          btn.dataset.busy = "1";
+          btn.disabled = true;
+          btn.setAttribute("aria-disabled", "true");
+          btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span><span>' + escapeHtml(busyLabel || "Läuft...") + "</span>";
         } else {
-          delete el.dataset.busy;
-        }
-
-        if (el.tagName !== "INPUT") {
-          const slot = captureButtonLabelSlot(el);
-          if (slot) {
-            if (typeof options.label === "string" && options.label.length > 0) {
-              slot.textContent = options.label;
-            } else if (!isBusy && typeof el.dataset.defaultLabel === "string") {
-              slot.textContent = el.dataset.defaultLabel;
-            }
-            let spinner = el.querySelector("[data-btn-spinner]");
-            if (isBusy) {
-              if (!spinner) {
-                spinner = document.createElement("span");
-                spinner.setAttribute("data-btn-spinner", "1");
-                spinner.className = "btn-spinner";
-                spinner.setAttribute("aria-hidden", "true");
-                el.insertBefore(spinner, slot);
-              }
-            } else if (spinner) {
-              spinner.remove();
-            }
+          delete btn.dataset.busy;
+          btn.disabled = false;
+          btn.removeAttribute("aria-disabled");
+          if (buttonLabelSlots.has(btn)) {
+            btn.innerHTML = buttonLabelSlots.get(btn);
+            buttonLabelSlots.delete(btn);
           }
         }
       }
 
-      function acquireActionGuard(key, controlEl, busyLabel) {
+      function acquireActionGuard(key, btn, busyLabel) {
+        if (!key) return { acquired: true, release: function () {} };
         if (inFlightActions.has(key)) {
           return { acquired: false, release: function () {} };
         }
         inFlightActions.add(key);
-        const prevDefaultLabel = controlEl && controlEl.dataset ? controlEl.dataset.defaultLabel : "";
-        if (controlEl) {
-          setButtonState(controlEl, { busy: true, disabled: true, label: busyLabel });
-        }
+        if (btn) setButtonState(btn, true, busyLabel);
 
         let released = false;
-        const timerId = window.setTimeout(release, ACTION_GUARD_TTL_MS);
-        inFlightTimers.set(key, timerId);
-
-        function release() {
+        const release = function () {
           if (released) return;
           released = true;
-          const t = inFlightTimers.get(key);
-          if (t !== undefined) {
-            window.clearTimeout(t);
+          inFlightActions.delete(key);
+          const existingTimer = inFlightTimers.get(key);
+          if (existingTimer) {
+            window.clearTimeout(existingTimer);
             inFlightTimers.delete(key);
           }
-          inFlightActions.delete(key);
-          if (controlEl && controlEl.isConnected) {
-            setButtonState(controlEl, {
-              busy: false,
-              disabled: false,
-              label: prevDefaultLabel || controlEl.dataset.defaultLabel
-            });
-          }
-        }
+          if (btn) setButtonState(btn, false);
+        };
+
+        const ttlTimer = window.setTimeout(function () {
+          release();
+        }, ACTION_GUARD_TTL_MS);
+        inFlightTimers.set(key, ttlTimer);
 
         return { acquired: true, release: release };
       }
 
-      function applyAdminGating() {
-        const isAdmin = typeof isAdminUser === "function" ? Boolean(isAdminUser()) : false;
-        document.querySelectorAll("[data-admin-only='true']").forEach(function (node) {
-          const isContainer = node.matches("section, div, form, details");
-          if (isAdmin) {
-            node.hidden = false;
-            node.setAttribute("aria-hidden", "false");
-            if (!isContainer && (node.tagName === "BUTTON" || node.tagName === "INPUT" || node.tagName === "SELECT" || node.tagName === "OPTION")) {
-              node.disabled = false;
-              node.setAttribute("aria-disabled", "false");
-            }
-          } else {
-            node.hidden = true;
-            node.setAttribute("aria-hidden", "true");
-            if (!isContainer && (node.tagName === "BUTTON" || node.tagName === "INPUT" || node.tagName === "SELECT" || node.tagName === "OPTION")) {
-              node.disabled = true;
-              node.setAttribute("aria-disabled", "true");
-            }
-          }
-        });
+      function setAuthModalTab(tab) {
+        const mode = tab === "register" ? "register" : "login";
+        const loginTab = document.getElementById("authTabLogin");
+        const regTab = document.getElementById("authTabRegister");
+        const loginForm = document.getElementById("authLoginForm");
+        const regForm = document.getElementById("authRegisterForm");
 
-        const unlockWrap = document.querySelector("[data-admin-unlock-wrap='true']");
-        const roleSelect = document.getElementById("authRole");
-        if (unlockWrap) {
-          const showUnlock = isAdmin || isAdminUnlockEnabled();
-          unlockWrap.hidden = !showUnlock;
-          unlockWrap.setAttribute("aria-hidden", showUnlock ? "false" : "true");
+        if (loginTab) {
+          loginTab.setAttribute("aria-selected", mode === "login" ? "true" : "false");
+          loginTab.classList.toggle("primary", mode === "login");
         }
-        if (roleSelect) {
-          const adminOption = roleSelect.querySelector("option[value='admin']");
-          if (adminOption) {
-            const allowAdminOption = isAdmin || isAdminUnlockEnabled();
-            adminOption.hidden = !allowAdminOption;
-            adminOption.disabled = !allowAdminOption;
-            if (!allowAdminOption && roleSelect.value === "admin") {
-              roleSelect.value = "student";
-            }
-          }
+        if (regTab) {
+          regTab.setAttribute("aria-selected", mode === "register" ? "true" : "false");
+          regTab.classList.toggle("primary", mode === "register");
         }
+        if (loginForm) {
+          loginForm.hidden = mode !== "login";
+          loginForm.setAttribute("aria-hidden", mode !== "login" ? "true" : "false");
+        }
+        if (regForm) {
+          regForm.hidden = mode !== "register";
+          regForm.setAttribute("aria-hidden", mode !== "register" ? "true" : "false");
+        }
+        clearAuthFeedback();
+      }
 
-        const adminNavs = new Set(["studio", "backup-sync", "admin"]);
-        if (!isAdmin && adminNavs.has(activeNav)) {
-          activeNav = "learn";
+      function openAuthModal(defaultTab) {
+        const modal = document.getElementById("authModal");
+        if (!modal) return;
+        setAuthModalTab(defaultTab || "login");
+        modal.hidden = false;
+        modal.setAttribute("aria-hidden", "false");
+        const focusEl =
+          (defaultTab === "register" ? document.getElementById("regName") : document.getElementById("loginIdentifier")) ||
+          modal.querySelector("input, button");
+        if (focusEl && typeof focusEl.focus === "function") {
+          window.requestAnimationFrame(function () { focusEl.focus(); });
         }
       }
 
-      // =========================================================================
-      // AES-GCM + PBKDF2 Encrypted Backup & Restore
-      // =========================================================================
-      function toBase64(bytes) {
-        let bin = "";
-        for (let i = 0; i < bytes.length; i += 1) {
-          bin += String.fromCharCode(bytes[i]);
-        }
-        return btoa(bin);
+      function closeAuthModal() {
+        const modal = document.getElementById("authModal");
+        if (!modal) return;
+        modal.hidden = true;
+        modal.setAttribute("aria-hidden", "true");
+        clearAuthFeedback();
       }
 
-      function fromBase64(b64) {
-        const bin = atob(b64);
-        const out = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i += 1) {
-          out[i] = bin.charCodeAt(i);
-        }
-        return out;
+      // =========================================================================
+      // 3. Web Crypto Password Hashing & AES-GCM Backup
+      // =========================================================================
+      function bytesToHex(bytes) {
+        return Array.from(bytes)
+          .map(function (b) { return b.toString(16).padStart(2, "0"); })
+          .join("");
+      }
+
+      function generateSaltHex() {
+        const buf = new Uint8Array(16);
+        crypto.getRandomValues(buf);
+        return bytesToHex(buf);
+      }
+
+      async function hashPasswordWithSalt(password, salt) {
+        const enc = new TextEncoder();
+        const data = enc.encode(String(salt || "") + ":" + String(password || ""));
+        const digest = await crypto.subtle.digest("SHA-256", data);
+        return bytesToHex(new Uint8Array(digest));
+      }
+
+      function findUserByIdentifier(identifier) {
+        const needle = normalizeIdentifier(identifier);
+        if (!needle || !Array.isArray(state.users)) return null;
+        return (
+          state.users.find(function (u) {
+            if (!u || typeof u !== "object") return false;
+            return (
+              normalizeIdentifier(u.username) === needle ||
+              normalizeIdentifier(u.email) === needle ||
+              normalizeIdentifier(u.name) === needle
+            );
+          }) || null
+        );
       }
 
       async function deriveAesKey(passphrase, saltBytes) {
         const enc = new TextEncoder();
-        const keyMaterial = await window.crypto.subtle.importKey(
+        const baseKey = await crypto.subtle.importKey(
           "raw",
-          enc.encode(passphrase),
+          enc.encode(String(passphrase || DEFAULT_EXPORT_PASSPHRASE)),
           "PBKDF2",
           false,
           ["deriveKey"]
         );
-        return window.crypto.subtle.deriveKey(
-          { name: "PBKDF2", salt: saltBytes, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
-          keyMaterial,
+        return crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt: saltBytes,
+            iterations: PBKDF2_ITERATIONS,
+            hash: "SHA-256"
+          },
+          baseKey,
           { name: "AES-GCM", length: 256 },
           false,
           ["encrypt", "decrypt"]
@@ -1077,33 +1052,27 @@
       }
 
       async function exportEncryptedBackup() {
-        const inputEl = document.getElementById("backupPassphrase");
-        const passphrase = (inputEl && inputEl.value ? inputEl.value.trim() : "") || DEFAULT_EXPORT_PASSPHRASE;
-        const salt = window.crypto.getRandomValues(new Uint8Array(16));
-        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const passInput = document.getElementById("backupPassphrase");
+        const passphrase = (passInput && passInput.value) ? passInput.value : DEFAULT_EXPORT_PASSPHRASE;
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
         const key = await deriveAesKey(passphrase, salt);
-
-        const payload = {
-          version: 1,
-          exportedAt: Date.now(),
-          ghConfig: stripSecrets(ghConfig),
-          state: stripSecrets(state)
-        };
-        const cipherBuf = await window.crypto.subtle.encrypt(
+        const payload = JSON.stringify(sanitizeSyncPayload());
+        const cipherBuf = await crypto.subtle.encrypt(
           { name: "AES-GCM", iv: iv },
           key,
-          new TextEncoder().encode(JSON.stringify(payload))
+          new TextEncoder().encode(payload)
         );
-
-        const bundle = {
-          alg: "AES-GCM-PBKDF2-SHA256",
+        const pkg = {
+          format: "mathy-aes-gcm-v1",
+          kdf: "PBKDF2-SHA256",
           iterations: PBKDF2_ITERATIONS,
-          salt: toBase64(salt),
-          iv: toBase64(iv),
-          ciphertext: toBase64(new Uint8Array(cipherBuf))
+          saltHex: bytesToHex(salt),
+          ivHex: bytesToHex(iv),
+          cipherHex: bytesToHex(new Uint8Array(cipherBuf)),
+          exportedAt: Date.now()
         };
-
-        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -1113,155 +1082,331 @@
         showToast("AES-GCM Backup exportiert.", true);
       }
 
-      async function importEncryptedBackupFile(file) {
-        const inputEl = document.getElementById("backupPassphrase");
-        const passphrase = (inputEl && inputEl.value ? inputEl.value.trim() : "") || DEFAULT_EXPORT_PASSPHRASE;
-        const bundle = safeParseJSON(await file.text(), null);
-        if (!bundle || !bundle.salt || !bundle.iv || !bundle.ciphertext) {
-          throw new Error("Ungültiges Backup-Format.");
+      function hexToBytes(hex) {
+        const clean = String(hex || "").replace(/[^0-9a-fA-F]/g, "");
+        const out = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
         }
-        const key = await deriveAesKey(passphrase, fromBase64(bundle.salt));
-        const plainBuf = await window.crypto.subtle.decrypt(
-          { name: "AES-GCM", iv: fromBase64(bundle.iv) },
+        return out;
+      }
+
+      async function importEncryptedBackupFile(file) {
+        const raw = await file.text();
+        const pkg = safeParseJSON(raw, null);
+        if (!pkg || pkg.format !== "mathy-aes-gcm-v1") {
+          throw new Error("Ungültiges AES-GCM Backup-Format.");
+        }
+        const passInput = document.getElementById("backupPassphrase");
+        const passphrase = (passInput && passInput.value) ? passInput.value : DEFAULT_EXPORT_PASSPHRASE;
+        const key = await deriveAesKey(passphrase, hexToBytes(pkg.saltHex));
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: hexToBytes(pkg.ivHex) },
           key,
-          fromBase64(bundle.ciphertext)
+          hexToBytes(pkg.cipherHex)
         );
-        const payload = safeParseJSON(new TextDecoder().decode(plainBuf), null);
-        if (!payload || typeof payload !== "object") {
-          throw new Error("Entschlüsselung fehlgeschlagen.");
+        const decoded = safeParseJSON(new TextDecoder().decode(plainBuf), null);
+        if (!decoded || typeof decoded !== "object") {
+          throw new Error("Entschlüsselter Backup-Inhalt ist ungültig.");
+        }
+        const clean = stripSecrets(decoded);
+        if (clean.curriculum && Array.isArray(clean.curriculum.apps)) state.curriculum = clean.curriculum;
+        if (Array.isArray(clean.classes)) state.classes = clean.classes;
+        if (clean.scores && typeof clean.scores === "object") state.scores = clean.scores;
+        if (clean.completedLessons && typeof clean.completedLessons === "object") state.completedLessons = clean.completedLessons;
+        state.updatedAt = Date.now();
+        savePersistence();
+        updateUI();
+        showToast("AES-GCM Backup wiederhergestellt.", true);
+      }
+
+      // =========================================================================
+      // 4. Triple-Layer Persistence & Default Admin Seed
+      // =========================================================================
+      function saveGhConfig() {
+        try {
+          const clean = stripSecrets(ghConfig);
+          localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(clean));
+        } catch (_err) {}
+      }
+
+      function loadGhConfig() {
+        try {
+          const parsed = safeParseJSON(localStorage.getItem(GH_CONFIG_KEY), null);
+          if (parsed && typeof parsed === "object") {
+            const clean = stripSecrets(parsed);
+            ghConfig = {
+              owner: String(clean.owner || "").trim(),
+              repo: String(clean.repo || "").trim(),
+              branch: String(clean.branch || "main").trim() || "main",
+              path: String(clean.path || "data/board.json").trim() || "data/board.json",
+              enabled: Boolean(clean.enabled),
+              syncConfigWithRemote: Boolean(clean.syncConfigWithRemote),
+              updatedAt: Number(clean.updatedAt) || Date.now()
+            };
+          }
+        } catch (_err) {}
+      }
+
+      function savePersistence() {
+        const snapshot = {
+          user: getCurrentUser(),
+          users: Array.isArray(state.users) ? state.users.slice() : [],
+          curriculum: state.curriculum,
+          classes: Array.isArray(state.classes) ? state.classes.slice() : [],
+          scores: state.scores || {},
+          completedLessons: state.completedLessons || {},
+          queue: sanitizeOutboxQueue(state.queue),
+          updatedAt: Number(state.updatedAt) || Date.now()
+        };
+        const serialized = JSON.stringify(snapshot);
+        try {
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (_err) {}
+        try {
+          window.name = JSON.stringify({ mathySnapshot: snapshot });
+        } catch (_err) {}
+        try {
+          const compact = encodeURIComponent(serialized.slice(0, 2400));
+          document.cookie = COOKIE_KEY + "=" + compact + "; path=/; max-age=2592000; SameSite=Lax";
+        } catch (_err) {}
+      }
+
+      function applySnapshot(snap) {
+        if (!snap || typeof snap !== "object") return;
+        if (snap.user && typeof snap.user === "object") {
+          state.user = {
+            name: String(snap.user.name || "Gast"),
+            role: String(snap.user.role || "student").toLowerCase() === "admin" ? "admin" : "student"
+          };
+        }
+        if (Array.isArray(snap.users)) {
+          state.users = snap.users.filter(function (u) { return u && typeof u === "object"; });
+        }
+        if (snap.curriculum && Array.isArray(snap.curriculum.apps)) {
+          state.curriculum = snap.curriculum;
+        }
+        if (Array.isArray(snap.classes)) {
+          state.classes = snap.classes.slice();
+        }
+        if (snap.scores && typeof snap.scores === "object") {
+          state.scores = snap.scores;
+        }
+        if (snap.completedLessons && typeof snap.completedLessons === "object") {
+          state.completedLessons = snap.completedLessons;
+        }
+        if (Array.isArray(snap.queue)) {
+          state.queue = sanitizeOutboxQueue(snap.queue);
+        }
+        if (Number(snap.updatedAt)) {
+          state.updatedAt = Number(snap.updatedAt);
+        }
+      }
+
+      function loadPersistence() {
+        loadGhConfig();
+        let loaded = null;
+        try {
+          loaded = safeParseJSON(localStorage.getItem(STORAGE_KEY), null);
+        } catch (_err) {}
+        if (!loaded) {
+          try {
+            const winData = safeParseJSON(window.name, null);
+            if (winData && winData.mathySnapshot) loaded = winData.mathySnapshot;
+          } catch (_err) {}
+        }
+        if (!loaded) {
+          try {
+            const match = document.cookie.split("; ").find(function (row) { return row.startsWith(COOKIE_KEY + "="); });
+            if (match) {
+              loaded = safeParseJSON(decodeURIComponent(match.split("=").slice(1).join("=")), null);
+            }
+          } catch (_err) {}
+        }
+        if (loaded) applySnapshot(loaded);
+      }
+
+      async function ensureDefaultAdminUser() {
+        if (!Array.isArray(state.users)) state.users = [];
+
+        const existingIndex = state.users.findIndex(function (u) {
+          if (!u || typeof u !== "object") return false;
+          return (
+            String(u.id || "") === "admin" ||
+            String(u.id || "") === "usr-admin-default" ||
+            normalizeIdentifier(u.username) === "admin" ||
+            normalizeIdentifier(u.email) === "admin@mathy.local"
+          );
+        });
+
+        const existing = existingIndex >= 0 ? state.users[existingIndex] : null;
+        const expectedSeedHash = await hashPasswordWithSalt(
+          DEFAULT_ADMIN_PASSWORD,
+          DEFAULT_ADMIN_SEED.salt
+        );
+
+        let salt = existing && existing.salt ? String(existing.salt) : DEFAULT_ADMIN_SEED.salt;
+        let passwordHash =
+          existing && existing.passwordHash ? String(existing.passwordHash) : "";
+
+        // Always compute the expected hash for the configured default Admin password ("1314")
+        // so fresh seeds and legacy/stale/mismatched records are repaired or migrated on boot.
+        const matchesCurrentSeedPassword =
+          Boolean(passwordHash) &&
+          passwordHash === (await hashPasswordWithSalt(DEFAULT_ADMIN_PASSWORD, salt));
+
+        if (!matchesCurrentSeedPassword) {
+          salt = DEFAULT_ADMIN_SEED.salt;
+          passwordHash = expectedSeedHash;
         }
 
-        if (payload.state && typeof payload.state === "object") {
-          const clean = stripSecrets(payload.state);
+        const cleanAdmin = {
+          id: "admin",
+          name: "Admin",
+          username: "Admin",
+          email: "admin@mathy.local",
+          role: "admin",
+          salt: salt,
+          passwordHash: passwordHash,
+          createdAt: existing && Number(existing.createdAt) ? Number(existing.createdAt) : 0
+        };
+
+        if (existingIndex >= 0) {
+          state.users[existingIndex] = cleanAdmin;
+        } else {
+          state.users.unshift(cleanAdmin);
+        }
+
+        savePersistence();
+      }
+
+      // =========================================================================
+      // 5. GitHub Contents API Sync (Secret-Free & PAT_HIER Guarded)
+      // =========================================================================
+      function getGitHubToken() {
+        const token = String(GITHUB_PAT_PLACEHOLDER || "").trim();
+        if (!token || token === "PAT_HIER" || token === "DEIN_GITHUB_PAT_HIER") {
+          return "";
+        }
+        return token;
+      }
+
+      function hasGitHubRepoConfig() {
+        return Boolean(ghConfig && ghConfig.owner && ghConfig.repo && ghConfig.path);
+      }
+
+      function isAutoSyncEnabled() {
+        return Boolean(ghConfig && ghConfig.enabled && hasGitHubRepoConfig() && getGitHubToken());
+      }
+
+      function encodeUtf8Base64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      function decodeBase64Utf8(b64) {
+        const clean = String(b64 || "").replace(/\s+/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      function contentsApiUrl() {
+        const branch = encodeURIComponent(ghConfig.branch || "main");
+        return (
+          "https://api.github.com/repos/" +
+          encodeURIComponent(ghConfig.owner) +
+          "/" +
+          encodeURIComponent(ghConfig.repo) +
+          "/contents/" +
+          ghConfig.path.split("/").map(encodeURIComponent).join("/") +
+          "?ref=" +
+          branch
+        );
+      }
+
+      async function pullAndApplyRemote(silent) {
+        if (!hasGitHubRepoConfig()) return false;
+        const token = getGitHubToken();
+        if (!token) {
+          if (!silent) {
+            setFeedback("ghFeedback", "Kein gültiger PAT gesetzt (GITHUB_PAT_PLACEHOLDER ist noch PAT_HIER).", true);
+          }
+          return false;
+        }
+        const res = await fetch(contentsApiUrl(), {
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: "Bearer " + token
+          }
+        });
+        if (res.status === 404) {
+          remoteSha = "";
+          return false;
+        }
+        if (!res.ok) {
+          throw new Error("GitHub Pull fehlgeschlagen (HTTP " + res.status + ").");
+        }
+        const json = await res.json();
+        remoteSha = json && json.sha ? String(json.sha) : "";
+        if (!json || !json.content) return false;
+        const decoded = safeParseJSON(decodeBase64Utf8(json.content), null);
+        if (!decoded || typeof decoded !== "object") return false;
+        const clean = stripSecrets(decoded);
+        const remoteUpdated = Number(clean.updatedAt) || 0;
+        if (remoteUpdated > (Number(state.updatedAt) || 0)) {
           if (clean.curriculum && Array.isArray(clean.curriculum.apps)) state.curriculum = clean.curriculum;
           if (Array.isArray(clean.classes)) state.classes = clean.classes;
           if (clean.scores && typeof clean.scores === "object") state.scores = clean.scores;
           if (clean.completedLessons && typeof clean.completedLessons === "object") state.completedLessons = clean.completedLessons;
-          if (clean.user && typeof clean.user === "object") state.user = clean.user;
-          state.updatedAt = Date.now();
-          savePersistence();
-        }
-        if (payload.ghConfig && typeof payload.ghConfig === "object") {
-          ghConfig = Object.assign({}, ghConfig, stripSecrets(payload.ghConfig));
-          saveGhConfig();
-        }
-        updateUI();
-        showToast("AES-GCM Backup importiert.", true);
-      }
-
-      // =========================================================================
-      // GitHub Contents API Sync
-      // =========================================================================
-      function hasGitHubRepoConfig() {
-        return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path);
-      }
-
-      function isAutoSyncEnabled() {
-        return Boolean(ghConfig.enabled && hasGitHubRepoConfig());
-      }
-
-      function buildContentsUrl() {
-        const owner = encodeURIComponent(ghConfig.owner.trim());
-        const repo = encodeURIComponent(ghConfig.repo.trim());
-        const path = ghConfig.path.trim().split("/").map(encodeURIComponent).join("/");
-        const branch = encodeURIComponent((ghConfig.branch || "main").trim());
-        return "https://api.github.com/repos/" + owner + "/" + repo + "/contents/" + path + "?ref=" + branch;
-      }
-
-      async function githubRequest(url, options) {
-        const headers = Object.assign(
-          {
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28"
-          },
-          (options && options.headers) || {}
-        );
-        const pat = getGitHubToken();
-        if (pat) {
-          headers.Authorization = "Bearer " + pat;
-        }
-        return fetch(url, Object.assign({}, options, { headers: headers }));
-      }
-
-      function encodeUtf8Base64(text) {
-        return toBase64(new TextEncoder().encode(text));
-      }
-
-      function decodeUtf8Base64(b64) {
-        return new TextDecoder().decode(fromBase64(String(b64 || "").replace(/\s+/g, "")));
-      }
-
-      async function pullAndApplyRemote(notify) {
-        if (!hasGitHubRepoConfig()) return;
-        const res = await githubRequest(buildContentsUrl(), { method: "GET" });
-        if (res.status === 404) {
-          remoteSha = "";
-          return;
-        }
-        if (!res.ok) {
-          throw new Error("GitHub GET fehlgeschlagen (" + res.status + ")");
-        }
-        const data = await res.json();
-        remoteSha = data.sha || "";
-        const remotePayload = stripSecrets(safeParseJSON(decodeUtf8Base64(data.content || ""), null));
-        if (!remotePayload || typeof remotePayload !== "object") return;
-
-        const remoteTs = Number(remotePayload.updatedAt) || 0;
-        if (remoteTs > (Number(state.updatedAt) || 0)) {
-          if (remotePayload.curriculum && Array.isArray(remotePayload.curriculum.apps)) {
-            state.curriculum = remotePayload.curriculum;
-          }
-          if (Array.isArray(remotePayload.classes)) state.classes = remotePayload.classes;
-          if (remotePayload.scores && typeof remotePayload.scores === "object") state.scores = remotePayload.scores;
-          if (remotePayload.completedLessons && typeof remotePayload.completedLessons === "object") {
-            state.completedLessons = remotePayload.completedLessons;
-          }
-          state.updatedAt = remoteTs;
+          state.updatedAt = remoteUpdated;
           savePersistence();
           updateUI();
-          if (notify) showToast("Remote-Stand übernommen.", true);
         }
+        return true;
       }
 
       async function pushSanitizedState(attempt) {
-        if (!hasGitHubRepoConfig()) return;
-        const retryCount = attempt || 0;
+        const token = getGitHubToken();
+        if (!token) {
+          throw new Error("Kein gültiger PAT gesetzt (GITHUB_PAT_PLACEHOLDER ist noch PAT_HIER).");
+        }
         const payload = sanitizeSyncPayload();
         const body = {
-          message: "Mathy sync (" + new Date().toISOString() + ")",
+          message: "chore(mathy): sync sanitized board state",
           content: encodeUtf8Base64(JSON.stringify(payload, null, 2)),
-          branch: (ghConfig.branch || "main").trim()
+          branch: ghConfig.branch || "main"
         };
         if (remoteSha) body.sha = remoteSha;
 
-        const res = await githubRequest(buildContentsUrl().split("?")[0], {
+        const putUrl = contentsApiUrl().split("?")[0];
+        const res = await fetch(putUrl, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify(body)
         });
-
-        if (res.status === 409) {
-          const errJson = safeParseJSON(await res.text(), {});
-          const errMsg = String((errJson && errJson.message) || "");
-          if (/secret|push protection|repository rule/i.test(errMsg)) {
-            state.queue = [];
-            savePersistence();
-            await pullAndApplyRemote(false);
-            throw new Error("409 Push Protection: Queue geleert & neu geladen.");
-          }
-          if (retryCount < 2) {
-            await pullAndApplyRemote(false);
-            return pushSanitizedState(retryCount + 1);
-          }
-          throw new Error("409 SHA-Konflikt nach Retry.");
+        if ((res.status === 409 || res.status === 422) && attempt < 1) {
+          await pullAndApplyRemote(true);
+          return pushSanitizedState(attempt + 1);
         }
-
         if (!res.ok) {
-          throw new Error("GitHub PUT fehlgeschlagen (" + res.status + ")");
+          throw new Error("GitHub Push fehlgeschlagen (HTTP " + res.status + ").");
         }
-
-        const result = await res.json();
-        remoteSha = (result && result.content && result.content.sha) || remoteSha;
+        const json = await res.json();
+        if (json && json.content && json.content.sha) {
+          remoteSha = String(json.content.sha);
+        }
         state.queue = [];
         savePersistence();
       }
@@ -1305,7 +1450,7 @@
       }
 
       // =========================================================================
-      // Rendering
+      // 6. Rendering
       // =========================================================================
       function escapeHtml(str) {
         return String(str || "")
@@ -1331,7 +1476,7 @@
         const user = getCurrentUser();
         const badge = document.getElementById("userBadge");
         if (badge) {
-          badge.textContent = user.name + " (" + user.role + (user.className ? " · " + user.className : "") + ")";
+          badge.textContent = user.name + " (" + user.role + ")";
         }
 
         const apps = state.curriculum.apps || [];
@@ -1340,13 +1485,14 @@
           headerSwitcher.innerHTML = apps
             .map(function (app) {
               const cls = app.id === activeAppId ? "btn app-chip active" : "btn app-chip";
-              return '<button type="button" class="' + cls + '" data-app="' + escapeAttr(app.id) + '">' + escapeHtml(app.title) + "</button>";
+              return '<button type="button" class="' + cls + '" data-app-switch="' + escapeAttr(app.id) + '" data-app="' + escapeAttr(app.id) + '">' + escapeHtml(app.title) + "</button>";
             })
             .join("");
         }
 
-        document.querySelectorAll("[data-nav]").forEach(function (btn) {
-          btn.setAttribute("aria-selected", btn.getAttribute("data-nav") === activeNav ? "true" : "false");
+        document.querySelectorAll("[data-nav], [data-tab]").forEach(function (btn) {
+          const tabName = btn.getAttribute("data-nav") || btn.getAttribute("data-tab");
+          btn.setAttribute("aria-selected", tabName === activeNav ? "true" : "false");
         });
 
         document.querySelectorAll("[data-view]").forEach(function (sec) {
@@ -1367,7 +1513,7 @@
         chipsEl.innerHTML = apps
           .map(function (app) {
             const cls = app.id === activeAppId ? "btn app-chip active" : "btn app-chip";
-            return '<button type="button" class="' + cls + '" data-app="' + escapeAttr(app.id) + '">' + escapeHtml(app.title) + "</button>";
+            return '<button type="button" class="' + cls + '" data-app-switch="' + escapeAttr(app.id) + '" data-app="' + escapeAttr(app.id) + '">' + escapeHtml(app.title) + "</button>";
           })
           .join("");
 
@@ -1416,7 +1562,7 @@
               '<div class="muted">' + escapeHtml(app.title) + "</div>" +
               "<h3>" + escapeHtml(path.title) + "</h3>" +
               '<p class="muted">Fortschritt: ' + doneCount + " / " + lessons.length + " Lektionen</p>" +
-              '<button type="button" class="btn primary" data-app="' + escapeAttr(app.id) + '" data-nav="learn">Im Lernbereich öffnen</button>' +
+              '<button type="button" class="btn primary" data-app-switch="' + escapeAttr(app.id) + '" data-nav="learn">Im Lernbereich öffnen</button>' +
               "</div>"
             );
           });
@@ -1572,32 +1718,13 @@
       }
 
       // =========================================================================
-      // Modal & Event Delegation
+      // 7. Rock-Solid Event Delegation
       // =========================================================================
-      function openAuthModal() {
-        const modal = document.getElementById("authModal");
-        if (!modal) return;
-        const user = getCurrentUser();
-        document.getElementById("authName").value = user.name === "Gast" ? "" : user.name;
-        document.getElementById("authRole").value = isAdminUser() ? "admin" : "student";
-        document.getElementById("authClass").value = user.className || "";
-        const codeInput = document.getElementById("authAdminCode");
-        if (codeInput) codeInput.value = "";
-        applyAdminGating();
-        modal.hidden = false;
-        modal.setAttribute("aria-hidden", "false");
-      }
-
-      function closeAuthModal() {
-        const modal = document.getElementById("authModal");
-        if (!modal) return;
-        modal.hidden = true;
-        modal.setAttribute("aria-hidden", "true");
-      }
-
       function resolveActionElement(target) {
         if (!target || typeof target.closest !== "function") return null;
-        return target.closest("[data-action], [data-nav], [data-app], [data-modal-close]");
+        return target.closest(
+          "[data-action], [data-tab], [data-nav], [data-auth-tab], [data-close-modal], [data-modal-close], [data-app-switch], [data-app], button, a"
+        );
       }
 
       function isControlBlocked(el) {
@@ -1612,21 +1739,38 @@
       async function executeDelegatedAction(el) {
         const action =
           el.getAttribute("data-action") ||
-          (el.hasAttribute("data-modal-close") ? "close-auth" : "") ||
-          (el.hasAttribute("data-nav") ? "switch-nav" : "") ||
-          (el.hasAttribute("data-app") ? "select-app" : "");
+          (el.hasAttribute("data-auth-tab") ? "switch-auth-tab" : "") ||
+          (el.hasAttribute("data-close-modal") || el.hasAttribute("data-modal-close") ? "close-auth" : "") ||
+          (el.hasAttribute("data-nav") || el.hasAttribute("data-tab") ? "switch-nav" : "") ||
+          (el.hasAttribute("data-app-switch") || el.hasAttribute("data-app") ? "select-app" : "");
 
         if (!action) return;
 
-        const key = "act:" + action + ":" + (el.getAttribute("data-nav") || el.getAttribute("data-app") || el.getAttribute("data-lesson-id") || el.getAttribute("data-app-id") || "");
+        const key =
+          "act:" +
+          action +
+          ":" +
+          (el.getAttribute("data-auth-tab") ||
+            el.getAttribute("data-nav") ||
+            el.getAttribute("data-tab") ||
+            el.getAttribute("data-app-switch") ||
+            el.getAttribute("data-app") ||
+            el.getAttribute("data-lesson-id") ||
+            el.getAttribute("data-app-id") ||
+            "");
+
         const guard = acquireActionGuard(key, el, "Läuft...");
         if (!guard.acquired) return;
 
         try {
-          if (action === "switch-nav") {
-            const nextNav = el.getAttribute("data-nav") || "learn";
-            const adminOnly = new Set(["studio", "backup-sync", "admin"]);
-            if (adminOnly.has(nextNav) && !isAdminUser()) {
+          if (action === "switch-auth-tab") {
+            setAuthModalTab(el.getAttribute("data-auth-tab") || "login");
+          } else if (action === "switch-nav") {
+            const nextNav = el.getAttribute("data-nav") || el.getAttribute("data-tab") || "learn";
+            const nextApp = el.getAttribute("data-app-switch") || el.getAttribute("data-app");
+            if (nextApp) activeAppId = nextApp;
+            const adminNavs = new Set(["studio", "backup-sync", "admin"]);
+            if (adminNavs.has(nextNav) && !isAdminUser()) {
               applyAdminGating();
               showToast("Admin-Rechte erforderlich.", false);
               return;
@@ -1634,27 +1778,11 @@
             activeNav = nextNav;
             updateUI();
           } else if (action === "select-app") {
-            activeAppId = el.getAttribute("data-app") || activeAppId;
+            activeAppId = el.getAttribute("data-app-switch") || el.getAttribute("data-app") || activeAppId;
             if (activeNav !== "learn" && activeNav !== "paths") {
               activeNav = "learn";
             }
             updateUI();
-          } else if (action === "toggle-admin-role") {
-            // Restricted: only an existing admin may toggle/downgrade admin status via UI.
-            if (!isAdminUser()) {
-              applyAdminGating();
-              showToast("Admin-Modus erfordert bereits Admin-Rechte.", false);
-              return;
-            }
-            state.user = {
-              name: state.user.name === "Admin" ? "Gast" : state.user.name,
-              role: "student",
-              className: state.user.className || ""
-            };
-            state.updatedAt = Date.now();
-            savePersistence();
-            updateUI();
-            showToast("Admin-Modus beendet (student).", true);
           } else if (action === "exit-admin-role") {
             if (!isAdminUser()) {
               applyAdminGating();
@@ -1662,19 +1790,18 @@
             }
             state.user = {
               name: state.user.name === "Admin" ? "Gast" : state.user.name,
-              role: "student",
-              className: state.user.className || ""
+              role: "student"
             };
             state.updatedAt = Date.now();
             savePersistence();
             updateUI();
             showToast("Admin-Modus beendet.", true);
           } else if (action === "open-auth") {
-            openAuthModal();
+            openAuthModal("login");
           } else if (action === "close-auth") {
             closeAuthModal();
           } else if (action === "logout-user") {
-            state.user = { name: "Gast", role: "student", className: "" };
+            state.user = { name: "Gast", role: "student" };
             state.updatedAt = Date.now();
             savePersistence();
             closeAuthModal();
@@ -1687,10 +1814,10 @@
             const doneKey = (user.name || "Gast") + ":" + lessonId;
             if (!state.completedLessons[doneKey]) {
               state.completedLessons[doneKey] = true;
-              const prev = state.scores[user.name] || { points: 0, className: user.className || "" };
+              const prev = state.scores[user.name] || { points: 0, className: "" };
               state.scores[user.name] = {
                 points: (Number(prev.points) || 0) + points,
-                className: user.className || prev.className || ""
+                className: prev.className || ""
               };
               state.updatedAt = Date.now();
               state.queue.push({ type: "score", user: user.name, points: points, ts: Date.now() });
@@ -1738,7 +1865,8 @@
             await exportEncryptedBackup();
           } else if (action === "trigger-import-encrypted") {
             if (!isAdminUser()) return;
-            document.getElementById("importEncryptedFile").click();
+            const f = document.getElementById("importEncryptedFile");
+            if (f) f.click();
           } else if (action === "export-json") {
             if (!isAdminUser()) return;
             const clean = stripSecrets(sanitizeSyncPayload());
@@ -1752,7 +1880,8 @@
             showToast("Bereinigtes JSON exportiert.", true);
           } else if (action === "trigger-import-json") {
             if (!isAdminUser()) return;
-            document.getElementById("importJsonFile").click();
+            const f = document.getElementById("importJsonFile");
+            if (f) f.click();
           } else if (action === "refresh-diagnostics") {
             renderDiagnostics();
             showToast("Diagnose aktualisiert.", true);
@@ -1788,6 +1917,15 @@
 
           const actionEl = resolveActionElement(event.target);
           if (!actionEl) return;
+
+          if (
+            actionEl.tagName === "BUTTON" &&
+            (actionEl.getAttribute("type") || "submit").toLowerCase() === "submit" &&
+            !actionEl.hasAttribute("data-action")
+          ) {
+            return;
+          }
+
           event.preventDefault();
           event.stopPropagation();
           if (isControlBlocked(actionEl)) return;
@@ -1861,26 +1999,76 @@
           if (!guard.acquired) return;
 
           try {
-            if (form.id === "authForm") {
-              const name = (document.getElementById("authName").value || "").trim() || "Schüler";
-              const requestedRole = document.getElementById("authRole").value === "admin" ? "admin" : "student";
-              const adminCode = (document.getElementById("authAdminCode")?.value || "").trim();
-              let role = "student";
-              if (requestedRole === "admin") {
-                if (isAdminUser() || (isAdminUnlockEnabled() && adminCode.length >= 6)) {
-                  role = "admin";
-                } else {
-                  showToast("Admin-Rolle gesperrt: Freischaltcode oder Admin-Session erforderlich.", false);
-                }
+            if (form.id === "authLoginForm") {
+              const identifier = (document.getElementById("loginIdentifier").value || "").trim();
+              const password = document.getElementById("loginPassword").value || "";
+              const found = findUserByIdentifier(identifier);
+              if (!found) {
+                setAuthFeedback("Falsche Anmeldedaten oder unbekanntes Konto.", true);
+                return;
               }
-              const className = (document.getElementById("authClass").value || "").trim();
-              state.user = { name: name, role: role, className: className };
-              if (className && !state.classes.includes(className)) state.classes.push(className);
+              const candidateHash = await hashPasswordWithSalt(password, found.salt);
+              if (candidateHash !== found.passwordHash) {
+                setAuthFeedback("Falsche Anmeldedaten oder unbekanntes Konto.", true);
+                return;
+              }
+              state.user = {
+                name: found.name,
+                role: String(found.role || "student").toLowerCase() === "admin" ? "admin" : "student"
+              };
               state.updatedAt = Date.now();
               savePersistence();
               closeAuthModal();
+              activeNav = "learn";
               updateUI();
-              showToast("Angemeldet als " + name + " (" + role + ").", true);
+              showToast("Willkommen zurück, " + found.name + "!", true);
+            } else if (form.id === "authRegisterForm") {
+              const name = (document.getElementById("regName").value || "").trim();
+              const identifier = (document.getElementById("regIdentifier").value || "").trim();
+              const password = document.getElementById("regPassword").value || "";
+              const passwordConfirm = document.getElementById("regPasswordConfirm").value || "";
+
+              if (!name || !identifier) {
+                setAuthFeedback("Bitte Name und E-Mail/Benutzername ausfüllen.", true);
+                return;
+              }
+              if (password.length < 6) {
+                setAuthFeedback("Das Passwort muss mindestens 6 Zeichen lang sein.", true);
+                return;
+              }
+              if (password !== passwordConfirm) {
+                setAuthFeedback("Die Passwörter stimmen nicht überein.", true);
+                return;
+              }
+              if (findUserByIdentifier(identifier)) {
+                setAuthFeedback("Ein Konto mit diesem Benutzernamen oder dieser E-Mail existiert bereits.", true);
+                return;
+              }
+
+              const salt = generateSaltHex();
+              const passwordHash = await hashPasswordWithSalt(password, salt);
+              const isEmail = identifier.includes("@");
+              const newUser = {
+                id: "usr-" + Date.now().toString(36),
+                name: name,
+                username: isEmail ? name : identifier,
+                email: isEmail ? identifier.toLowerCase() : "",
+                role: "student",
+                salt: salt,
+                passwordHash: passwordHash,
+                createdAt: Date.now()
+              };
+
+              if (!Array.isArray(state.users)) state.users = [];
+              state.users.push(newUser);
+              state.user = { name: newUser.name, role: "student" };
+              state.updatedAt = Date.now();
+              savePersistence();
+              form.reset();
+              closeAuthModal();
+              activeNav = "learn";
+              updateUI();
+              showToast("Konto erstellt und als " + newUser.name + " angemeldet.", true);
             } else if (form.id === "createClassForm") {
               if (!isAdminUser()) return;
               const input = document.getElementById("newClassName");
@@ -1980,7 +2168,7 @@
       }
 
       // =========================================================================
-      // Boot Sequence
+      // 8. Boot Sequence
       // =========================================================================
       async function boot() {
         if (bootStarted) return;
@@ -1988,6 +2176,7 @@
 
         bindGlobalListenersOnce();
         loadPersistence();
+        await ensureDefaultAdminUser();
         updateUI();
 
         if (hasGitHubRepoConfig()) {
