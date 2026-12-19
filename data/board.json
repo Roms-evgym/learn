@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797705611165,
+  "updatedAt": 1797705612916,
   "classes": {
     "cls-7a": {
       "id": "cls-7a",
@@ -19,7 +19,9 @@
       "username": "admin",
       "role": "admin",
       "bonusPoints": 0,
-      "completed": {},
+      "completed": {
+        "stats::descriptive::mean": true
+      },
       "classIds": [
         "cls-7a"
       ]
