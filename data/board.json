@@ -1,6 +1,32 @@
 {
-  "updatedAt": 0,
-  "users": {},
-  "classes": {},
-  "scores": {}
+  "updatedAt": 1797702841210,
+  "classes": {
+    "cls-default": {
+      "id": "cls-default",
+      "name": "Allgemein"
+    }
+  },
+  "users": {
+    "admin": {
+      "username": "admin",
+      "password": "1314",
+      "role": "admin",
+      "classId": "cls-default",
+      "completed": {}
+    }
+  },
+  "queue": [
+    {
+      "ts": 1797702746146,
+      "status": 403
+    },
+    {
+      "ts": 1797702754014,
+      "status": 403
+    },
+    {
+      "ts": 1797702755531,
+      "status": 403
+    }
+  ]
 }
