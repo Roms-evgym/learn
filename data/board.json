@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797707444349,
+  "updatedAt": 1797707478248,
   "activeApp": "math",
   "activePath": "core",
   "curriculum": {
@@ -128,12 +128,14 @@
   "users": {
     "admin": {
       "username": "admin",
-      "role": "admin",
+      "role": "user",
       "bonusPoints": 0,
+      "completedLessons": [],
       "completed": {},
       "classIds": [
         "cls-7a"
-      ]
+      ],
+      "updatedAt": 1797707463080
     },
     "romsy1314": {
       "username": "romsy1314",
@@ -153,28 +155,7 @@
       "updatedAt": 1797707440320
     }
   ],
-  "queue": [
-    {
-      "at": 1797706872270,
-      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
-    },
-    {
-      "at": 1797706883445,
-      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
-    },
-    {
-      "at": 1797706888757,
-      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
-    },
-    {
-      "at": 1797706896406,
-      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
-    },
-    {
-      "at": 1797706897983,
-      "reason": "GitHub 409: SHA-Konflikt / Validierung – Repository rule violations found\n\nSecret detected in content\n\n"
-    }
-  ],
+  "queue": [],
   "syncConfig": {
     "owner": "roms-evgym",
     "repo": "learn",
