@@ -680,8 +680,7 @@
 
       // WARNING: Replace PAT_HIER only locally in an untracked copy of Mathy.html.
       // Never commit a real token to Git, and revoke any token previously shared in chat.
-      const GITHUB_PAT_PLACEHOLDER = "
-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";
+      const GITHUB_PAT_PLACEHOLDER = "PAT_HIER";
       const GITHUB_PAT_PLACEHOLDER_VALUES = new Set([
         "",
         "PAT_HIER",
@@ -1913,7 +1912,7 @@ github_pat_11B5IKOFA0RFo5JHLyTwNQ_HZamYQSrbfp6sLZkHeeSZMp68413M1p3DpUsFtx5CndW4N
       function resolveActionElement(target) {
         if (!target || typeof target.closest !== "function") return null;
         return target.closest(
-          "[data-action], [data-tab], [data-nav], [data-auth-tab], [data-close-modal], [data-modal-close], [data-app-switch], [data-app], button, a"
+          "[data-action], [data-tab], [data-nav], [data-auth-tab], [data-close-modal], [data-modal-close], [data-app-switch], [data-app], button[type='button'], a[href]"
         );
       }
 
@@ -1926,6 +1925,22 @@ github_pat_11B5IKOFA0RFo5JHLyTwNQ_HZamYQSrbfp6sLZkHeeSZMp68413M1p3DpUsFtx5CndW4N
         return Boolean(hiddenAncestor && hiddenAncestor !== el);
       }
 
+      function buildActionKey(el, action) {
+        return [
+          "act",
+          action,
+          el.getAttribute("data-auth-tab") || "",
+          el.getAttribute("data-nav") || "",
+          el.getAttribute("data-tab") || "",
+          el.getAttribute("data-app-switch") || "",
+          el.getAttribute("data-app") || "",
+          el.getAttribute("data-lesson-id") || "",
+          el.getAttribute("data-app-id") || "",
+          el.getAttribute("data-path-id") || "",
+          el.id || ""
+        ].join(":");
+      }
+
       async function executeDelegatedAction(el) {
         const action =
           el.getAttribute("data-action") ||
@@ -1936,19 +1951,7 @@ github_pat_11B5IKOFA0RFo5JHLyTwNQ_HZamYQSrbfp6sLZkHeeSZMp68413M1p3DpUsFtx5CndW4N
 
         if (!action) return;
 
-        const key =
-          "act:" +
-          action +
-          ":" +
-          (el.getAttribute("data-auth-tab") ||
-            el.getAttribute("data-nav") ||
-            el.getAttribute("data-tab") ||
-            el.getAttribute("data-app-switch") ||
-            el.getAttribute("data-app") ||
-            el.getAttribute("data-lesson-id") ||
-            el.getAttribute("data-app-id") ||
-            "");
-
+        const key = buildActionKey(el, action);
         const guard = acquireActionGuard(key, el, "Läuft...");
         if (!guard.acquired) return;
 
@@ -2120,16 +2123,17 @@ github_pat_11B5IKOFA0RFo5JHLyTwNQ_HZamYQSrbfp6sLZkHeeSZMp68413M1p3DpUsFtx5CndW4N
           event.stopPropagation();
           if (isControlBlocked(actionEl)) return;
           void executeDelegatedAction(actionEl);
-        });
+        }, false);
 
         document.addEventListener("keydown", function (event) {
           if (event.key !== "Escape") return;
           const modal = document.getElementById("authModal");
           if (modal && !modal.hidden) {
             event.preventDefault();
+            event.stopPropagation();
             closeAuthModal();
           }
-        });
+        }, false);
 
         document.addEventListener("change", async function (event) {
           const target = event.target;
