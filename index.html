@@ -733,11 +733,30 @@
               <label for="ghToken">Fine-Grained PAT (Contents: Read &amp; Write)</label>
               <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..." />
             </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--warning);">
+                <input id="ghEnabled" type="checkbox" style="width:auto;" />
+                <span>GitHub Auto-Sync aktiv (<code>enabled</code>)</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#fde68a;margin-top:6px;">
+                <input id="ghSyncConfigWithRemote" type="checkbox" style="width:auto;" />
+                <span>Token &amp; Sync-Config mit-syncen (Klartext-Warnung!)</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--muted);margin-top:6px;">
+                <input id="ghAllowRemoteTokenOverwrite" type="checkbox" style="width:auto;" />
+                <span>Beim Pull einen abweichenden Remote-Token lokal überschreiben</span>
+              </label>
+              <p class="muted" style="margin-top:6px;">
+                Sicherheitshinweis: Ein im JSON-Snapshot mit-gesyncter PAT ist im Ziel-Repo im Klartext sichtbar (auch in der Git-Historie). Nur für private Test-Repos nutzen.
+              </p>
+            </div>
             <div class="row-actions" style="grid-column: 1 / -1;">
               <button type="submit" class="btn btn-primary" data-admin-only="true">Config speichern &amp; Sync</button>
               <button type="button" class="btn" data-action="test-gh-config" data-admin-only="true">Verbindung testen</button>
               <button type="button" class="btn" data-action="pull-cloud" data-admin-only="true">Jetzt pullen</button>
               <button type="button" class="btn" data-action="push-cloud" data-admin-only="true">Jetzt pushen</button>
+              <button type="button" class="btn" data-action="push-config-now" data-admin-only="true">Config jetzt mit-pushen</button>
+              <button type="button" class="btn btn-danger" data-action="clear-local-token" data-admin-only="true">Token lokal löschen</button>
             </div>
           </form>
           <div id="ghFeedback" class="inline-msg" role="status" aria-live="polite" hidden></div>
@@ -1026,7 +1045,11 @@
         repo: "",
         branch: "main",
         path: "data/board.json",
-        token: ""
+        token: "",
+        enabled: true,
+        syncConfigWithRemote: false,
+        allowRemoteTokenOverwrite: false,
+        updatedAt: 0
       };
       let ghRemoteSha = null;
       let syncTimerId = null;
@@ -1237,6 +1260,96 @@
             ghConfig = Object.assign({}, ghConfig, ghParsed);
           }
         } catch (_e) {}
+        if (!ghConfig.token) {
+          const cookieGh = safeJsonParse(readCookie(STORAGE_GH_KEY), null);
+          if (cookieGh && typeof cookieGh === "object") {
+            ghConfig = Object.assign({}, ghConfig, cookieGh);
+          }
+        }
+        ghConfig.enabled = ghConfig.enabled !== false;
+        ghConfig.syncConfigWithRemote = Boolean(ghConfig.syncConfigWithRemote);
+        ghConfig.allowRemoteTokenOverwrite = Boolean(ghConfig.allowRemoteTokenOverwrite);
+        ghConfig.updatedAt = Number(ghConfig.updatedAt) || 0;
+      }
+
+      function saveGhConfig() {
+        ghConfig.updatedAt = Number(ghConfig.updatedAt) || Date.now();
+        try {
+          localStorage.setItem(STORAGE_GH_KEY, JSON.stringify(ghConfig));
+        } catch (_e) {}
+        // Respect opt-out flag for token in cookie layer
+        const cookieSafeConfig = Object.assign({}, ghConfig, {
+          token: ghConfig.syncConfigWithRemote ? (ghConfig.token || "") : ""
+        });
+        writeCookie(STORAGE_GH_KEY, JSON.stringify(cookieSafeConfig));
+      }
+
+      function buildRemoteSyncConfigBlock() {
+        if (!ghConfig.syncConfigWithRemote) return null;
+        return {
+          owner: String(ghConfig.owner || "").trim(),
+          repo: String(ghConfig.repo || "").trim(),
+          branch: String(ghConfig.branch || "main").trim() || "main",
+          path: String(ghConfig.path || "data/board.json").trim() || "data/board.json",
+          token: String(ghConfig.token || "").trim(),
+          enabled: ghConfig.enabled !== false,
+          updatedAt: Number(ghConfig.updatedAt) || Date.now()
+        };
+      }
+
+      function applyRemoteSyncConfigIfAllowed(remoteState, options) {
+        const forceApply = Boolean(options && options.forceApply);
+        const remoteCfg = remoteState && remoteState.syncConfig && typeof remoteState.syncConfig === "object"
+          ? remoteState.syncConfig
+          : null;
+        if (!remoteCfg) return { applied: false, tokenSkipped: false };
+        if (!forceApply && !ghConfig.syncConfigWithRemote) {
+          return { applied: false, tokenSkipped: false, notice: "Remote enthält syncConfig (Opt-In deaktiviert)." };
+        }
+
+        const remoteTs = Number(remoteCfg.updatedAt) || 0;
+        const localTs = Number(ghConfig.updatedAt) || 0;
+        if (!forceApply && remoteTs <= localTs) {
+          return { applied: false, tokenSkipped: false };
+        }
+
+        const nextOwner = String(remoteCfg.owner || ghConfig.owner || "").trim();
+        const nextRepo = String(remoteCfg.repo || ghConfig.repo || "").trim();
+        const nextBranch = String(remoteCfg.branch || ghConfig.branch || "main").trim() || "main";
+        const nextPath = String(remoteCfg.path || ghConfig.path || "data/board.json").trim() || "data/board.json";
+        const nextEnabled = remoteCfg.enabled !== false;
+
+        let tokenSkipped = false;
+        let nextToken = ghConfig.token || "";
+        const remoteToken = String(remoteCfg.token || "").trim();
+        if (remoteToken && remoteToken !== nextToken) {
+          if (ghConfig.allowRemoteTokenOverwrite || forceApply) {
+            nextToken = remoteToken;
+          } else {
+            tokenSkipped = true;
+          }
+        }
+
+        ghConfig = Object.assign({}, ghConfig, {
+          owner: nextOwner,
+          repo: nextRepo,
+          branch: nextBranch,
+          path: nextPath,
+          enabled: nextEnabled,
+          token: nextToken,
+          syncConfigWithRemote: true,
+          updatedAt: Math.max(remoteTs, Date.now())
+        });
+        saveGhConfig();
+        return { applied: true, tokenSkipped };
+      }
+
+      function hasGitHubConfig() {
+        return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path);
+      }
+
+      function isAutoSyncEnabled() {
+        return hasGitHubConfig() && ghConfig.enabled !== false;
       }
 
       function saveGhConfig() {
@@ -1282,13 +1395,17 @@
         const curriculum = useRemoteCurriculum
           ? normalizeCurriculum(remoteState.curriculum)
           : normalizeCurriculum(localState.curriculum);
+        const syncConfig = remoteState.syncConfig && typeof remoteState.syncConfig === "object"
+          ? remoteState.syncConfig
+          : (localState.syncConfig || null);
 
         return {
           updatedAt: forceRemote ? Math.max(remoteTs, Date.now()) : Math.max(localTs, remoteTs),
           classes,
           users,
           queue,
-          curriculum
+          curriculum,
+          syncConfig
         };
       }
 
@@ -1337,7 +1454,11 @@
         if (!decoded.trim()) return null;
         const remoteJson = safeJsonParse(decoded, null);
         if (!remoteJson || typeof remoteJson !== "object") return null;
-        return normalizeState(remoteJson);
+        const normalized = normalizeState(remoteJson);
+        if (remoteJson.syncConfig && typeof remoteJson.syncConfig === "object") {
+          normalized.syncConfig = remoteJson.syncConfig;
+        }
+        return normalized;
       }
 
       function encodeUtf8Base64(text) {
@@ -1347,19 +1468,25 @@
         return btoa(bin);
       }
 
-      async function ghPushWithRetry(attempt) {
+      async function ghPushWithRetry(attempt, options) {
         if (!hasGitHubConfig() || !ghConfig.token) {
           throw new Error("GitHub Owner, Repo, Pfad oder Token fehlt.");
         }
         if (attempt === 0) {
           await ghPullState().catch(() => null);
         }
+        const includeConfig = Boolean((options && options.includeConfig) || ghConfig.syncConfigWithRemote);
+        const snapshot = Object.assign({}, state, {
+          updatedAt: Date.now(),
+          syncConfig: includeConfig ? buildRemoteSyncConfigBlock() : null
+        });
+
         const cleanPath = String(ghConfig.path || "data/board.json").replace(/^\/+/, "");
         const path = cleanPath.split("/").map(encodeURIComponent).join("/");
         const url = "https://api.github.com/repos/" + encodeURIComponent(ghConfig.owner) + "/" + encodeURIComponent(ghConfig.repo) + "/contents/" + path;
         const payload = {
           message: "Mathy sync " + new Date().toISOString(),
-          content: encodeUtf8Base64(JSON.stringify(state, null, 2)),
+          content: encodeUtf8Base64(JSON.stringify(snapshot, null, 2)),
           branch: ghConfig.branch || "main"
         };
         if (ghRemoteSha) payload.sha = ghRemoteSha;
@@ -1377,7 +1504,7 @@
         if ((res.status === 409 || res.status === 422) && attempt < 2) {
           ghRemoteSha = null;
           await ghPullState().catch(() => null);
-          return ghPushWithRetry(attempt + 1);
+          return ghPushWithRetry(attempt + 1, options);
         }
         if (!res.ok) {
           throw new Error(formatHttpDiagnostic(res.status, rawText));
@@ -1418,11 +1545,22 @@
           return null;
         }
         state = mergeStates(state, remote, { forceRemote: Boolean(forceRemote) });
+        const cfgResult = applyRemoteSyncConfigIfAllowed(remote, { forceApply: Boolean(forceRemote) });
         savePersistence();
         updateUI();
         updateSyncPill("ok");
         const shaShort = ghRemoteSha ? String(ghRemoteSha).slice(0, 7) : "neu";
-        if (isAdminUser()) setFeedback("ghFeedback", "Pull OK (SHA " + shaShort + ").", false);
+        if (isAdminUser()) {
+          let msg = "Pull OK (SHA " + shaShort + ").";
+          if (cfgResult.applied) {
+            msg += cfgResult.tokenSkipped
+              ? " Sync-Config übernommen (Remote-Token wegen Schutz nicht überschrieben)."
+              : " Sync-Config & Token übernommen.";
+          } else if (cfgResult.notice) {
+            msg += " " + cfgResult.notice;
+          }
+          setFeedback("ghFeedback", msg, Boolean(cfgResult.tokenSkipped));
+        }
         return remote;
       }
 
@@ -1453,7 +1591,7 @@
 
       async function autoSyncTick() {
         if (syncInFlight || document.hidden) return;
-        if (!hasGitHubConfig()) return;
+        if (!isAutoSyncEnabled()) return;
         syncInFlight = true;
         try {
           const remote = await pullAndApplyRemote(false);
@@ -2095,6 +2233,9 @@
         document.getElementById("ghBranch").value = ghConfig.branch || "main";
         document.getElementById("ghPath").value = ghConfig.path || "data/board.json";
         document.getElementById("ghToken").value = ghConfig.token || "";
+        document.getElementById("ghEnabled").checked = ghConfig.enabled !== false;
+        document.getElementById("ghSyncConfigWithRemote").checked = Boolean(ghConfig.syncConfigWithRemote);
+        document.getElementById("ghAllowRemoteTokenOverwrite").checked = Boolean(ghConfig.allowRemoteTokenOverwrite);
 
         renderCurriculumAdmin();
 
@@ -2215,6 +2356,8 @@
         "push-cloud",
         "test-gh-config",
         "reset-curriculum-preset",
+        "push-config-now",
+        "clear-local-token",
         "admin-select-app",
         "admin-rename-app",
         "admin-toggle-app",
@@ -2620,6 +2763,23 @@
             updateUI();
             setFeedback("ghFeedback", "Push erfolgreich.", false);
             showToast("Push erfolgreich.", true);
+          } else if (action === "push-config-now") {
+            ghConfig.syncConfigWithRemote = true;
+            ghConfig.updatedAt = Date.now();
+            saveGhConfig();
+            await ghPushWithRetry(0, { includeConfig: true });
+            state.queue = [];
+            savePersistence();
+            updateUI();
+            setFeedback("ghFeedback", "Sync-Config & Token (Klartext-Warnung!) mit-gepusht.", true);
+            showToast("Config mit-gepusht.", true);
+          } else if (action === "clear-local-token") {
+            ghConfig.token = "";
+            ghConfig.updatedAt = Date.now();
+            saveGhConfig();
+            updateUI();
+            setFeedback("ghFeedback", "Lokaler PAT wurde gelöscht.", false);
+            showToast("Token lokal gelöscht.", true);
           }
         } catch (err) {
           const msg = err && err.message ? err.message : String(err);
@@ -2711,10 +2871,16 @@
               repo: document.getElementById("ghRepo").value.trim(),
               branch: document.getElementById("ghBranch").value.trim() || "main",
               path: document.getElementById("ghPath").value.trim() || "data/board.json",
-              token: document.getElementById("ghToken").value.trim()
+              token: document.getElementById("ghToken").value.trim(),
+              enabled: Boolean(document.getElementById("ghEnabled").checked),
+              syncConfigWithRemote: Boolean(document.getElementById("ghSyncConfigWithRemote").checked),
+              allowRemoteTokenOverwrite: Boolean(document.getElementById("ghAllowRemoteTokenOverwrite").checked),
+              updatedAt: Date.now()
             };
             saveGhConfig();
-            setFeedback("ghFeedback", "Konfiguration gespeichert.", false);
+            setFeedback("ghFeedback", ghConfig.syncConfigWithRemote
+              ? "Konfiguration gespeichert (Sync-Config mit-gesynct – Klartext-Warnung!)."
+              : "Konfiguration gespeichert (Sync-Config bleibt lokal).", ghConfig.syncConfigWithRemote);
             await syncNow(true);
             showToast("GitHub-Config gespeichert & gesynct.", true);
           } else if (form.id === "appCreateForm") {
@@ -2817,7 +2983,7 @@
       });
 
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && hasGitHubConfig()) {
+        if (!document.hidden && isAutoSyncEnabled()) {
           void autoSyncTick();
         }
       });
@@ -2836,7 +3002,11 @@
             setFeedback("globalFeedback", err && err.message ? err.message : String(err), true);
             if (isAdminUser()) setFeedback("ghFeedback", err && err.message ? err.message : String(err), true);
           }
-          startAutoSync();
+          if (isAutoSyncEnabled()) {
+            startAutoSync();
+          } else {
+            updateSyncPill("warn", "Sync (aus)");
+          }
         } else {
           updateSyncPill("warn", "Sync (lokal)");
         }
