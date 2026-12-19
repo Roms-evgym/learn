@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797703765118,
+  "updatedAt": 1797703767468,
   "classes": {
     "cls-default": {
       "id": "cls-default",
@@ -18,7 +18,7 @@
     "Romsy1314": {
       "username": "Romsy1314",
       "password": "MBig2017!",
-      "role": "teacher",
+      "role": "admin",
       "classId": "cls-default",
       "bonusPoints": 0,
       "completed": {}
