@@ -10,62 +10,52 @@
   <style>
     :root {
       --bg-0: #060913;
-      --bg-1: #0b1122;
-      --surface: rgba(15, 23, 42, 0.78);
-      --surface-2: rgba(30, 41, 59, 0.65);
-      --text: #f1f5f9;
+      --bg-1: #0c1224;
+      --panel: rgba(15, 23, 46, 0.78);
+      --panel-strong: rgba(18, 28, 56, 0.94);
+      --border: rgba(148, 163, 184, 0.22);
+      --border-glow: rgba(34, 211, 238, 0.45);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.2);
       --cyan: #22d3ee;
-      --indigo: #818cf8;
+      --violet: #a855f7;
       --emerald: #34d399;
       --amber: #fbbf24;
       --rose: #fb7185;
       --radius: 16px;
-      --shadow: 0 18px 48px rgba(2, 6, 23, 0.55);
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
     }
 
     * {
       box-sizing: border-box;
     }
 
-    html,
-    body {
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.16), transparent 40%),
-        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      min-height: 100%;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
       color: var(--text);
-      min-height: 100vh;
-      line-height: 1.5;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.18), transparent 45%),
+        linear-gradient(160deg, var(--bg-0), var(--bg-1));
       overflow-x: hidden;
-    }
-
-    body.modal-open {
-      overflow: hidden;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 2px;
     }
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(6, 9, 19, 0.84);
-      backdrop-filter: blur(16px);
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 9, 19, 0.82);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 1240px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -82,601 +72,281 @@
       letter-spacing: -0.02em;
     }
 
-    .brand-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      color: #060913;
-      font-weight: 900;
-      box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 16px var(--cyan);
     }
 
-    .app-switcher {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 4px;
-      border-radius: 13px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .app-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.84rem;
-      padding: 6px 12px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .app-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .app-btn.is-active {
-      color: #060913;
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      font-weight: 700;
-    }
-
-    .header-actions {
+    .app-switcher, .nav-tabs, .top-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
 
-    .sync-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-    }
-
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--amber);
-    }
-
-    .sync-pill.is-online {
-      color: var(--emerald);
-      border-color: rgba(52, 211, 153, 0.35);
-    }
-
-    .sync-pill.is-online .sync-dot {
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-    }
-
-    .sync-pill.is-offline {
-      color: var(--rose);
-      border-color: rgba(251, 113, 133, 0.35);
-    }
-
-    .sync-pill.is-offline .sync-dot {
-      background: var(--rose);
-    }
-
-    .user-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.85rem;
-      padding: 8px 13px;
-      border-radius: 11px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      border-color: rgba(34, 211, 238, 0.55);
-      background: rgba(34, 211, 238, 0.1);
-    }
-
-    .btn:disabled,
-    .btn[aria-disabled="true"] {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      border-color: transparent;
-      color: #060913;
-      font-weight: 700;
-    }
-
-    .btn-danger {
-      background: rgba(251, 113, 133, 0.14);
-      border-color: rgba(251, 113, 133, 0.45);
-      color: #fecdd3;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      border-radius: 9px;
-    }
-
     .container {
-      max-width: 1240px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 24px 18px 72px;
-    }
-
-    .hero {
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.72));
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: clamp(1.4rem, 2.6vw, 2rem);
-      letter-spacing: -0.02em;
-    }
-
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-      max-width: 640px;
-    }
-
-    .stats-grid {
+      padding: 20px 16px 64px;
       display: grid;
-      grid-template-columns: repeat(3, minmax(96px, 1fr));
-      gap: 12px;
-      min-width: min(100%, 340px);
-    }
-
-    .stat-box {
-      background: rgba(6, 9, 19, 0.58);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
-    .stat-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-
-    .stat-value {
-      font-size: 1.3rem;
-      font-weight: 800;
-      margin-top: 2px;
-      color: var(--cyan);
-    }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
-      gap: 22px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .section-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 0 0 14px;
-      font-size: 1.1rem;
-      font-weight: 700;
+      gap: 18px;
     }
 
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      backdrop-filter: blur(12px);
     }
 
     .card-header {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .card-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      background: rgba(34, 211, 238, 0.14);
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      font-size: 1.2rem;
-      flex-shrink: 0;
-    }
-
-    .pill {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .pill.done {
-      color: var(--emerald);
-      border-color: rgba(52, 211, 153, 0.4);
-      background: rgba(52, 211, 153, 0.12);
-    }
-
-    .lesson-list {
-      display: grid;
-      gap: 8px;
-    }
-
-    .lesson-btn {
-      width: 100%;
-      justify-content: space-between;
-      text-align: left;
-      padding: 12px 14px;
-    }
-
-    .lesson-btn.done {
-      border-color: rgba(52, 211, 153, 0.45);
-      background: rgba(52, 211, 153, 0.08);
-    }
-
-    .lb-controls {
-      display: grid;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .lb-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .input,
-    .select,
-    .textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(6, 9, 19, 0.7);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.88rem;
-    }
-
-    .podium-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .podium-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    .podium-card.rank-1 {
-      border-color: rgba(251, 191, 36, 0.65);
-      background: rgba(251, 191, 36, 0.1);
-    }
-
-    .podium-card.is-me {
-      outline: 2px solid var(--cyan);
-    }
-
-    .leaderboard-list {
-      display: grid;
-      gap: 8px;
-    }
-
-    .lb-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .lb-row.is-me {
-      border-color: var(--cyan);
-      background: rgba(34, 211, 238, 0.1);
-    }
-
-    .lb-meta {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .role-badge {
-      display: inline-flex;
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      margin-left: 4px;
-    }
-
-    .role-badge.admin {
-      background: rgba(251, 191, 36, 0.2);
-      color: var(--amber);
-    }
-
-    .role-badge.teacher {
-      background: rgba(129, 140, 248, 0.22);
-      color: #c7d2fe;
-    }
-
-    .role-badge.user {
-      background: rgba(34, 211, 238, 0.18);
-      color: var(--cyan);
-    }
-
-    .confirm-strip {
-      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.72);
+      color: var(--text);
+      padding: 9px 14px;
       border-radius: 12px;
-      background: rgba(251, 113, 133, 0.14);
-      border: 1px solid rgba(251, 113, 133, 0.45);
-      color: #fecdd3;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(168, 85, 247, 0.28));
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
+    .btn-success {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: rgba(251, 113, 133, 0.5);
+    }
+
+    .btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.32), rgba(168, 85, 247, 0.34));
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
       font-size: 0.82rem;
-      margin-bottom: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.12);
+      color: #a5f3fc;
+      white-space: nowrap;
+    }
+
+    .pill-queue {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .lesson-card {
+      border: 1px solid var(--border);
+      background: rgba(12, 18, 36, 0.72);
+      border-radius: 14px;
+      padding: 15px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .lesson-card.done {
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(6, 9, 19, 0.82);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      vertical-align: middle;
+    }
+
+    .inline-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #a5f3fc;
+      min-height: 20px;
+    }
+
+    .inline-msg.error {
+      color: #fda4af;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 90;
+      display: grid;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+
+    .toast {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--panel-strong);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      color: var(--text);
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.error {
+      border-color: rgba(251, 113, 133, 0.65);
     }
 
     .overlay {
       position: fixed;
       inset: 0;
       z-index: 70;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(3, 6, 14, 0.78);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
     }
 
     .overlay[hidden] {
       display: none;
     }
 
-    .drawer-overlay {
-      justify-content: flex-end;
-      padding: 0;
-    }
-
     .modal {
-      width: min(100%, 520px);
-      background: #0d1529;
+      width: min(480px, 100%);
+      background: var(--panel-strong);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px;
+      border-radius: 18px;
+      padding: 20px;
       box-shadow: var(--shadow);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .drawer {
-      width: min(100%, 660px);
-      height: 100vh;
-      background: #0d1529;
-      border-left: 1px solid var(--border);
-      padding: 22px;
-      overflow-y: auto;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .modal-head h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 7px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .tab-btn.is-active {
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      color: #060913;
-      border-color: transparent;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .feedback {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
-    .feedback.ok {
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--emerald);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-    }
-
-    .feedback.err {
-      background: rgba(251, 113, 133, 0.14);
-      color: #fecdd3;
-      border: 1px solid rgba(251, 113, 133, 0.35);
-    }
-
-    .admin-grid {
       display: grid;
       gap: 14px;
     }
 
-    .admin-card {
+    details.studio {
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      background: var(--surface-2);
+      background: rgba(8, 12, 24, 0.65);
+      padding: 12px 14px;
     }
 
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-    }
-
-    th,
-    td {
-      padding: 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-
-    details.preset-box {
-      margin-top: 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: rgba(6, 9, 19, 0.65);
-    }
-
-    details.preset-box summary {
+    details.studio summary {
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.84rem;
-      color: var(--cyan);
+      font-weight: 700;
+      list-style: none;
     }
 
-    details.preset-box pre {
-      margin: 10px 0 0;
-      font-size: 0.75rem;
-      white-space: pre-wrap;
-      color: var(--muted);
-    }
-
-    .toast-container {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 95;
-      display: grid;
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-    }
-
-    .toast {
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.84rem;
-      color: #060913;
-      background: var(--emerald);
-      box-shadow: var(--shadow);
-    }
-
-    .toast.is-error {
-      background: var(--rose);
-      color: #fff;
+      align-items: center;
     }
   </style>
 </head>
@@ -684,1497 +354,1279 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-badge">π</span>
+        <span class="brand-dot" aria-hidden="true"></span>
         <span>Mathy</span>
       </div>
 
-      <nav id="app-switcher" class="app-switcher" aria-label="Apps"></nav>
+      <nav class="app-switcher" aria-label="Lern-Apps">
+        <button type="button" class="btn" data-action="switch-app" data-app-id="math" aria-pressed="true">Mathe</button>
+        <button type="button" class="btn" data-action="switch-app" data-app-id="logic" aria-pressed="false">Logik</button>
+        <button type="button" class="btn" data-action="switch-app" data-app-id="stats" aria-pressed="false">Statistik</button>
+      </nav>
 
-      <div class="header-actions">
-        <span id="sync-pill" class="sync-pill" aria-live="polite" title="Automatischer Cloud-Sync">
-          <span class="sync-dot"></span>
-          <span id="sync-label">Sync</span>
-        </span>
-        <span id="user-chip" class="user-chip">Gast</span>
-        <button type="button" id="btn-open-classes" class="btn btn-sm" data-action="open-classes">Klassen</button>
-        <button type="button" id="btn-open-auth" class="btn btn-primary btn-sm" data-action="open-auth">Anmelden</button>
-        <button type="button" id="btn-open-admin" class="btn btn-sm" data-action="open-admin" aria-controls="admin-studio-drawer" hidden>Admin-Studio</button>
-        <button type="button" id="btn-logout" class="btn btn-sm" data-action="logout" hidden>Abmelden</button>
+      <nav class="nav-tabs" aria-label="Ansichten">
+        <button type="button" class="btn" data-action="switch-tab" data-tab="lessons" aria-pressed="true">Lektionen</button>
+        <button type="button" class="btn" data-action="switch-tab" data-tab="classes" aria-pressed="false">Klassen</button>
+        <button type="button" class="btn" data-action="switch-tab" data-tab="leaderboard" aria-pressed="false">Rangliste</button>
+        <button type="button" class="btn" data-action="switch-tab" data-tab="admin" aria-pressed="false">Admin</button>
+      </nav>
+
+      <div class="top-actions">
+        <span id="syncPill" class="pill" aria-live="polite">Sync</span>
+        <button type="button" class="btn" data-action="sync-now">Sync jetzt</button>
+        <button type="button" class="btn btn-primary" data-action="open-auth" id="authBtn">Login / Registrieren</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="hero">
-      <div>
-        <h1 id="hero-title">Mathy – Lernplattform</h1>
-        <p id="hero-desc">App-spezifische Lernpfade, Klassen-System und gemeinsame Rangliste mit automatischem Cloud-Sync.</p>
+    <section class="card" id="sessionCard">
+      <div class="card-header">
+        <div>
+          <h1 id="welcomeTitle">Willkommen bei Mathy</h1>
+          <p class="muted" id="sessionMeta">Gastmodus · Klasse: Keine</p>
+        </div>
+        <div class="row-actions" id="sessionBadges"></div>
       </div>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-label">App-XP</div>
-          <div id="stat-xp" class="stat-value">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Streak</div>
-          <div id="stat-streak" class="stat-value">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Erledigt</div>
-          <div id="stat-done" class="stat-value">0</div>
-        </div>
-      </div>
+      <div id="globalFeedback" class="inline-msg" role="status" aria-live="polite"></div>
     </section>
 
-    <div class="main-grid">
-      <section>
-        <div class="section-title">
-          <span id="paths-heading">Lernpfade</span>
-          <span id="paths-count" class="pill">0 Pfade</span>
+    <section class="card" id="tab-lessons" data-panel="lessons">
+      <div class="card-header">
+        <div>
+          <h2 id="appHeading">Mathe – Lernpfad</h2>
+          <p class="muted" id="appProgressLabel">0 / 0 Lektionen abgeschlossen</p>
         </div>
-        <div id="paths-container"></div>
-      </section>
+      </div>
+      <div class="grid-2" id="lessonsList"></div>
+    </section>
 
-      <aside>
-        <div class="section-title">
-          <span>Rangliste</span>
-          <span id="lb-app-badge" class="pill">Mathy</span>
+    <section class="card" id="tab-classes" data-panel="classes" hidden>
+      <div class="card-header">
+        <div>
+          <h2>Klassen-System</h2>
+          <p class="muted">Klassen beitreten, wechseln oder als Lehrkraft/Admin verwalten.</p>
         </div>
-        <div class="card">
-          <div class="lb-controls">
-            <input id="lb-search" class="input" type="search" placeholder="Nutzer suchen..." aria-label="Rangliste durchsuchen" />
-            <div class="lb-row-2">
-              <select id="lb-class" class="select" aria-label="Klassenfilter"></select>
-              <select id="lb-role" class="select" aria-label="Rollenfilter">
-                <option value="all">Alle Rollen</option>
-                <option value="admin">Admin</option>
-                <option value="teacher">Lehrer</option>
-                <option value="user">Schüler</option>
-              </select>
+      </div>
+
+      <form id="classJoinForm" class="row-actions" style="margin-bottom: 14px;">
+        <div class="field" style="flex: 1 1 220px;">
+          <label for="joinClassSelect">Klasse beitreten / wechseln</label>
+          <select id="joinClassSelect"></select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="align-self: end;">Klasse übernehmen</button>
+      </form>
+
+      <form id="classCreateForm" class="row-actions" style="margin-bottom: 16px;" hidden>
+        <div class="field" style="flex: 1 1 240px;">
+          <label for="newClassName">Neue Klasse anlegen</label>
+          <input id="newClassName" type="text" maxlength="40" placeholder="z. B. 7b Mathematik" />
+        </div>
+        <button type="submit" class="btn btn-success" style="align-self: end;">Klasse erstellen</button>
+      </form>
+
+      <div id="classesTableWrap"></div>
+      <div id="classFeedback" class="inline-msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="tab-leaderboard" data-panel="leaderboard" hidden>
+      <div class="card-header">
+        <div>
+          <h2>Gemeinsame Rangliste</h2>
+          <p class="muted">Punkte über alle Apps inklusive Klassen-Badge.</p>
+        </div>
+        <div class="field" style="min-width: 200px;">
+          <label for="leaderboardClassFilter">Klasse filtern</label>
+          <select id="leaderboardClassFilter">
+            <option value="">Alle Klassen</option>
+          </select>
+        </div>
+      </div>
+      <div id="leaderboardWrap"></div>
+    </section>
+
+    <section class="card" id="tab-admin" data-panel="admin" hidden>
+      <div class="card-header">
+        <div>
+          <h2>Admin- &amp; Lehrer-Studio</h2>
+          <p class="muted">Rollenverwaltung, Backup und GitHub Contents API Sync.</p>
+        </div>
+      </div>
+
+      <div id="adminGateMsg" class="muted">Bitte als Admin (admin / 1314) oder Lehrkraft anmelden.</div>
+
+      <div id="adminControls" hidden style="display: grid; gap: 16px;">
+        <div class="row-actions">
+          <button type="button" class="btn" data-action="export-json">JSON exportieren</button>
+          <button type="button" class="btn btn-danger" data-action="flush-queue">Outbox leeren</button>
+        </div>
+
+        <div id="adminUsersWrap"></div>
+
+        <details class="studio" open>
+          <summary>GitHub Contents API Sync-Konfiguration</summary>
+          <form id="ghSyncForm" class="grid-2" style="margin-top: 12px;">
+            <div class="field">
+              <label for="ghOwner">Owner</label>
+              <input id="ghOwner" type="text" placeholder="dein-user" />
             </div>
-            <button type="button" id="btn-lb-demo" class="btn btn-sm" data-action="admin-add-demo-user" hidden>+ Demo-Nutzer</button>
-          </div>
-
-          <div id="lb-confirm-reset" class="confirm-strip" hidden>
-            <span>Rangliste wirklich auf 0 XP zurücksetzen?</span>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-danger btn-sm" data-action="admin-reset-lb-confirm">Ja, Reset</button>
-              <button type="button" class="btn btn-sm" data-action="admin-reset-lb-cancel">Abbrechen</button>
+            <div class="field">
+              <label for="ghRepo">Repo</label>
+              <input id="ghRepo" type="text" placeholder="mathy-sync-data" />
             </div>
-          </div>
-
-          <div id="leaderboard-podium" class="podium-grid"></div>
-          <div id="leaderboard-list" class="leaderboard-list"></div>
-
-          <div id="lb-admin-footer" style="margin-top:12px;display:flex;justify-content:flex-end;" hidden>
-            <button type="button" class="btn btn-danger btn-sm" data-action="admin-reset-lb-ask">Rangliste zurücksetzen</button>
-          </div>
-        </div>
-      </aside>
-    </div>
+            <div class="field">
+              <label for="ghBranch">Branch</label>
+              <input id="ghBranch" type="text" placeholder="main" />
+            </div>
+            <div class="field">
+              <label for="ghPath">Pfad (JSON)</label>
+              <input id="ghPath" type="text" placeholder="data/board.json" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="ghToken">Fine-Grained PAT (optional für Lesen, nötig für Schreiben)</label>
+              <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+            </div>
+            <div class="row-actions" style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-primary">Sync-Konfiguration speichern</button>
+              <button type="button" class="btn" data-action="pull-cloud">Von GitHub laden</button>
+            </div>
+          </form>
+          <div id="ghFeedback" class="inline-msg" role="status" aria-live="polite"></div>
+        </details>
+      </div>
+    </section>
   </main>
 
-  <!-- Auth Modal -->
-  <div id="auth-modal" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="auth-modal-title">Konto</h2>
-        <button type="button" class="btn btn-sm" data-action="close-overlay" data-target="auth-modal" aria-label="Schließen">✕</button>
+  <div class="overlay" id="authOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="card-header" style="margin-bottom: 0;">
+        <h2 id="authModalTitle">Anmelden / Registrieren</h2>
+        <button type="button" class="btn" data-action="close-auth">Schließen</button>
       </div>
-      <div class="tabs">
-        <button type="button" id="tab-login" class="tab-btn is-active" data-action="auth-tab" data-mode="login" aria-pressed="true">Anmelden</button>
-        <button type="button" id="tab-register" class="tab-btn" data-action="auth-tab" data-mode="register" aria-pressed="false">Registrieren</button>
+
+      <div class="row-actions">
+        <button type="button" class="btn" data-action="auth-mode" data-mode="login" id="modeLoginBtn" aria-pressed="true">Login</button>
+        <button type="button" class="btn" data-action="auth-mode" data-mode="register" id="modeRegisterBtn" aria-pressed="false">Registrieren</button>
       </div>
-      <form id="auth-form">
-        <div class="form-group">
-          <label for="auth-username">Benutzername</label>
-          <input id="auth-username" class="input" type="text" autocomplete="username" required />
+
+      <form id="authForm" style="display: grid; gap: 12px;">
+        <div class="field">
+          <label for="authUsername">Benutzername</label>
+          <input id="authUsername" type="text" required autocomplete="username" />
         </div>
-        <div class="form-group">
-          <label for="auth-password">Passwort</label>
-          <input id="auth-password" class="input" type="password" autocomplete="current-password" required />
+        <div class="field">
+          <label for="authPassword">Passwort</label>
+          <input id="authPassword" type="password" required autocomplete="current-password" />
         </div>
-        <div id="register-extra" hidden>
-          <div class="form-group">
-            <label for="auth-role">Rolle</label>
-            <select id="auth-role" class="select">
+
+        <div id="registerFields" hidden style="display: grid; gap: 12px;">
+          <div class="field">
+            <label for="regRole">Rolle</label>
+            <select id="regRole">
               <option value="user">Schüler (user)</option>
               <option value="teacher">Lehrer (teacher)</option>
             </select>
           </div>
-          <div class="form-group">
-            <label for="auth-class">Klasse</label>
-            <select id="auth-class" class="select"></select>
+          <div class="field">
+            <label for="regClassSelect">Klasse wählen</label>
+            <select id="regClassSelect"></select>
+          </div>
+          <div class="field">
+            <label for="regNewClass">Oder neue Klasse anlegen</label>
+            <input id="regNewClass" type="text" maxlength="40" placeholder="Optional, z. B. 6a" />
           </div>
         </div>
-        <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width:100%;">Anmelden</button>
+
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn">Einloggen</button>
+        <div id="authFeedback" class="inline-msg" role="status" aria-live="polite"></div>
       </form>
-      <div id="auth-feedback" class="feedback err" role="status" aria-live="polite" hidden></div>
     </div>
   </div>
 
-  <!-- Classes Modal -->
-  <div id="classes-modal" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="classes-modal-title">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="classes-modal-title">Klassen-System</h2>
-        <button type="button" class="btn btn-sm" data-action="close-overlay" data-target="classes-modal" aria-label="Schließen">✕</button>
-      </div>
-      <div id="classes-manage-box" class="admin-card" style="margin-bottom:14px;" hidden>
-        <strong>Neue Klasse anlegen</strong>
-        <form id="create-class-form" style="margin-top:8px;display:flex;gap:8px;">
-          <input id="new-class-name" class="input" type="text" placeholder="z. B. 7b" required />
-          <button type="submit" class="btn btn-primary btn-sm">Anlegen</button>
-        </form>
-      </div>
-      <div id="classes-list" class="leaderboard-list"></div>
-      <div id="classes-feedback" class="feedback ok" role="status" aria-live="polite" hidden></div>
-    </div>
-  </div>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-  <!-- Lesson Modal -->
-  <div id="lesson-modal" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="lesson-modal-title">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="lesson-modal-title">Lektion</h2>
-        <button type="button" class="btn btn-sm" data-action="close-overlay" data-target="lesson-modal" aria-label="Schließen">✕</button>
-      </div>
-      <p id="lesson-explanation" style="color:var(--muted);margin-top:0;"></p>
-      <div class="admin-card" style="margin-bottom:12px;">
-        <strong id="lesson-question"></strong>
-      </div>
-      <form id="lesson-answer-form">
-        <div class="form-group">
-          <label for="lesson-answer-input">Deine Antwort</label>
-          <input id="lesson-answer-input" class="input" type="text" placeholder="Antwort eingeben (oder leer lassen)" />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Antwort prüfen</button>
-      </form>
-      <div id="lesson-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-    </div>
-  </div>
-
-  <!-- Admin Studio Drawer -->
-  <div id="admin-studio-drawer" class="overlay drawer-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="admin-drawer-title">
-    <aside class="drawer">
-      <div class="modal-head">
-        <h2 id="admin-drawer-title">Admin-Studio</h2>
-        <button type="button" class="btn btn-sm" data-action="close-overlay" data-target="admin-studio-drawer" aria-label="Schließen">✕</button>
-      </div>
-
-      <div class="tabs">
-        <button type="button" class="tab-btn is-active" data-action="admin-tab" data-tab="curriculum" aria-pressed="true">Lernpfade</button>
-        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="users" aria-pressed="false">Konten</button>
-        <button type="button" class="tab-btn" data-action="admin-tab" data-tab="backup" aria-pressed="false">JSON &amp; Cloud-Sync</button>
-      </div>
-
-      <div id="admin-panel-curriculum" class="admin-grid">
-        <div class="admin-card">
-          <strong>Neuen Lernpfad anlegen (für aktuelle App)</strong>
-          <form id="create-path-form" style="margin-top:10px;">
-            <div class="form-group">
-              <label for="path-title">Titel</label>
-              <input id="path-title" class="input" type="text" required />
-            </div>
-            <div class="form-group">
-              <label for="path-level">Stufe</label>
-              <input id="path-level" class="input" type="text" placeholder="Klasse 6" required />
-            </div>
-            <div class="form-group">
-              <label for="path-desc">Beschreibung</label>
-              <input id="path-desc" class="input" type="text" />
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">Lernpfad speichern</button>
-          </form>
-        </div>
-
-        <div class="admin-card">
-          <strong>Neue Lektion hinzufügen</strong>
-          <form id="create-lesson-form" style="margin-top:10px;">
-            <div class="form-group">
-              <label for="lesson-path-select">Lernpfad</label>
-              <select id="lesson-path-select" class="select" required></select>
-            </div>
-            <div class="form-group">
-              <label for="lesson-title-input">Titel</label>
-              <input id="lesson-title-input" class="input" type="text" required />
-            </div>
-            <div class="form-group">
-              <label for="lesson-xp-input">XP</label>
-              <input id="lesson-xp-input" class="input" type="number" min="5" max="500" value="25" required />
-            </div>
-            <div class="form-group">
-              <label for="lesson-prompt-input">Aufgabe</label>
-              <textarea id="lesson-prompt-input" class="textarea" rows="2" required></textarea>
-            </div>
-            <div class="form-group">
-              <label for="lesson-answer-input">Lösung (optional)</label>
-              <input id="lesson-answer-input" class="input" type="text" />
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">Lektion speichern</button>
-          </form>
-        </div>
-      </div>
-
-      <div id="admin-panel-users" class="admin-grid" hidden>
-        <div class="admin-card table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nutzer</th>
-                <th>Rolle</th>
-                <th>Klasse</th>
-                <th>XP</th>
-                <th>Aktion</th>
-              </tr>
-            </thead>
-            <tbody id="admin-users-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="admin-panel-backup" class="admin-grid" hidden>
-        <div class="admin-card">
-          <strong>Cloud-Sync &amp; JSON-Backup</strong>
-          <div class="lb-row-2" style="margin-top:8px;">
-            <div class="form-group">
-              <label for="cloud-room-input">Raum</label>
-              <input id="cloud-room-input" class="input" type="text" />
-            </div>
-            <div class="form-group">
-              <label for="cloud-token-input">Token (optional)</label>
-              <input id="cloud-token-input" class="input" type="password" />
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="cloud-endpoint-input">Endpoint</label>
-            <input id="cloud-endpoint-input" class="input" type="url" />
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-            <button type="button" class="btn btn-primary btn-sm" data-action="save-cloud-endpoint">Sync speichern</button>
-            <button type="button" class="btn btn-sm" data-action="flush-outbox">Puffer senden</button>
-            <button type="button" class="btn btn-sm" data-action="export-json">Export</button>
-            <button type="button" class="btn btn-sm" data-action="import-json">Import</button>
-            <button type="button" class="btn btn-sm" data-action="copy-json">Kopieren</button>
-            <button type="button" class="btn btn-sm" data-action="clear-json">Leeren</button>
-          </div>
-          <div id="backup-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-          <div class="form-group">
-            <label for="backup-json-area">Backup-JSON</label>
-            <textarea id="backup-json-area" class="textarea" rows="8"></textarea>
-          </div>
-          <details class="preset-box">
-            <summary>Cloudflare Worker Vorlage</summary>
-            <pre>export default {
-  async fetch(request, env) {
-    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,X-Mathy-Room,Authorization' };
-    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
-    const room = (request.headers.get('X-Mathy-Room') || 'mathy-global-v2').replace(/[^a-zA-Z0-9_-]/g, '');
-    if (request.method === 'GET') {
-      const raw = await env.MATHY_KV.get('room:' + room) || '{}';
-      return new Response(raw, { headers: { ...cors, 'Content-Type': 'application/json' } });
-    }
-    await env.MATHY_KV.put('room:' + room, await request.text());
-    return new Response('{"ok":true}', { headers: { ...cors, 'Content-Type': 'application/json' } });
-  }
-};</pre>
-          </details>
-        </div>
-      </div>
-    </aside>
-  </div>
-
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
   <script>
     (function () {
-      'use strict';
+      "use strict";
 
-      if (window.__MATHY_BOUND__) return;
-      window.__MATHY_BOUND__ = true;
+      const STORAGE_KEY = "mathy_state_v3";
+      const COOKIE_KEY = "mathy_state_cookie_v3";
+      const GH_CONFIG_KEY = "mathy_gh_config_v1";
+      const DEFAULT_SYNC_INTERVAL_MS = 45000;
 
-      const STORAGE_KEYS = Object.freeze({
-        accounts: 'mathy_accounts_v2',
-        session: 'mathy_session_v2',
-        classes: 'mathy_classes_v2',
-        apps: 'mathy_apps_v2',
-        curricula: 'mathy_curricula_v2',
-        cloudUrl: 'mathy_cloud_url_v2',
-        cloudRoom: 'mathy_cloud_room_v2',
-        cloudToken: 'mathy_cloud_token_v2',
-        outbox: 'mathy_sync_outbox_v2',
-        sqlDump: 'mathy_sql_dump_v2'
-      });
-
-      const COOKIE_PREFIXES = Object.freeze({
-        accounts: 'm_acc_',
-        session: 'm_ses_',
-        classes: 'm_cls_',
-        curricula: 'm_cur_'
-      });
-
-      const DEFAULT_CLOUD = Object.freeze({
-        endpoint: 'https://mathy-sync.workers.dev/api/board',
-        room: 'mathy-global-v2',
-        token: ''
-      });
-
-      const DEFAULT_APPS = Object.freeze([
-        { id: 'mathy', name: 'Mathy', desc: 'Kopfrechnen, Algebra & Logik im gemeinsamen Board.' },
-        { id: 'geo', name: 'GeoLab', desc: 'Flächen, Winkel und räumliche Vorstellung.' },
-        { id: 'bruch', name: 'BruchWerk', desc: 'Brüche kürzen, erweitern und vergleichen.' }
-      ]);
-
-      const DEFAULT_CLASSES = Object.freeze([
-        { id: 'cls-5a', name: '5a' },
-        { id: 'cls-6b', name: '6b' }
-      ]);
-
-      const DEFAULT_CURRICULA = Object.freeze({
-        mathy: [
-          {
-            id: 'arith',
-            title: 'Arithmetik & Terme',
-            level: 'Klasse 5–7',
-            icon: '➕',
-            description: 'Sicheres Rechnen im Alltag.',
-            lessons: [
-              { id: 'add-1', title: 'Addition 48 + 37', explanation: 'Zerlege in Zehner und Einer.', question: 'Was ist 48 + 37?', answer: '85', xp: 25 },
-              { id: 'eq-1', title: 'Gleichung 2x + 6 = 20', explanation: 'Zuerst 6 subtrahieren.', question: 'Löse nach x auf:', answer: '7', xp: 35 }
-            ]
-          }
-        ],
-        geo: [
-          {
-            id: 'flaechen',
-            title: 'Flächen & Umfang',
-            level: 'Klasse 5–6',
-            icon: '📐',
-            description: 'Rechtecke und Dreiecke.',
-            lessons: [
-              { id: 'rect-1', title: 'Rechteck-Fläche', explanation: 'A = a · b', question: 'Fläche bei a = 6 und b = 4?', answer: '24', xp: 30 }
-            ]
-          }
-        ],
-        bruch: [
-          {
-            id: 'kuerzen',
-            title: 'Brüche kürzen',
-            level: 'Klasse 6–7',
-            icon: '🥧',
-            description: 'Gemeinsame Teiler finden.',
-            lessons: [
-              { id: 'frac-1', title: '6/12 kürzen', explanation: 'Teile Zähler und Nenner durch 6.', question: 'Ergebnis als Bruch (z. B. 1/2):', answer: '1/2', xp: 30 }
-            ]
-          }
-        ]
-      });
-
-      function parseJsonSafe(raw, fallback) {
-        if (!raw || typeof raw !== 'string') return fallback;
-        try { return JSON.parse(raw); } catch (_) { return fallback; }
-      }
-
-      function escapeHtml(v) {
-        return String(v ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function cloneData(v) {
-        return JSON.parse(JSON.stringify(v));
-      }
-
-      function simpleHash(pw) {
-        const s = String(pw || '');
-        let h = 0x811c9dc5;
-        for (let i = 0; i < s.length; i++) {
-          h ^= s.charCodeAt(i);
-          h = Math.imul(h, 0x01000193);
+      const APPS = {
+        math: {
+          name: "Mathe",
+          lessons: [
+            { id: "fractions", title: "Brüche & Kürzen", points: 50 },
+            { id: "linear", title: "Lineare Gleichungen", points: 75 },
+            { id: "geometry", title: "Flächen & Winkel", points: 60 }
+          ]
+        },
+        logic: {
+          name: "Logik",
+          lessons: [
+            { id: "truth", title: "Wahrheitstabellen", points: 55 },
+            { id: "sequences", title: "Zahlenfolgen", points: 65 }
+          ]
+        },
+        stats: {
+          name: "Statistik",
+          lessons: [
+            { id: "mean", title: "Mittelwert & Median", points: 50 },
+            { id: "prob", title: "Wahrscheinlichkeit", points: 70 }
+          ]
         }
-        return 'h_' + (h >>> 0).toString(16);
-      }
-
-      function seedAccounts(obj) {
-        const next = Object.assign({}, obj && typeof obj === 'object' ? obj : {});
-        const prevAdmin = next.admin && typeof next.admin === 'object' ? next.admin : {};
-        next.admin = Object.assign({
-          username: 'admin',
-          role: 'admin',
-          classId: 'cls-5a',
-          appStats: { mathy: 100, geo: 50, bruch: 50 },
-          streak: 3,
-          completedLessons: {},
-          updatedAt: Date.now()
-        }, prevAdmin, {
-          username: 'admin',
-          role: 'admin',
-          passwordHash: simpleHash('1314')
-        });
-        return next;
-      }
-
-      function mergeAccounts(primary, secondary) {
-        const merged = {};
-        [secondary, primary].forEach(src => {
-          if (!src || typeof src !== 'object') return;
-          Object.entries(src).forEach(([k, acc]) => {
-            if (!acc || typeof acc !== 'object') return;
-            const key = String(k || acc.username || '').trim().toLowerCase();
-            if (!key) return;
-            const prev = merged[key];
-            const appStats = Object.assign({ mathy: 0, geo: 0, bruch: 0 }, prev?.appStats || {}, acc.appStats || {});
-            const role = key === 'admin' ? 'admin' : (acc.role === 'teacher' || prev?.role === 'teacher' ? 'teacher' : 'user');
-            merged[key] = Object.assign({}, prev || {}, acc, {
-              username: key,
-              role,
-              classId: acc.classId || prev?.classId || 'cls-5a',
-              appStats,
-              streak: Math.max(Number(prev?.streak || 0), Number(acc.streak || 0)),
-              completedLessons: Object.assign({}, prev?.completedLessons || {}, acc.completedLessons || {}),
-              passwordHash: key === 'admin' ? simpleHash('1314') : (acc.passwordHash || prev?.passwordHash),
-              updatedAt: Math.max(Number(prev?.updatedAt || 0), Number(acc.updatedAt || 0))
-            });
-          });
-        });
-        return seedAccounts(merged);
-      }
-
-      function mergeClasses(primary, secondary) {
-        const map = new Map();
-        [DEFAULT_CLASSES, secondary, primary].forEach(list => {
-          if (!Array.isArray(list)) return;
-          list.forEach(c => {
-            if (c && c.id && c.name) map.set(c.id, { id: String(c.id), name: String(c.name) });
-          });
-        });
-        return Array.from(map.values());
-      }
-
-      function mergeApps(primary, secondary) {
-        const map = new Map();
-        [DEFAULT_APPS, secondary, primary].forEach(list => {
-          if (!Array.isArray(list)) return;
-          list.forEach(a => {
-            if (a && a.id && a.name) map.set(a.id, { id: String(a.id), name: String(a.name), desc: String(a.desc || '') });
-          });
-        });
-        return Array.from(map.values());
-      }
-
-      function mergeCurricula(primary, secondary) {
-        const out = cloneData(DEFAULT_CURRICULA);
-        [secondary, primary].forEach(src => {
-          if (!src || typeof src !== 'object') return;
-          Object.entries(src).forEach(([appId, paths]) => {
-            if (!Array.isArray(paths)) return;
-            const map = new Map();
-            (out[appId] || []).forEach(p => map.set(p.id, cloneData(p)));
-            paths.forEach(p => {
-              if (!p || !p.id) return;
-              const existing = map.get(p.id);
-              if (!existing) {
-                map.set(p.id, cloneData(p));
-              } else {
-                const lMap = new Map();
-                (existing.lessons || []).forEach(l => l && l.id && lMap.set(l.id, l));
-                (p.lessons || []).forEach(l => l && l.id && lMap.set(l.id, l));
-                existing.lessons = Array.from(lMap.values());
-              }
-            });
-            out[appId] = Array.from(map.values());
-          });
-        });
-        return out;
-      }
-
-      function clearCookiePrefix(prefix) {
-        try {
-          document.cookie.split(';').forEach(part => {
-            const name = part.split('=')[0]?.trim();
-            if (name && name.startsWith(prefix)) document.cookie = `${name}=; path=/; max-age=0`;
-          });
-        } catch (_) {}
-      }
-
-      function setCookieChunked(prefix, val) {
-        try {
-          const enc = encodeURIComponent(String(val || ''));
-          const size = 3000;
-          const total = Math.max(1, Math.ceil(enc.length / size));
-          clearCookiePrefix(prefix);
-          document.cookie = `${prefix}meta=${total}; path=/; SameSite=Lax; max-age=2592000`;
-          for (let i = 0; i < total; i++) {
-            document.cookie = `${prefix}${i}=${enc.slice(i * size, (i + 1) * size)}; path=/; SameSite=Lax; max-age=2592000`;
-          }
-        } catch (_) {}
-      }
-
-      function getCookieChunked(prefix) {
-        try {
-          const map = Object.fromEntries(document.cookie.split(';').map(p => {
-            const idx = p.indexOf('=');
-            return idx < 0 ? ['', ''] : [p.slice(0, idx).trim(), p.slice(idx + 1).trim()];
-          }));
-          const total = Number(map[`${prefix}meta`] || 0);
-          if (!total) return null;
-          let out = '';
-          for (let i = 0; i < total; i++) out += map[`${prefix}${i}`] || '';
-          return decodeURIComponent(out);
-        } catch (_) {
-          return null;
-        }
-      }
-
-      const state = {
-        activeApp: 'mathy',
-        apps: mergeApps([], []),
-        classes: mergeClasses([], []),
-        curricula: mergeCurricula({}, {}),
-        accounts: seedAccounts({}),
-        currentUser: null,
-        role: 'guest',
-        isAdmin: false,
-        isTeacher: false,
-        streak: 0,
-        completedLessons: {},
-        authMode: 'login',
-        activeAdminTab: 'curriculum',
-        activeLesson: null,
-        cloudUrl: DEFAULT_CLOUD.endpoint,
-        cloudRoom: DEFAULT_CLOUD.room,
-        cloudToken: DEFAULT_CLOUD.token,
-        outbox: []
       };
 
-      const lbUi = {
-        search: '',
-        classId: 'all',
-        role: 'all',
-        confirmReset: false
-      };
-
+      const inFlightActions = new Set();
       let editingClassId = null;
-      let sqlDb = null;
+      let ghSha = null;
+      let pollTimer = null;
       let channel = null;
+
       try {
-        if ('BroadcastChannel' in window) {
-          channel = new BroadcastChannel('mathy_sync_channel_v2');
+        if ("BroadcastChannel" in window) {
+          channel = new BroadcastChannel("mathy_sync_channel_v3");
         }
       } catch (_) {}
 
-      function syncCurrentUser() {
-        state.accounts = seedAccounts(state.accounts);
-        if (state.currentUser && state.accounts[state.currentUser]) {
-          const acc = state.accounts[state.currentUser];
-          state.role = state.currentUser === 'admin' ? 'admin' : (acc.role === 'teacher' ? 'teacher' : 'user');
-          acc.role = state.role;
-          state.isAdmin = state.role === 'admin';
-          state.isTeacher = state.role === 'teacher';
-          state.streak = Math.max(0, Number(acc.streak || 0));
-          state.completedLessons = Object.assign({}, acc.completedLessons || {});
-        } else {
-          state.currentUser = null;
-          state.role = 'guest';
-          state.isAdmin = false;
-          state.isTeacher = false;
-          state.streak = 0;
-          state.completedLessons = {};
+      function ensureInFlightSet() {
+        if (typeof inFlightActions === "undefined" || !(inFlightActions instanceof Set)) {
+          return new Set();
         }
+        return inFlightActions;
       }
 
-      function requireAdmin() {
-        syncCurrentUser();
-        if (!state.isAdmin) {
-          lbUi.confirmReset = false;
-          showToast('Nur für Admin erlaubt.', false);
+      function hasInFlight(key) {
+        try {
+          return ensureInFlightSet().has(key);
+        } catch (_) {
           return false;
         }
-        return true;
       }
 
-      function setSyncStatus(mode, label) {
-        const pill = document.getElementById('sync-pill');
-        const txt = document.getElementById('sync-label');
-        if (!pill || !txt) return;
-        pill.classList.remove('is-online', 'is-offline');
-        if (mode === 'online') pill.classList.add('is-online');
-        if (mode === 'offline') pill.classList.add('is-offline');
-        const normalized = String(label || 'Sync').replace(/\boffline\b/gi, 'Sync').trim() || 'Sync';
-        txt.textContent = normalized;
+      function addInFlight(key) {
+        try {
+          ensureInFlightSet().add(key);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function deleteInFlight(key) {
+        try {
+          ensureInFlightSet().delete(key);
+        } catch (_) {}
+      }
+
+      function createDefaultState() {
+        return {
+          updatedAt: Date.now(),
+          classes: {
+            "cls-default": { id: "cls-default", name: "Allgemein" }
+          },
+          users: {
+            admin: {
+              username: "admin",
+              password: "1314",
+              role: "admin",
+              classId: "cls-default",
+              completed: {}
+            }
+          },
+          queue: []
+        };
+      }
+
+      let state = createDefaultState();
+      let session = {
+        username: null,
+        activeApp: "math",
+        activeTab: "lessons",
+        authMode: "login",
+        leaderboardClass: ""
+      };
+
+      function loadGhConfig() {
+        try {
+          const raw = localStorage.getItem(GH_CONFIG_KEY);
+          if (!raw) return { owner: "", repo: "", branch: "main", path: "data/board.json", token: "" };
+          const parsed = JSON.parse(raw);
+          return {
+            owner: String(parsed.owner || ""),
+            repo: String(parsed.repo || ""),
+            branch: String(parsed.branch || "main"),
+            path: String(parsed.path || "data/board.json"),
+            token: String(parsed.token || "")
+          };
+        } catch (_) {
+          return { owner: "", repo: "", branch: "main", path: "data/board.json", token: "" };
+        }
+      }
+
+      let ghConfig = loadGhConfig();
+
+      function saveGhConfig() {
+        try {
+          localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+        } catch (_) {}
+      }
+
+      function readCookie(name) {
+        try {
+          const parts = document.cookie ? document.cookie.split("; ") : [];
+          for (const part of parts) {
+            const idx = part.indexOf("=");
+            if (idx > -1 && part.slice(0, idx) === name) {
+              return decodeURIComponent(part.slice(idx + 1));
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function writeCookie(name, value) {
+        try {
+          const encoded = encodeURIComponent(value).slice(0, 3500);
+          document.cookie = name + "=" + encoded + "; path=/; max-age=2592000; SameSite=Lax";
+        } catch (_) {}
+      }
+
+      function normalizeState(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== "object") return base;
+        const classes = Object.assign({}, base.classes);
+        if (raw.classes && typeof raw.classes === "object") {
+          for (const [id, cls] of Object.entries(raw.classes)) {
+            if (cls && typeof cls.name === "string" && cls.name.trim()) {
+              classes[id] = { id, name: cls.name.trim().slice(0, 40) };
+            }
+          }
+        }
+        const users = Object.assign({}, base.users);
+        if (raw.users && typeof raw.users === "object") {
+          for (const [u, info] of Object.entries(raw.users)) {
+            if (!info || typeof u !== "string") continue;
+            const role = u === "admin" ? "admin" : (info.role === "teacher" ? "teacher" : "user");
+            const classId = classes[info.classId] ? info.classId : "cls-default";
+            users[u] = {
+              username: u,
+              password: String(info.password || ""),
+              role,
+              classId,
+              completed: info.completed && typeof info.completed === "object" ? Object.assign({}, info.completed) : {}
+            };
+          }
+        }
+        const queue = Array.isArray(raw.queue) ? raw.queue.slice(-50) : [];
+        return {
+          updatedAt: Number(raw.updatedAt) || Date.now(),
+          classes,
+          users,
+          queue
+        };
+      }
+
+      function mergeStates(a, b) {
+        const left = normalizeState(a);
+        const right = normalizeState(b);
+        const classes = Object.assign({}, left.classes, right.classes);
+        const users = Object.assign({}, left.users);
+        for (const [u, rUser] of Object.entries(right.users)) {
+          const lUser = users[u];
+          if (!lUser) {
+            users[u] = rUser;
+          } else {
+            const mergedCompleted = Object.assign({}, lUser.completed, rUser.completed);
+            const newest = right.updatedAt >= left.updatedAt ? rUser : lUser;
+            users[u] = Object.assign({}, newest, {
+              role: u === "admin" ? "admin" : newest.role,
+              completed: mergedCompleted
+            });
+          }
+        }
+        return {
+          updatedAt: Math.max(left.updatedAt, right.updatedAt),
+          classes,
+          users,
+          queue: right.queue.length ? right.queue : left.queue
+        };
+      }
+
+      function loadPersistence() {
+        let loaded = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (_) {}
+        if (!loaded) {
+          try {
+            const c = readCookie(COOKIE_KEY);
+            if (c) loaded = JSON.parse(c);
+          } catch (_) {}
+        }
+        state = normalizeState(loaded);
       }
 
       function savePersistence() {
+        state.updatedAt = Date.now();
+        const serialized = JSON.stringify(state);
         try {
-          const accRaw = JSON.stringify(state.accounts);
-          const clsRaw = JSON.stringify(state.classes);
-          const curRaw = JSON.stringify(state.curricula);
-          const sesRaw = JSON.stringify({ currentUser: state.currentUser });
-          localStorage.setItem(STORAGE_KEYS.accounts, accRaw);
-          localStorage.setItem(STORAGE_KEYS.classes, clsRaw);
-          localStorage.setItem(STORAGE_KEYS.curricula, curRaw);
-          localStorage.setItem(STORAGE_KEYS.session, sesRaw);
-          localStorage.setItem(STORAGE_KEYS.apps, JSON.stringify(state.apps));
-          localStorage.setItem(STORAGE_KEYS.cloudUrl, state.cloudUrl);
-          localStorage.setItem(STORAGE_KEYS.cloudRoom, state.cloudRoom);
-          localStorage.setItem(STORAGE_KEYS.cloudToken, state.cloudToken);
-          localStorage.setItem(STORAGE_KEYS.outbox, JSON.stringify(state.outbox));
-
-          setCookieChunked(COOKIE_PREFIXES.accounts, accRaw);
-          setCookieChunked(COOKIE_PREFIXES.classes, clsRaw);
-          setCookieChunked(COOKIE_PREFIXES.curricula, curRaw);
-          setCookieChunked(COOKIE_PREFIXES.session, sesRaw);
-
-          if (sqlDb) {
-            sqlDb.run('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', ['accounts', accRaw]);
-            sqlDb.run('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', ['classes', clsRaw]);
-            sqlDb.run('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', ['curricula', curRaw]);
-            const bin = sqlDb.export();
-            let s = '';
-            for (let i = 0; i < bin.length; i++) s += String.fromCharCode(bin[i]);
-            localStorage.setItem(STORAGE_KEYS.sqlDump, btoa(s));
-          }
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (_) {}
+        writeCookie(COOKIE_KEY, serialized);
+        try {
+          if (channel) channel.postMessage({ type: "state", state });
         } catch (_) {}
       }
 
-      function hydratePersistence() {
-        const lsAcc = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.accounts), null);
-        const ckAcc = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.accounts), null);
-        state.accounts = mergeAccounts(lsAcc, ckAcc);
-
-        const lsCls = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.classes), null);
-        const ckCls = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.classes), null);
-        state.classes = mergeClasses(lsCls, ckCls);
-
-        const lsCur = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.curricula), null);
-        const ckCur = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.curricula), null);
-        state.curricula = mergeCurricula(lsCur, ckCur);
-
-        state.apps = mergeApps(parseJsonSafe(localStorage.getItem(STORAGE_KEYS.apps), null), []);
-
-        const lsSes = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.session), null);
-        const ckSes = parseJsonSafe(getCookieChunked(COOKIE_PREFIXES.session), null);
-        const ses = Object.assign({}, ckSes || {}, lsSes || {});
-        if (ses.currentUser && state.accounts[ses.currentUser]) state.currentUser = ses.currentUser;
-
-        state.cloudUrl = String(localStorage.getItem(STORAGE_KEYS.cloudUrl) || DEFAULT_CLOUD.endpoint).trim() || DEFAULT_CLOUD.endpoint;
-        state.cloudRoom = String(localStorage.getItem(STORAGE_KEYS.cloudRoom) || DEFAULT_CLOUD.room).trim() || DEFAULT_CLOUD.room;
-        state.cloudToken = String(localStorage.getItem(STORAGE_KEYS.cloudToken) || '').trim();
-        const ob = parseJsonSafe(localStorage.getItem(STORAGE_KEYS.outbox), []);
-        state.outbox = Array.isArray(ob) ? ob.slice(-25) : [];
-
-        syncCurrentUser();
+      function showToast(msg, ok) {
+        const wrap = document.getElementById("toastWrap");
+        if (!wrap) return;
+        const div = document.createElement("div");
+        div.className = "toast" + (ok === false ? " error" : "");
+        div.textContent = String(msg || "");
+        wrap.appendChild(div);
+        setTimeout(() => {
+          div.remove();
+        }, 3200);
       }
 
-      async function initSqlJs() {
-        if (typeof window.initSqlJs !== 'function') return;
-        try {
-          const SQL = await window.initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}` });
-          const dump = localStorage.getItem(STORAGE_KEYS.sqlDump);
-          if (dump) {
-            const bin = atob(dump);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            sqlDb = new SQL.Database(bytes);
-          } else {
-            sqlDb = new SQL.Database();
-          }
-          sqlDb.run('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
-        } catch (_) {}
+      function setFeedback(id, msg, isError) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(msg || "");
+        el.classList.toggle("error", Boolean(isError));
       }
 
-      function buildCloudUrl() {
-        const sep = state.cloudUrl.includes('?') ? '&' : '?';
-        return `${state.cloudUrl}${sep}room=${encodeURIComponent(state.cloudRoom)}`;
+      function setButtonBusy(btn, busy) {
+        if (!btn) return;
+        btn.disabled = Boolean(busy);
+        btn.setAttribute("aria-disabled", busy ? "true" : "false");
+        btn.setAttribute("aria-busy", busy ? "true" : "false");
       }
 
-      function buildCloudHeaders(json) {
-        const h = { 'X-Mathy-Room': state.cloudRoom };
-        if (json) h['Content-Type'] = 'application/json';
-        if (state.cloudToken) h['Authorization'] = `Bearer ${state.cloudToken}`;
-        return h;
-      }
-
-      function enqueueOutbox(snapshot) {
-        state.outbox.push({ id: 'ob_' + Date.now().toString(36), payload: snapshot });
-        if (state.outbox.length > 25) state.outbox = state.outbox.slice(-25);
-        savePersistence();
-      }
-
-      async function flushOutbox() {
-        if (!state.outbox.length) return;
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          setSyncStatus('offline', `Sync · Queue (${state.outbox.length})`);
-          return;
+      function updateSyncPill() {
+        const pill = document.getElementById("syncPill");
+        if (!pill) return;
+        const qLen = Array.isArray(state.queue) ? state.queue.length : 0;
+        if (qLen > 0) {
+          pill.textContent = "Sync · Queue (" + qLen + ")";
+          pill.classList.add("pill-queue");
+        } else {
+          pill.textContent = "Sync";
+          pill.classList.remove("pill-queue");
         }
-        const rem = [];
-        for (const item of state.outbox) {
-          try {
-            const res = await fetch(buildCloudUrl(), { method: 'POST', headers: buildCloudHeaders(true), body: JSON.stringify(item.payload) });
-            if (!res.ok) rem.push(item);
-          } catch (_) {
-            rem.push(item);
-          }
-        }
-        state.outbox = rem;
-        savePersistence();
       }
 
-      async function pushCloud(broadcastOnly = false) {
-        const snapshot = {
-          updatedAt: Date.now(),
-          apps: state.apps,
-          classes: state.classes,
-          accounts: state.accounts,
-          curricula: state.curricula
+      function hasGitHubConfig() {
+        return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path);
+      }
+
+      function encodeBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 1) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      function decodeBase64Utf8(b64) {
+        const bin = atob(String(b64 || "").replace(/\n/g, ""));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      async function ghPull() {
+        if (!hasGitHubConfig()) return false;
+        const url =
+          "https://api.github.com/repos/" +
+          encodeURIComponent(ghConfig.owner) +
+          "/" +
+          encodeURIComponent(ghConfig.repo) +
+          "/contents/" +
+          ghConfig.path.split("/").map(encodeURIComponent).join("/") +
+          "?ref=" +
+          encodeURIComponent(ghConfig.branch || "main");
+
+        const headers = { Accept: "application/vnd.github+json" };
+        if (ghConfig.token) headers.Authorization = "Bearer " + ghConfig.token;
+
+        const res = await fetch(url, { headers, cache: "no-store" });
+        if (res.status === 404) return false;
+        if (!res.ok) throw new Error("GitHub Pull " + res.status);
+        const meta = await res.json();
+        ghSha = meta.sha || null;
+        const jsonText = decodeBase64Utf8(meta.content || "");
+        const remoteState = normalizeState(JSON.parse(jsonText));
+        state = mergeStates(state, remoteState);
+        savePersistence();
+        return true;
+      }
+
+      async function ghPushWithRetry(attempt) {
+        const tries = attempt || 0;
+        if (!hasGitHubConfig() || !ghConfig.token) {
+          state.queue.push({ ts: Date.now(), reason: "no-token-or-config" });
+          savePersistence();
+          updateSyncPill();
+          return false;
+        }
+
+        const url =
+          "https://api.github.com/repos/" +
+          encodeURIComponent(ghConfig.owner) +
+          "/" +
+          encodeURIComponent(ghConfig.repo) +
+          "/contents/" +
+          ghConfig.path.split("/").map(encodeURIComponent).join("/");
+
+        const payload = {
+          message: "sync mathy state",
+          content: encodeBase64Utf8(JSON.stringify(state, null, 2)),
+          branch: ghConfig.branch || "main"
         };
-        if (channel) {
-          try { channel.postMessage({ type: 'sync', payload: snapshot }); } catch (_) {}
+        if (ghSha) payload.sha = ghSha;
+
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: "Bearer " + ghConfig.token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.status === 409 || res.status === 422) {
+          if (tries < 3) {
+            await ghPull();
+            return ghPushWithRetry(tries + 1);
+          }
         }
-        if (broadcastOnly || !state.cloudUrl) return;
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          enqueueOutbox(snapshot);
-          setSyncStatus('offline', `Sync · Queue (${state.outbox.length})`);
-          return;
+
+        if (!res.ok) {
+          state.queue.push({ ts: Date.now(), status: res.status });
+          savePersistence();
+          updateSyncPill();
+          throw new Error("GitHub Push " + res.status);
+        }
+
+        const data = await res.json();
+        if (data && data.content && data.content.sha) {
+          ghSha = data.content.sha;
+        }
+        state.queue = [];
+        savePersistence();
+        updateSyncPill();
+        return true;
+      }
+
+      async function syncNow() {
+        updateSyncPill();
+        if (!hasGitHubConfig()) {
+          return false;
         }
         try {
-          setSyncStatus('syncing', 'Sync');
-          const res = await fetch(buildCloudUrl(), { method: 'POST', headers: buildCloudHeaders(true), body: JSON.stringify(snapshot) });
-          if (res.ok) {
-            await flushOutbox();
-            setSyncStatus('online', 'Sync');
+          await ghPull();
+          if (ghConfig.token && (state.queue.length > 0 || true)) {
+            await ghPushWithRetry(0);
+          }
+          updateUI();
+          return true;
+        } catch (err) {
+          updateSyncPill();
+          throw err;
+        }
+      }
+
+      function getCurrentUser() {
+        return session.username && state.users[session.username] ? state.users[session.username] : null;
+      }
+
+      function computePoints(user) {
+        if (!user || !user.completed) return 0;
+        let total = 0;
+        for (const [appId, app] of Object.entries(APPS)) {
+          for (const lesson of app.lessons) {
+            const key = appId + "::" + lesson.id;
+            if (user.completed[key]) total += lesson.points;
+          }
+        }
+        return total;
+      }
+
+      function renderSession() {
+        const user = getCurrentUser();
+        const titleEl = document.getElementById("welcomeTitle");
+        const metaEl = document.getElementById("sessionMeta");
+        const badgesEl = document.getElementById("sessionBadges");
+        const authBtn = document.getElementById("authBtn");
+
+        badgesEl.textContent = "";
+        if (!user) {
+          titleEl.textContent = "Willkommen bei Mathy";
+          metaEl.textContent = "Gastmodus · Klasse: Keine";
+          authBtn.textContent = "Login / Registrieren";
+        } else {
+          const cls = state.classes[user.classId] ? state.classes[user.classId].name : "Allgemein";
+          titleEl.textContent = "Hallo, " + user.username;
+          metaEl.textContent = "Rolle: " + user.role + " · Klasse: " + cls + " · Punkte: " + computePoints(user);
+          authBtn.textContent = "Logout";
+
+          const roleBadge = document.createElement("span");
+          roleBadge.className = "badge";
+          roleBadge.textContent = user.role;
+          badgesEl.appendChild(roleBadge);
+
+          const clsBadge = document.createElement("span");
+          clsBadge.className = "badge";
+          clsBadge.textContent = cls;
+          badgesEl.appendChild(clsBadge);
+        }
+      }
+
+      function renderLessons() {
+        const app = APPS[session.activeApp] || APPS.math;
+        const user = getCurrentUser();
+        document.getElementById("appHeading").textContent = app.name + " – Lernpfad";
+        const list = document.getElementById("lessonsList");
+        list.textContent = "";
+
+        let doneCount = 0;
+        for (const lesson of app.lessons) {
+          const key = session.activeApp + "::" + lesson.id;
+          const isDone = Boolean(user && user.completed && user.completed[key]);
+          if (isDone) doneCount += 1;
+
+          const card = document.createElement("article");
+          card.className = "lesson-card" + (isDone ? " done" : "");
+
+          const top = document.createElement("div");
+          top.className = "card-header";
+          top.style.marginBottom = "0";
+
+          const h = document.createElement("h3");
+          h.textContent = lesson.title;
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = lesson.points + " Pkt";
+          top.appendChild(h);
+          top.appendChild(b);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn " + (isDone ? "btn-success" : "btn-primary");
+          btn.dataset.action = "toggle-lesson";
+          btn.dataset.appId = session.activeApp;
+          btn.dataset.lessonId = lesson.id;
+          btn.setAttribute("aria-pressed", isDone ? "true" : "false");
+          btn.textContent = isDone ? "Abgeschlossen" : "Als erledigt markieren";
+
+          card.appendChild(top);
+          card.appendChild(btn);
+          list.appendChild(card);
+        }
+
+        document.getElementById("appProgressLabel").textContent =
+          doneCount + " / " + app.lessons.length + " Lektionen abgeschlossen";
+      }
+
+      function renderClassSelects() {
+        const classEntries = Object.values(state.classes);
+        const user = getCurrentUser();
+        const selects = [
+          document.getElementById("joinClassSelect"),
+          document.getElementById("regClassSelect"),
+          document.getElementById("leaderboardClassFilter")
+        ];
+
+        for (const sel of selects) {
+          if (!sel) continue;
+          const prev = sel.value;
+          sel.textContent = "";
+          if (sel.id === "leaderboardClassFilter") {
+            const optAll = document.createElement("option");
+            optAll.value = "";
+            optAll.textContent = "Alle Klassen";
+            sel.appendChild(optAll);
+          }
+          for (const cls of classEntries) {
+            const opt = document.createElement("option");
+            opt.value = cls.id;
+            opt.textContent = cls.name;
+            sel.appendChild(opt);
+          }
+          if (sel.id === "leaderboardClassFilter") {
+            sel.value = session.leaderboardClass || "";
+          } else if (user && state.classes[user.classId]) {
+            sel.value = user.classId;
+          } else if (prev && state.classes[prev]) {
+            sel.value = prev;
+          }
+        }
+      }
+
+      function renderClassesTab() {
+        const user = getCurrentUser();
+        const canManage = Boolean(user && (user.role === "teacher" || user.role === "admin"));
+        document.getElementById("classCreateForm").hidden = !canManage;
+
+        const wrap = document.getElementById("classesTableWrap");
+        wrap.textContent = "";
+
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        thead.innerHTML = "<tr><th>Klasse</th><th>Mitglieder</th><th>Aktionen</th></tr>";
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        const usersList = Object.values(state.users);
+
+        for (const cls of Object.values(state.classes)) {
+          const tr = document.createElement("tr");
+          const tdName = document.createElement("td");
+
+          if (canManage && editingClassId === cls.id) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.id = "renameInput-" + cls.id;
+            input.value = cls.name;
+            input.maxLength = 40;
+            tdName.appendChild(input);
           } else {
-            enqueueOutbox(snapshot);
-            setSyncStatus('offline', `Sync · Queue (${state.outbox.length})`);
+            tdName.textContent = cls.name;
           }
-        } catch (_) {
-          enqueueOutbox(snapshot);
-          setSyncStatus('offline', `Sync · Queue (${state.outbox.length})`);
-        }
-      }
 
-      async function pullCloud() {
-        if (!state.cloudUrl) return;
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          setSyncStatus('offline', state.outbox.length ? `Sync · Queue (${state.outbox.length})` : 'Sync');
-          return;
-        }
-        try {
-          setSyncStatus('syncing', 'Sync');
-          const res = await fetch(buildCloudUrl(), { cache: 'no-store', headers: buildCloudHeaders(false) });
-          if (!res.ok) {
-            setSyncStatus('offline', state.outbox.length ? `Sync · Queue (${state.outbox.length})` : 'Sync');
-            return;
+          const count = usersList.filter(u => u.classId === cls.id).length;
+          const tdCount = document.createElement("td");
+          tdCount.textContent = String(count);
+
+          const tdAct = document.createElement("td");
+          const actions = document.createElement("div");
+          actions.className = "row-actions";
+
+          if (user) {
+            const joinBtn = document.createElement("button");
+            joinBtn.type = "button";
+            joinBtn.className = "btn";
+            joinBtn.dataset.action = "join-class";
+            joinBtn.dataset.classId = cls.id;
+            joinBtn.textContent = user.classId === cls.id ? "Aktive Klasse" : "Beitreten";
+            actions.appendChild(joinBtn);
           }
-          const data = await res.json();
-          if (data && typeof data === 'object') {
-            if (data.apps) state.apps = mergeApps(data.apps, state.apps);
-            if (data.classes) state.classes = mergeClasses(data.classes, state.classes);
-            if (data.accounts) state.accounts = mergeAccounts(data.accounts, state.accounts);
-            if (data.curricula) state.curricula = mergeCurricula(data.curricula, state.curricula);
-            syncCurrentUser();
-            savePersistence();
-            updateUI();
+
+          if (canManage) {
+            if (editingClassId === cls.id) {
+              const saveBtn = document.createElement("button");
+              saveBtn.type = "button";
+              saveBtn.className = "btn btn-success";
+              saveBtn.dataset.action = "save-class-rename";
+              saveBtn.dataset.classId = cls.id;
+              saveBtn.textContent = "Speichern";
+              actions.appendChild(saveBtn);
+
+              const cancelBtn = document.createElement("button");
+              cancelBtn.type = "button";
+              cancelBtn.className = "btn";
+              cancelBtn.dataset.action = "cancel-class-rename";
+              cancelBtn.textContent = "Abbrechen";
+              actions.appendChild(cancelBtn);
+            } else {
+              const editBtn = document.createElement("button");
+              editBtn.type = "button";
+              editBtn.className = "btn";
+              editBtn.dataset.action = "start-class-rename";
+              editBtn.dataset.classId = cls.id;
+              editBtn.textContent = "Umbenennen";
+              actions.appendChild(editBtn);
+            }
           }
-          await flushOutbox();
-          setSyncStatus(state.outbox.length ? 'offline' : 'online', state.outbox.length ? `Sync · Queue (${state.outbox.length})` : 'Sync');
-        } catch (_) {
-          setSyncStatus('offline', state.outbox.length ? `Sync · Queue (${state.outbox.length})` : 'Sync');
+
+          tdAct.appendChild(actions);
+          tr.appendChild(tdName);
+          tr.appendChild(tdCount);
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
         }
-      }
 
-      async function pullCloud() {
-        if (!state.cloudUrl) return;
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          setSyncStatus('offline', `Offline (${state.outbox.length})`);
-          return;
-        }
-        try {
-          setSyncStatus('syncing', 'Sync läuft');
-          const res = await fetch(buildCloudUrl(), { cache: 'no-store', headers: buildCloudHeaders(false) });
-          if (!res.ok) {
-            setSyncStatus('offline', state.outbox.length ? `Puffer (${state.outbox.length})` : 'Sync-Fehler');
-            return;
-          }
-          const data = await res.json();
-          if (data && typeof data === 'object') {
-            if (data.apps) state.apps = mergeApps(data.apps, state.apps);
-            if (data.classes) state.classes = mergeClasses(data.classes, state.classes);
-            if (data.accounts) state.accounts = mergeAccounts(data.accounts, state.accounts);
-            if (data.curricula) state.curricula = mergeCurricula(data.curricula, state.curricula);
-            syncCurrentUser();
-            savePersistence();
-            updateUI();
-          }
-          await flushOutbox();
-          setSyncStatus(state.outbox.length ? 'offline' : 'online', state.outbox.length ? `Puffer (${state.outbox.length})` : 'Verbunden');
-        } catch (_) {
-          setSyncStatus('offline', state.outbox.length ? `Puffer (${state.outbox.length})` : 'Offline');
-        }
-      }
-
-      function showToast(msg, ok = true) {
-        const box = document.getElementById('toast-container');
-        if (!box) return;
-        const el = document.createElement('div');
-        el.className = `toast ${ok ? '' : 'is-error'}`;
-        el.textContent = msg;
-        box.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
-      }
-
-      function syncLock() {
-        const open = Array.from(document.querySelectorAll('.overlay')).some(e => !e.hidden);
-        document.body.classList.toggle('modal-open', open);
-      }
-
-      function openOverlay(id) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.hidden = false;
-        syncLock();
-      }
-
-      function closeOverlay(id) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.hidden = true;
-        syncLock();
-      }
-
-      function classNameById(id) {
-        return state.classes.find(c => c.id === id)?.name || 'Ohne Klasse';
-      }
-
-      function renderAppSwitcher() {
-        const nav = document.getElementById('app-switcher');
-        nav.innerHTML = state.apps.map(app => {
-          const active = app.id === state.activeApp;
-          return `<button type="button" class="app-btn ${active ? 'is-active' : ''}" data-action="switch-app" data-app-id="${escapeHtml(app.id)}" aria-pressed="${active}">${escapeHtml(app.name)}</button>`;
-        }).join('');
-      }
-
-      function renderPaths() {
-        const app = state.apps.find(a => a.id === state.activeApp) || state.apps[0];
-        document.getElementById('hero-title').textContent = `${app.name} – Lernplattform`;
-        document.getElementById('hero-desc').textContent = app.desc;
-        document.getElementById('lb-app-badge').textContent = app.name;
-
-        const paths = state.curricula[state.activeApp] || [];
-        document.getElementById('paths-count').textContent = `${paths.length} Pfade`;
-
-        const container = document.getElementById('paths-container');
-        container.innerHTML = paths.map(path => {
-          const lessonsHtml = (path.lessons || []).map(l => {
-            const key = `${state.activeApp}::${l.id}`;
-            const done = Boolean(state.completedLessons[key]);
-            return `
-              <button type="button" class="btn lesson-btn ${done ? 'done' : ''}" data-action="open-lesson" data-path-id="${escapeHtml(path.id)}" data-lesson-id="${escapeHtml(l.id)}" aria-pressed="${done}">
-                <span>${escapeHtml(l.title)} (+${Number(l.xp || 20)} XP)</span>
-                <span class="pill ${done ? 'done' : ''}">${done ? 'Erledigt' : 'Starten'}</span>
-              </button>
-            `;
-          }).join('');
-          return `
-            <div class="card">
-              <div class="card-header">
-                <div style="display:flex;gap:12px;">
-                  <div class="card-icon">${escapeHtml(path.icon || '📘')}</div>
-                  <div>
-                    <h3 style="margin:0 0 3px;">${escapeHtml(path.title)}</h3>
-                    <div class="lb-meta">${escapeHtml(path.description || '')}</div>
-                  </div>
-                </div>
-                <span class="pill">${escapeHtml(path.level || '')}</span>
-              </div>
-              <div class="lesson-list">${lessonsHtml}</div>
-            </div>
-          `;
-        }).join('');
+        table.appendChild(tbody);
+        wrap.appendChild(table);
       }
 
       function renderLeaderboard() {
-        const clsSel = document.getElementById('lb-class');
-        const prevCls = lbUi.classId;
-        clsSel.innerHTML = '<option value="all">Alle Klassen</option>' + state.classes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
-        clsSel.value = state.classes.some(c => c.id === prevCls) ? prevCls : 'all';
-        lbUi.classId = clsSel.value;
+        const wrap = document.getElementById("leaderboardWrap");
+        wrap.textContent = "";
 
-        document.getElementById('btn-lb-demo').hidden = !state.isAdmin;
-        document.getElementById('lb-admin-footer').hidden = !state.isAdmin;
-        document.getElementById('lb-confirm-reset').hidden = !(state.isAdmin && lbUi.confirmReset);
-
-        const q = lbUi.search.trim().toLowerCase();
-        const rows = Object.values(state.accounts)
-          .filter(acc => {
-            if (lbUi.classId !== 'all' && acc.classId !== lbUi.classId) return false;
-            if (lbUi.role !== 'all' && acc.role !== lbUi.role) return false;
-            if (q && !acc.username.toLowerCase().includes(q)) return false;
-            return true;
-          })
-          .map(acc => ({
-            acc,
-            xp: Number(acc.appStats?.[state.activeApp] || 0)
+        const filterCls = session.leaderboardClass || "";
+        const rows = Object.values(state.users)
+          .filter(u => !filterCls || u.classId === filterCls)
+          .map(u => ({
+            username: u.username,
+            role: u.role,
+            className: state.classes[u.classId] ? state.classes[u.classId].name : "Allgemein",
+            points: computePoints(u)
           }))
-          .sort((a, b) => b.xp - a.xp || a.acc.username.localeCompare(b.acc.username));
+          .sort((a, b) => b.points - a.points || a.username.localeCompare(b.username));
 
-        const medals = ['🥇', '🥈', '🥉'];
-        document.getElementById('leaderboard-podium').innerHTML = rows.slice(0, 3).map((r, i) => {
-          const isMe = state.currentUser === r.acc.username;
-          return `
-            <div class="podium-card rank-${i + 1} ${isMe ? 'is-me' : ''}">
-              <div>${medals[i]}</div>
-              <div style="font-weight:700;font-size:0.84rem;">${escapeHtml(r.acc.username)}</div>
-              <div class="lb-meta">${escapeHtml(classNameById(r.acc.classId))} · ${r.xp} XP</div>
-            </div>
-          `;
-        }).join('');
+        const table = document.createElement("table");
+        table.innerHTML = "<thead><tr><th>#</th><th>Nutzer</th><th>Rolle</th><th>Klasse</th><th>Punkte</th></tr></thead>";
+        const tbody = document.createElement("tbody");
 
-        document.getElementById('leaderboard-list').innerHTML = rows.map((r, i) => {
-          const isMe = state.currentUser === r.acc.username;
-          const roleLabel = r.acc.role === 'admin' ? 'Admin' : (r.acc.role === 'teacher' ? 'Lehrer' : 'Schüler');
-          return `
-            <div class="lb-row ${isMe ? 'is-me' : ''}">
-              <div>
-                <strong>#${i + 1} ${escapeHtml(r.acc.username)}</strong>
-                <span class="role-badge ${escapeHtml(r.acc.role)}">${roleLabel}</span>
-                <div class="lb-meta">Klasse ${escapeHtml(classNameById(r.acc.classId))} · 🔥 ${Number(r.acc.streak || 0)}</div>
-              </div>
-              <strong>${r.xp} XP</strong>
-            </div>
-          `;
-        }).join('') || '<div class="lb-row">Keine Einträge.</div>';
-      }
-
-      function renderClassesModal() {
-        const canManage = state.isAdmin || state.isTeacher;
-        document.getElementById('classes-manage-box').hidden = !canManage;
-        const curClass = state.currentUser ? state.accounts[state.currentUser]?.classId : null;
-
-        document.getElementById('classes-list').innerHTML = state.classes.map(c => {
-          const isJoined = curClass === c.id;
-          const isEditing = editingClassId === c.id;
-          return `
-            <div class="lb-row">
-              <div style="flex:1;">
-                ${isEditing
-                  ? `<input id="edit-class-input" class="input" type="text" value="${escapeHtml(c.name)}" />`
-                  : `<strong>Klasse ${escapeHtml(c.name)}</strong>`}
-              </div>
-              <div style="display:flex;gap:6px;">
-                ${state.currentUser
-                  ? `<button type="button" class="btn btn-sm ${isJoined ? 'btn-primary' : ''}" data-action="join-class" data-class-id="${escapeHtml(c.id)}" aria-pressed="${isJoined}">${isJoined ? 'Aktiv' : 'Beitreten'}</button>`
-                  : ''}
-                ${canManage && !isEditing
-                  ? `<button type="button" class="btn btn-sm" data-action="start-rename-class" data-class-id="${escapeHtml(c.id)}">Umbenennen</button>`
-                  : ''}
-                ${canManage && isEditing
-                  ? `<button type="button" class="btn btn-primary btn-sm" data-action="save-rename-class" data-class-id="${escapeHtml(c.id)}">OK</button><button type="button" class="btn btn-sm" data-action="cancel-rename-class">Abbrechen</button>`
-                  : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderAdminStudio() {
-        if (!state.isAdmin) return;
-        const paths = state.curricula[state.activeApp] || [];
-        const sel = document.getElementById('lesson-path-select');
-        sel.innerHTML = paths.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`).join('');
-
-        document.getElementById('admin-users-tbody').innerHTML = Object.values(state.accounts).map(acc => `
-          <tr>
-            <td>${escapeHtml(acc.username)}</td>
-            <td>${escapeHtml(acc.role)}</td>
-            <td>${escapeHtml(classNameById(acc.classId))}</td>
-            <td>${Number(acc.appStats?.[state.activeApp] || 0)}</td>
-            <td>
-              ${acc.username === 'admin'
-                ? '<span class="lb-meta">Geschützt</span>'
-                : `<button type="button" class="btn btn-danger btn-sm" data-action="admin-delete-user" data-username="${escapeHtml(acc.username)}">Löschen</button>`}
-            </td>
-          </tr>
-        `).join('');
-
-        ['curriculum', 'users', 'backup'].forEach(tab => {
-          document.getElementById(`admin-panel-${tab}`).hidden = state.activeAdminTab !== tab;
-        });
-        document.querySelectorAll('#admin-studio-drawer [data-action="admin-tab"]').forEach(btn => {
-          const active = btn.dataset.tab === state.activeAdminTab;
-          btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-pressed', String(active));
+        rows.forEach((r, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + (idx + 1) + "</td>" +
+            "<td></td>" +
+            "<td></td>" +
+            "<td><span class=\"badge\"></span></td>" +
+            "<td><strong></strong></td>";
+          tr.children[1].textContent = r.username;
+          tr.children[2].textContent = r.role;
+          tr.children[3].firstChild.textContent = r.className;
+          tr.children[4].firstChild.textContent = String(r.points);
+          tbody.appendChild(tr);
         });
 
-        document.getElementById('cloud-room-input').value = state.cloudRoom;
-        document.getElementById('cloud-token-input').value = state.cloudToken;
-        document.getElementById('cloud-endpoint-input').value = state.cloudUrl;
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+      }
+
+      function renderAdmin() {
+        const user = getCurrentUser();
+        const isAdmin = Boolean(user && user.role === "admin");
+        const canStudio = Boolean(user && (user.role === "admin" || user.role === "teacher"));
+
+        document.getElementById("adminGateMsg").hidden = canStudio;
+        document.getElementById("adminControls").hidden = !canStudio;
+
+        document.getElementById("ghOwner").value = ghConfig.owner;
+        document.getElementById("ghRepo").value = ghConfig.repo;
+        document.getElementById("ghBranch").value = ghConfig.branch;
+        document.getElementById("ghPath").value = ghConfig.path;
+        document.getElementById("ghToken").value = ghConfig.token;
+
+        const usersWrap = document.getElementById("adminUsersWrap");
+        usersWrap.textContent = "";
+        if (!isAdmin) return;
+
+        const table = document.createElement("table");
+        table.innerHTML = "<thead><tr><th>Nutzer</th><th>Rolle</th><th>Klasse</th><th>Punkte</th></tr></thead>";
+        const tbody = document.createElement("tbody");
+        for (const u of Object.values(state.users)) {
+          const tr = document.createElement("tr");
+          const clsName = state.classes[u.classId] ? state.classes[u.classId].name : "Allgemein";
+          tr.innerHTML = "<td></td><td></td><td></td><td></td>";
+          tr.children[0].textContent = u.username;
+          tr.children[1].textContent = u.role;
+          tr.children[2].textContent = clsName;
+          tr.children[3].textContent = String(computePoints(u));
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        usersWrap.appendChild(table);
+      }
+
+      function renderTabsAndApps() {
+        document.querySelectorAll('[data-action="switch-app"]').forEach(btn => {
+          btn.setAttribute("aria-pressed", btn.dataset.appId === session.activeApp ? "true" : "false");
+        });
+        document.querySelectorAll('[data-action="switch-tab"]').forEach(btn => {
+          btn.setAttribute("aria-pressed", btn.dataset.tab === session.activeTab ? "true" : "false");
+        });
+        document.querySelectorAll("[data-panel]").forEach(panel => {
+          panel.hidden = panel.dataset.panel !== session.activeTab;
+        });
       }
 
       function updateUI() {
-        renderAppSwitcher();
-        renderPaths();
+        renderTabsAndApps();
+        renderSession();
+        renderLessons();
+        renderClassSelects();
+        renderClassesTab();
         renderLeaderboard();
-
-        const chip = document.getElementById('user-chip');
-        const btnAuth = document.getElementById('btn-open-auth');
-        const btnAdmin = document.getElementById('btn-open-admin');
-        const btnLogout = document.getElementById('btn-logout');
-
-        if (state.currentUser) {
-          chip.textContent = `👤 ${state.currentUser} (${state.role})`;
-          btnAuth.hidden = true;
-          btnLogout.hidden = false;
-          btnAdmin.hidden = !state.isAdmin;
-        } else {
-          chip.textContent = 'Gast';
-          btnAuth.hidden = false;
-          btnLogout.hidden = true;
-          btnAdmin.hidden = true;
-          closeOverlay('admin-studio-drawer');
-        }
-
-        const acc = state.currentUser ? state.accounts[state.currentUser] : null;
-        document.getElementById('stat-xp').textContent = String(acc ? Number(acc.appStats?.[state.activeApp] || 0) : 0);
-        document.getElementById('stat-streak').textContent = String(state.streak);
-        const prefix = `${state.activeApp}::`;
-        const doneCount = Object.keys(state.completedLessons).filter(k => k.startsWith(prefix) && state.completedLessons[k]).length;
-        document.getElementById('stat-done').textContent = String(doneCount);
-
-        if (state.isAdmin) renderAdminStudio();
-        if (!document.getElementById('classes-modal').hidden) renderClassesModal();
+        renderAdmin();
+        updateSyncPill();
       }
 
-      function setAuthMode(mode) {
-        state.authMode = mode === 'register' ? 'register' : 'login';
-        const isLogin = state.authMode === 'login';
-        document.getElementById('tab-login').classList.toggle('is-active', isLogin);
-        document.getElementById('tab-register').classList.toggle('is-active', !isLogin);
-        document.getElementById('tab-login').setAttribute('aria-pressed', String(isLogin));
-        document.getElementById('tab-register').setAttribute('aria-pressed', String(!isLogin));
-        document.getElementById('register-extra').hidden = isLogin;
-        document.getElementById('auth-submit-btn').textContent = isLogin ? 'Anmelden' : 'Registrieren';
-        document.getElementById('auth-class').innerHTML = state.classes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
-        document.getElementById('auth-feedback').hidden = true;
+      function openAuthModal(mode) {
+        session.authMode = mode === "register" ? "register" : "login";
+        const isReg = session.authMode === "register";
+        document.getElementById("modeLoginBtn").setAttribute("aria-pressed", isReg ? "false" : "true");
+        document.getElementById("modeRegisterBtn").setAttribute("aria-pressed", isReg ? "true" : "false");
+        document.getElementById("registerFields").hidden = !isReg;
+        document.getElementById("authSubmitBtn").textContent = isReg ? "Registrieren" : "Einloggen";
+        setFeedback("authFeedback", "", false);
+        renderClassSelects();
+        document.getElementById("authOverlay").hidden = false;
       }
 
-      document.addEventListener('click', async event => {
-        const el = event.target.closest('[data-action]');
-        if (!el) {
-          if (event.target.classList.contains('overlay')) {
-            event.target.hidden = true;
-            syncLock();
+      function closeAuthModal() {
+        document.getElementById("authOverlay").hidden = true;
+      }
+
+      async function handleDelegatedAction(el) {
+        const action = String(el.dataset.action || "");
+
+        if (action === "switch-app") {
+          const appId = String(el.dataset.appId || "math");
+          if (APPS[appId]) {
+            session.activeApp = appId;
+            updateUI();
           }
           return;
         }
 
-        const action = el.dataset.action;
-        switch (action) {
-          case 'switch-app':
-            state.activeApp = el.dataset.appId || 'mathy';
+        if (action === "switch-tab") {
+          const tab = String(el.dataset.tab || "lessons");
+          session.activeTab = tab;
+          updateUI();
+          return;
+        }
+
+        if (action === "open-auth") {
+          if (getCurrentUser()) {
+            session.username = null;
             updateUI();
-            break;
-          case 'open-auth':
-            setAuthMode('login');
-            openOverlay('auth-modal');
-            break;
-          case 'auth-tab':
-            setAuthMode(el.dataset.mode);
-            break;
-          case 'open-classes':
-            editingClassId = null;
-            renderClassesModal();
-            openOverlay('classes-modal');
-            break;
-          case 'join-class': {
-            if (!state.currentUser) return;
-            state.accounts[state.currentUser].classId = el.dataset.classId;
-            state.accounts[state.currentUser].updatedAt = Date.now();
-            savePersistence();
-            updateUI();
-            await pushCloud();
-            showToast('Klasse gewechselt.', true);
-            break;
+            showToast("Abgemeldet.", true);
+          } else {
+            openAuthModal("login");
           }
-          case 'start-rename-class':
-            if (!state.isAdmin && !state.isTeacher) return;
-            editingClassId = el.dataset.classId;
-            renderClassesModal();
-            break;
-          case 'cancel-rename-class':
-            editingClassId = null;
-            renderClassesModal();
-            break;
-          case 'save-rename-class': {
-            if (!state.isAdmin && !state.isTeacher) return;
-            const input = document.getElementById('edit-class-input');
-            const name = String(input?.value || '').trim();
-            const cls = state.classes.find(c => c.id === el.dataset.classId);
-            if (cls && name) {
-              cls.name = name;
-              editingClassId = null;
-              savePersistence();
-              updateUI();
-              await pushCloud();
-              showToast('Klasse umbenannt.', true);
+          return;
+        }
+
+        if (action === "close-auth") {
+          closeAuthModal();
+          return;
+        }
+
+        if (action === "auth-mode") {
+          openAuthModal(el.dataset.mode);
+          return;
+        }
+
+        if (action === "toggle-lesson") {
+          const user = getCurrentUser();
+          if (!user) {
+            openAuthModal("login");
+            showToast("Bitte zuerst einloggen.", false);
+            return;
+          }
+          const key = String(el.dataset.appId || "math") + "::" + String(el.dataset.lessonId || "");
+          user.completed[key] = !user.completed[key];
+          savePersistence();
+          updateUI();
+          if (hasGitHubConfig() && ghConfig.token) {
+            await ghPushWithRetry(0).catch(() => {});
+          }
+          showToast("Lektion aktualisiert.", true);
+          return;
+        }
+
+        if (action === "join-class") {
+          const user = getCurrentUser();
+          const clsId = String(el.dataset.classId || "");
+          if (!user || !state.classes[clsId]) return;
+          user.classId = clsId;
+          savePersistence();
+          updateUI();
+          if (hasGitHubConfig() && ghConfig.token) {
+            await ghPushWithRetry(0).catch(() => {});
+          }
+          setFeedback("classFeedback", "Klasse gewechselt.", false);
+          showToast("Klasse gewechselt.", true);
+          return;
+        }
+
+        if (action === "start-class-rename") {
+          editingClassId = String(el.dataset.classId || "");
+          renderClassesTab();
+          return;
+        }
+
+        if (action === "cancel-class-rename") {
+          editingClassId = null;
+          renderClassesTab();
+          return;
+        }
+
+        if (action === "save-class-rename") {
+          const clsId = String(el.dataset.classId || "");
+          const input = document.getElementById("renameInput-" + clsId);
+          const nextName = input ? input.value.trim().slice(0, 40) : "";
+          if (!nextName || !state.classes[clsId]) {
+            setFeedback("classFeedback", "Bitte einen gültigen Klassennamen eingeben.", true);
+            return;
+          }
+          state.classes[clsId].name = nextName;
+          editingClassId = null;
+          savePersistence();
+          updateUI();
+          if (hasGitHubConfig() && ghConfig.token) {
+            await ghPushWithRetry(0).catch(() => {});
+          }
+          setFeedback("classFeedback", "Klasse umbenannt.", false);
+          showToast("Klasse umbenannt.", true);
+          return;
+        }
+
+        if (action === "sync-now") {
+          if (!hasGitHubConfig()) {
+            setFeedback("globalFeedback", "GitHub-Sync im Admin-Tab konfigurieren (lokaler Cache aktiv).", false);
+            showToast("Sync-Cache aktiv.", true);
+            return;
+          }
+          await syncNow();
+          setFeedback("globalFeedback", "Synchronisiert.", false);
+          showToast("Synchronisiert.", true);
+          return;
+        }
+
+        if (action === "pull-cloud") {
+          if (!hasGitHubConfig()) {
+            setFeedback("ghFeedback", "Bitte Owner, Repo und Pfad angeben.", true);
+            return;
+          }
+          const ok = await ghPull();
+          updateUI();
+          setFeedback("ghFeedback", ok ? "Stand von GitHub geladen." : "Datei noch nicht vorhanden.", !ok);
+          showToast(ok ? "Stand geladen." : "Noch keine Datei.", ok);
+          return;
+        }
+
+        if (action === "export-json") {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "mathy-backup.json";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("JSON exportiert.", true);
+          return;
+        }
+
+        if (action === "flush-queue") {
+          state.queue = [];
+          savePersistence();
+          updateSyncPill();
+          showToast("Outbox geleert.", true);
+        }
+      }
+
+      document.addEventListener("click", async event => {
+        try {
+          const target = event.target instanceof Element ? event.target : null;
+          const el = target ? target.closest("[data-action]") : null;
+          if (!el) {
+            if (target && target.classList.contains("overlay")) {
+              target.hidden = true;
             }
-            break;
+            return;
           }
-          case 'open-admin':
-            if (!requireAdmin()) return;
-            renderAdminStudio();
-            openOverlay('admin-studio-drawer');
-            break;
-          case 'admin-tab':
-            if (!requireAdmin()) return;
-            state.activeAdminTab = el.dataset.tab || 'curriculum';
-            renderAdminStudio();
-            break;
-          case 'logout':
-            state.currentUser = null;
-            lbUi.confirmReset = false;
-            syncCurrentUser();
-            savePersistence();
-            updateUI();
-            showToast('Abgemeldet.', true);
-            break;
-          case 'close-overlay':
-            closeOverlay(el.dataset.target);
-            break;
-          case 'open-lesson': {
-            const path = (state.curricula[state.activeApp] || []).find(p => p.id === el.dataset.pathId);
-            const lesson = path?.lessons?.find(l => l.id === el.dataset.lessonId);
-            if (!lesson) return;
-            state.activeLesson = lesson;
-            document.getElementById('lesson-modal-title').textContent = lesson.title;
-            document.getElementById('lesson-explanation').textContent = lesson.explanation || '';
-            document.getElementById('lesson-question').textContent = lesson.question || '';
-            document.getElementById('lesson-answer-input').value = '';
-            document.getElementById('lesson-feedback').hidden = true;
-            openOverlay('lesson-modal');
-            break;
+
+          const action = String(el.dataset.action || "");
+          const guardKey = action + ":" + (el.dataset.classId || el.dataset.appId || el.dataset.mode || el.dataset.tab || "");
+          if (hasInFlight(guardKey)) {
+            event.preventDefault();
+            return;
           }
-          case 'admin-add-demo-user': {
-            if (!requireAdmin()) return;
-            const name = 'schueler_' + Math.floor(100 + Math.random() * 899);
-            state.accounts[name] = {
-              username: name,
-              passwordHash: simpleHash('demo123'),
-              role: 'user',
-              classId: state.classes[0]?.id || 'cls-5a',
-              appStats: { mathy: 45, geo: 20, bruch: 30 },
-              streak: 2,
-              completedLessons: {},
-              updatedAt: Date.now()
-            };
-            savePersistence();
-            updateUI();
-            await pushCloud();
-            showToast(`Demo-Nutzer ${name} angelegt.`, true);
-            break;
+
+          addInFlight(guardKey);
+          setButtonBusy(el, true);
+          const releaseTimer = setTimeout(() => {
+            deleteInFlight(guardKey);
+            setButtonBusy(el, false);
+          }, 4000);
+
+          try {
+            await handleDelegatedAction(el);
+          } catch (err) {
+            showToast(err && err.message ? err.message : "Aktion fehlgeschlagen.", false);
+          } finally {
+            clearTimeout(releaseTimer);
+            deleteInFlight(guardKey);
+            setButtonBusy(el, false);
           }
-          case 'admin-delete-user': {
-            if (!requireAdmin()) return;
-            const u = el.dataset.username;
-            if (!u || u === 'admin') return;
-            delete state.accounts[u];
-            if (state.currentUser === u) state.currentUser = null;
-            syncCurrentUser();
-            savePersistence();
-            updateUI();
-            await pushCloud();
-            showToast(`${u} gelöscht.`, true);
-            break;
-          }
-          case 'admin-reset-lb-ask':
-            if (!requireAdmin()) return;
-            lbUi.confirmReset = true;
-            renderLeaderboard();
-            break;
-          case 'admin-reset-lb-cancel':
-            lbUi.confirmReset = false;
-            renderLeaderboard();
-            break;
-          case 'admin-reset-lb-confirm': {
-            if (!requireAdmin()) return;
-            Object.values(state.accounts).forEach(acc => {
-              acc.appStats = acc.appStats || {};
-              acc.appStats[state.activeApp] = 0;
-              acc.updatedAt = Date.now();
-            });
-            lbUi.confirmReset = false;
-            savePersistence();
-            updateUI();
-            await pushCloud();
-            showToast('Rangliste zurückgesetzt.', true);
-            break;
-          }
-          case 'save-cloud-endpoint':
-            if (!requireAdmin()) return;
-            state.cloudRoom = String(document.getElementById('cloud-room-input').value || DEFAULT_CLOUD.room).trim() || DEFAULT_CLOUD.room;
-            state.cloudToken = String(document.getElementById('cloud-token-input').value || '').trim();
-            state.cloudUrl = String(document.getElementById('cloud-endpoint-input').value || DEFAULT_CLOUD.endpoint).trim() || DEFAULT_CLOUD.endpoint;
-            savePersistence();
-            await pullCloud();
-            showToast('Cloud-Sync gespeichert.', true);
-            break;
-          case 'flush-outbox':
-            if (!requireAdmin()) return;
-            await flushOutbox();
-            showToast('Puffer gesendet.', true);
-            break;
-          case 'export-json': {
-            document.getElementById('backup-json-area').value = JSON.stringify({
-              accounts: state.accounts,
-              classes: state.classes,
-              curricula: state.curricula
-            }, null, 2);
-            const fb = document.getElementById('backup-feedback');
-            fb.textContent = 'Export erstellt.';
-            fb.className = 'feedback ok';
-            fb.hidden = false;
-            break;
-          }
-          case 'import-json': {
-            if (!requireAdmin()) return;
-            const parsed = parseJsonSafe(document.getElementById('backup-json-area').value, null);
-            const fb = document.getElementById('backup-feedback');
-            if (!parsed) {
-              fb.textContent = 'Ungültiges JSON.';
-              fb.className = 'feedback err';
-              fb.hidden = false;
-              return;
-            }
-            if (parsed.accounts) state.accounts = mergeAccounts(parsed.accounts, state.accounts);
-            if (parsed.classes) state.classes = mergeClasses(parsed.classes, state.classes);
-            if (parsed.curricula) state.curricula = mergeCurricula(parsed.curricula, state.curricula);
-            syncCurrentUser();
-            savePersistence();
-            updateUI();
-            await pushCloud();
-            fb.textContent = 'Importiert.';
-            fb.className = 'feedback ok';
-            fb.hidden = false;
-            break;
-          }
-          case 'copy-json': {
-            const area = document.getElementById('backup-json-area');
-            area.focus();
-            area.select();
-            try { document.execCommand('copy'); } catch (_) {}
-            showToast('Kopiert.', true);
-            break;
-          }
-          case 'clear-json':
-            document.getElementById('backup-json-area').value = '';
-            break;
+        } catch (_) {
+          showToast("Aktion fehlgeschlagen.", false);
         }
       });
 
-      document.addEventListener('submit', async event => {
+      document.addEventListener("submit", async event => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement)) return;
+        event.preventDefault();
 
-        if (form.id === 'auth-form') {
-          event.preventDefault();
-          const username = String(document.getElementById('auth-username').value || '').trim().toLowerCase();
-          const password = String(document.getElementById('auth-password').value || '');
-          const fb = document.getElementById('auth-feedback');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const guardKey = "submit:" + form.id;
+        if (hasInFlight(guardKey)) return;
 
-          if (state.authMode === 'register') {
-            if (username === 'admin' || state.accounts[username]) {
-              fb.textContent = 'Benutzername nicht verfügbar.';
-              fb.hidden = false;
+        addInFlight(guardKey);
+        setButtonBusy(submitBtn, true);
+        const releaseTimer = setTimeout(() => {
+          deleteInFlight(guardKey);
+          setButtonBusy(submitBtn, false);
+        }, 4000);
+
+        try {
+          if (form.id === "authForm") {
+            const username = document.getElementById("authUsername").value.trim();
+            const password = document.getElementById("authPassword").value;
+
+            if (session.authMode === "login") {
+              const found = state.users[username];
+              if (!found || found.password !== password) {
+                setFeedback("authFeedback", "Ungültige Zugangsdaten.", true);
+                return;
+              }
+              session.username = found.username;
+              closeAuthModal();
+              updateUI();
+              showToast("Eingeloggt als " + found.username + ".", true);
+            } else {
+              if (!username || password.length < 3) {
+                setFeedback("authFeedback", "Name und Passwort (min. 3 Zeichen) angeben.", true);
+                return;
+              }
+              if (state.users[username]) {
+                setFeedback("authFeedback", "Benutzername existiert bereits.", true);
+                return;
+              }
+              const roleRaw = document.getElementById("regRole").value;
+              const role = roleRaw === "teacher" ? "teacher" : "user";
+              const newClsName = document.getElementById("regNewClass").value.trim().slice(0, 40);
+              let classId = document.getElementById("regClassSelect").value || "cls-default";
+
+              if (newClsName) {
+                classId = "cls-" + Date.now().toString(36);
+                state.classes[classId] = { id: classId, name: newClsName };
+              }
+
+              state.users[username] = {
+                username,
+                password,
+                role,
+                classId,
+                completed: {}
+              };
+              session.username = username;
+              savePersistence();
+              if (hasGitHubConfig() && ghConfig.token) {
+                await ghPushWithRetry(0).catch(() => {});
+              }
+              closeAuthModal();
+              updateUI();
+              showToast("Registriert als " + role + ".", true);
+            }
+          } else if (form.id === "classJoinForm") {
+            const user = getCurrentUser();
+            const clsId = document.getElementById("joinClassSelect").value;
+            if (!user) {
+              openAuthModal("login");
               return;
             }
-            const roleSel = document.getElementById('auth-role').value;
-            const role = roleSel === 'teacher' ? 'teacher' : 'user';
-            const classId = document.getElementById('auth-class').value || state.classes[0]?.id || 'cls-5a';
-            state.accounts[username] = {
-              username,
-              passwordHash: simpleHash(password),
-              role,
-              classId,
-              appStats: { mathy: 0, geo: 0, bruch: 0 },
-              streak: 1,
-              completedLessons: {},
-              updatedAt: Date.now()
+            if (state.classes[clsId]) {
+              user.classId = clsId;
+              savePersistence();
+              updateUI();
+              if (hasGitHubConfig() && ghConfig.token) {
+                await ghPushWithRetry(0).catch(() => {});
+              }
+              setFeedback("classFeedback", "Klasse übernommen.", false);
+              showToast("Klasse übernommen.", true);
+            }
+          } else if (form.id === "classCreateForm") {
+            const user = getCurrentUser();
+            if (!user || (user.role !== "teacher" && user.role !== "admin")) return;
+            const name = document.getElementById("newClassName").value.trim().slice(0, 40);
+            if (!name) {
+              setFeedback("classFeedback", "Bitte einen Klassennamen eingeben.", true);
+              return;
+            }
+            const id = "cls-" + Date.now().toString(36);
+            state.classes[id] = { id, name };
+            user.classId = id;
+            document.getElementById("newClassName").value = "";
+            savePersistence();
+            updateUI();
+            if (hasGitHubConfig() && ghConfig.token) {
+              await ghPushWithRetry(0).catch(() => {});
+            }
+            setFeedback("classFeedback", "Klasse erstellt.", false);
+            showToast("Klasse erstellt.", true);
+          } else if (form.id === "ghSyncForm") {
+            ghConfig = {
+              owner: document.getElementById("ghOwner").value.trim(),
+              repo: document.getElementById("ghRepo").value.trim(),
+              branch: document.getElementById("ghBranch").value.trim() || "main",
+              path: document.getElementById("ghPath").value.trim() || "data/board.json",
+              token: document.getElementById("ghToken").value.trim()
             };
-            state.currentUser = username;
-            syncCurrentUser();
-            savePersistence();
-            updateUI();
-            closeOverlay('auth-modal');
-            await pushCloud();
-            showToast(`Konto ${username} erstellt.`, true);
-            return;
+            saveGhConfig();
+            setFeedback("ghFeedback", "Konfiguration gespeichert.", false);
+            showToast("GitHub-Config gespeichert.", true);
+            if (hasGitHubConfig()) {
+              await syncNow().catch(() => {});
+            }
           }
-
-          state.accounts = seedAccounts(state.accounts);
-          const acc = state.accounts[username];
-          if (username === 'admin' && password !== '1314') {
-            fb.textContent = 'Falsches Admin-Passwort.';
-            fb.hidden = false;
-            return;
-          }
-          if (!acc || (username !== 'admin' && acc.passwordHash !== simpleHash(password))) {
-            fb.textContent = 'Anmeldung fehlgeschlagen.';
-            fb.hidden = false;
-            return;
-          }
-          state.currentUser = username;
-          acc.streak = Math.max(1, Number(acc.streak || 0));
-          acc.updatedAt = Date.now();
-          syncCurrentUser();
-          savePersistence();
-          updateUI();
-          closeOverlay('auth-modal');
-          await pushCloud();
-          showToast(`Angemeldet als ${username}.`, true);
-          return;
-        }
-
-        if (form.id === 'create-class-form') {
-          event.preventDefault();
-          if (!state.isAdmin && !state.isTeacher) return;
-          const name = String(document.getElementById('new-class-name').value || '').trim();
-          if (!name) return;
-          state.classes.push({ id: 'cls-' + Date.now().toString(36), name });
-          form.reset();
-          savePersistence();
-          updateUI();
-          await pushCloud();
-          showToast(`Klasse ${name} angelegt.`, true);
-          return;
-        }
-
-        if (form.id === 'lesson-answer-form') {
-          event.preventDefault();
-          const lesson = state.activeLesson;
-          if (!lesson) return;
-          const ans = String(document.getElementById('lesson-answer-input').value || '').trim();
-          const expected = String(lesson.answer || '').trim();
-          const fb = document.getElementById('lesson-feedback');
-          if (expected && ans.toLowerCase() !== expected.toLowerCase()) {
-            fb.textContent = 'Noch nicht richtig.';
-            fb.className = 'feedback err';
-            fb.hidden = false;
-            return;
-          }
-          const reward = Number(lesson.xp || 20);
-          state.completedLessons[`${state.activeApp}::${lesson.id}`] = true;
-          if (state.currentUser) {
-            const acc = state.accounts[state.currentUser];
-            acc.appStats = acc.appStats || {};
-            acc.appStats[state.activeApp] = Number(acc.appStats[state.activeApp] || 0) + reward;
-            acc.completedLessons = Object.assign({}, state.completedLessons);
-            acc.streak = Math.max(1, Number(acc.streak || 0));
-            acc.updatedAt = Date.now();
-            savePersistence();
-            updateUI();
-            await pushCloud();
-          }
-          fb.textContent = `Richtig! +${reward} XP.`;
-          fb.className = 'feedback ok';
-          fb.hidden = false;
-          return;
-        }
-
-        if (form.id === 'create-path-form') {
-          event.preventDefault();
-          if (!requireAdmin()) return;
-          const title = String(document.getElementById('path-title').value || '').trim();
-          const level = String(document.getElementById('path-level').value || '').trim();
-          const desc = String(document.getElementById('path-desc').value || '').trim();
-          state.curricula[state.activeApp] = state.curricula[state.activeApp] || [];
-          state.curricula[state.activeApp].push({
-            id: 'path-' + Date.now().toString(36),
-            title,
-            level,
-            icon: '📘',
-            description: desc,
-            lessons: []
-          });
-          form.reset();
-          savePersistence();
-          updateUI();
-          await pushCloud();
-          showToast('Lernpfad gespeichert.', true);
-          return;
-        }
-
-        if (form.id === 'create-lesson-form') {
-          event.preventDefault();
-          if (!requireAdmin()) return;
-          const pathId = document.getElementById('lesson-path-select').value;
-          const path = (state.curricula[state.activeApp] || []).find(p => p.id === pathId);
-          if (!path) return;
-          path.lessons.push({
-            id: 'les-' + Date.now().toString(36),
-            title: String(document.getElementById('lesson-title-input').value || '').trim(),
-            xp: Math.max(5, Number(document.getElementById('lesson-xp-input').value || 25)),
-            explanation: String(document.getElementById('lesson-prompt-input').value || '').trim(),
-            question: String(document.getElementById('lesson-prompt-input').value || '').trim(),
-            answer: String(document.getElementById('lesson-answer-input').value || '').trim()
-          });
-          form.reset();
-          document.getElementById('lesson-xp-input').value = '25';
-          savePersistence();
-          updateUI();
-          await pushCloud();
-          showToast('Lektion gespeichert.', true);
+        } catch (err) {
+          showToast(err && err.message ? err.message : "Speichern fehlgeschlagen.", false);
+        } finally {
+          clearTimeout(releaseTimer);
+          deleteInFlight(guardKey);
+          setButtonBusy(submitBtn, false);
         }
       });
 
-      document.addEventListener('change', e => {
-        if (e.target.id === 'lb-class') { lbUi.classId = e.target.value; renderLeaderboard(); }
-        if (e.target.id === 'lb-role') { lbUi.role = e.target.value; renderLeaderboard(); }
-      });
-
-      document.addEventListener('input', e => {
-        if (e.target.id === 'lb-search') { lbUi.search = e.target.value; renderLeaderboard(); }
-      });
-
-      document.addEventListener('keydown', e => {
-        if (e.key !== 'Escape') return;
-        const open = Array.from(document.querySelectorAll('.overlay')).filter(o => !o.hidden);
-        if (open.length) {
-          open[open.length - 1].hidden = true;
-          syncLock();
+      document.addEventListener("change", event => {
+        const target = event.target;
+        if (target && target.id === "leaderboardClassFilter") {
+          session.leaderboardClass = target.value;
+          renderLeaderboard();
         }
       });
 
       if (channel) {
-        channel.onmessage = ev => {
-          const p = ev.data?.payload;
-          if (!p) return;
-          if (p.apps) state.apps = mergeApps(p.apps, state.apps);
-          if (p.classes) state.classes = mergeClasses(p.classes, state.classes);
-          if (p.accounts) state.accounts = mergeAccounts(p.accounts, state.accounts);
-          if (p.curricula) state.curricula = mergeCurricula(p.curricula, state.curricula);
-          syncCurrentUser();
-          savePersistence();
-          updateUI();
+        channel.onmessage = event => {
+          if (event && event.data && event.data.type === "state") {
+            state = mergeStates(state, event.data.state);
+            updateUI();
+          }
         };
       }
 
-      window.addEventListener('focus', () => pullCloud());
-      window.addEventListener('online', () => flushOutbox().then(pullCloud));
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') pullCloud();
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && hasGitHubConfig()) {
+          ghPull().then(ok => { if (ok) updateUI(); }).catch(() => {});
+        }
       });
 
-      hydratePersistence();
-      savePersistence();
+      window.addEventListener("focus", () => {
+        if (hasGitHubConfig()) {
+          ghPull().then(ok => { if (ok) updateUI(); }).catch(() => {});
+        }
+      });
+
+      loadPersistence();
       updateUI();
-      initSqlJs();
-      flushOutbox().then(pullCloud);
-      setInterval(() => {
-        if (document.visibilityState === 'visible') flushOutbox().then(pullCloud);
-      }, 20000);
+
+      if (hasGitHubConfig()) {
+        ghPull().then(ok => { if (ok) updateUI(); }).catch(() => {});
+      }
+
+      pollTimer = setInterval(() => {
+        if (hasGitHubConfig()) {
+          ghPull().then(ok => { if (ok) updateUI(); }).catch(() => {});
+        }
+      }, DEFAULT_SYNC_INTERVAL_MS);
     })();
   </script>
 </body>
