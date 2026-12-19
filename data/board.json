@@ -1,28 +1,66 @@
 {
-  "updatedAt": 1797703810039,
+  "updatedAt": 1797705326923,
   "classes": {
+    "cls-7a": {
+      "id": "cls-7a",
+      "name": "7A Mathematik",
+      "members": [
+        "admin"
+      ]
+    },
     "cls-default": {
       "id": "cls-default",
-      "name": "Evgym 2b"
+      "name": "Evgym 2b",
+      "members": []
     }
   },
   "users": {
     "admin": {
       "username": "admin",
-      "password": "1314",
       "role": "admin",
-      "classId": "cls-default",
       "bonusPoints": 0,
-      "completed": {}
+      "completed": {},
+      "classIds": [
+        "cls-7a"
+      ]
     },
-    "Romsy1314": {
-      "username": "Romsy1314",
-      "password": "MBig2017!",
+    "romsy1314": {
+      "username": "romsy1314",
       "role": "admin",
-      "classId": "cls-default",
       "bonusPoints": 0,
-      "completed": {}
+      "completed": {},
+      "classIds": []
     }
   },
-  "queue": []
+  "queue": [],
+  "curriculum": {
+    "apps": {
+      "stats": {
+        "id": "stats",
+        "name": "Statistik",
+        "active": true,
+        "order": 2,
+        "paths": {
+          "descriptive": {
+            "id": "descriptive",
+            "title": "Kennwerte & Chancen",
+            "active": true,
+            "order": 0,
+            "lessons": [
+              {
+                "id": "mean",
+                "title": "Mittelwert & Median",
+                "points": 50,
+                "type": "practice",
+                "prompt": "Schnitt von 4 und 8",
+                "answer": "6",
+                "hint": "(4+8)/2",
+                "order": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
 }
