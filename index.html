@@ -680,7 +680,7 @@
 
       // WARNING: Replace PAT_HIER only locally in an untracked copy of Mathy.html.
       // Never commit a real token to Git, and revoke any token previously shared in chat.
-      const GITHUB_PAT_PLACEHOLDER = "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";
+      const GITHUB_PAT_PLACEHOLDER = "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";
       const GITHUB_PAT_PLACEHOLDER_VALUES = new Set([
         "",
         "PAT_HIER",
@@ -1292,9 +1292,13 @@
       // 5. GitHub Contents API Sync (Secret-Free & PAT_HIER Guarded)
       // =========================================================================
       function normalizeGitHubToken(raw) {
-        let token = String(raw || "").trim();
+        if (typeof raw !== "string" && typeof raw !== "number") return "";
+        let token = String(raw);
+        // Strip BOM, zero-width / invisible Unicode characters, and surrounding whitespace.
+        token = token.replace(/[\uFEFF\u200B-\u200D\u2060]/g, "").trim();
         token = token.replace(/^(?:bearer|token)\s+/i, "").trim();
-        token = token.replace(/^["']+|["']+$/g, "").trim();
+        token = token.replace(/^["'`]+|["'`]+$/g, "").trim();
+        token = token.replace(/\s+/g, "");
         if (!token || GITHUB_PAT_PLACEHOLDER_VALUES.has(token.toUpperCase())) {
           return "";
         }
@@ -1305,11 +1309,14 @@
         const normalized = normalizeGitHubToken(token);
         if (normalized) {
           window.__MATHY_GITHUB_PAT__ = normalized;
+          window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__ = normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER);
         } else {
           try {
             delete window.__MATHY_GITHUB_PAT__;
+            delete window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__;
           } catch (_err) {
             window.__MATHY_GITHUB_PAT__ = "";
+            window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__ = "";
           }
         }
         renderDiagnostics();
@@ -1317,18 +1324,37 @@
       }
 
       function getGitHubToken() {
+        const sourceToken = normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER);
         const runtimeToken = normalizeGitHubToken(window.__MATHY_GITHUB_PAT__);
+        const snapToken = normalizeGitHubToken(window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__);
+
+        // If the user edited GITHUB_PAT_PLACEHOLDER in the source file after setting a session
+        // override, let the newly edited source token take precedence instead of a stale override.
+        if (sourceToken && sourceToken !== snapToken) {
+          try {
+            delete window.__MATHY_GITHUB_PAT__;
+            delete window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__;
+          } catch (_err) {
+            window.__MATHY_GITHUB_PAT__ = "";
+            window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__ = "";
+          }
+          return sourceToken;
+        }
+
         if (runtimeToken) {
           return runtimeToken;
         }
-        return normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER);
+        return sourceToken;
       }
 
       function getGitHubTokenSource() {
-        if (normalizeGitHubToken(window.__MATHY_GITHUB_PAT__)) {
+        const sourceToken = normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER);
+        const runtimeToken = normalizeGitHubToken(window.__MATHY_GITHUB_PAT__);
+        const snapToken = normalizeGitHubToken(window.__MATHY_GITHUB_PAT_SOURCE_SNAPSHOT__);
+        if (runtimeToken && (!sourceToken || sourceToken === snapToken)) {
           return "session-override";
         }
-        if (normalizeGitHubToken(GITHUB_PAT_PLACEHOLDER)) {
+        if (sourceToken) {
           return "constant";
         }
         return "placeholder";
@@ -1341,24 +1367,26 @@
         return "custom";
       }
 
-      function formatGitHubHttpError(operation, status, fallbackText) {
+      function formatGitHubHttpError(operation, status, fallbackText, extraNote) {
         const token = getGitHubToken();
         const kind = getGitHubTokenKind(token);
         const detail = String(fallbackText || "").trim();
+        const note = String(extraNote || "").trim();
 
         if (status === 401) {
           if (!token) {
             return (
               "GitHub " + operation + " fehlgeschlagen (HTTP 401): Kein gültiger Token aktiv. " +
               "GITHUB_PAT_PLACEHOLDER steht noch auf 'PAT_HIER'. Entweder lokal im Code ersetzen " +
-              "oder per setGitHubPatForSession('github_pat_...') / window.__MATHY_GITHUB_PAT__ setzen."
+              "oder per window.mathySetGitHubPat('github_pat_...') setzen."
             );
           }
           return (
-            "GitHub " + operation + " fehlgeschlagen (HTTP 401): Token abgelehnt (Typ: " + kind + "). " +
+            "GitHub " + operation + " fehlgeschlagen (HTTP 401): Token abgelehnt (Typ: " + kind + ", Länge: " + token.length + "). " +
             "Prüfe, ob der PAT abgelaufen, widerrufen, falsch kopiert oder mit doppeltem Präfix versehen ist " +
             "(kein 'PAT_HIER'-Placeholder; ggf. neuen Fine-Grained ghp_/github_pat_-Token erstellen)." +
-            (detail ? " Details: " + detail : "")
+            (detail ? " Details: " + detail : "") +
+            (note ? " " + note : "")
           );
         }
 
@@ -1387,15 +1415,100 @@
         return "GitHub " + operation + " fehlgeschlagen (HTTP " + status + ")." + (detail ? " Details: " + detail : "");
       }
 
-      function buildGitHubHeaders(token, includeJsonContentType) {
+      function buildGitHubHeaders(token, includeJsonContentType, scheme) {
+        const authScheme = scheme === "token" ? "token " : "Bearer ";
         const headers = {
           Accept: "application/vnd.github+json",
-          Authorization: "Bearer " + token
+          "X-GitHub-Api-Version": "2022-11-28",
+          Authorization: authScheme + token
         };
         if (includeJsonContentType) {
           headers["Content-Type"] = "application/json";
         }
         return headers;
+      }
+
+      async function fetchGitHubWithAuth(url, options, token) {
+        const baseOpts = options || {};
+        const includeJson = Boolean(baseOpts.includeJsonContentType);
+        const primaryRes = await fetch(url, {
+          method: baseOpts.method || "GET",
+          headers: buildGitHubHeaders(token, includeJson, "Bearer"),
+          body: baseOpts.body
+        });
+
+        const kind = getGitHubTokenKind(token);
+        // Only classic tokens (e.g. ghp_...) get a single `token ` fallback check on 401.
+        if (primaryRes.status === 401 && kind === "classic") {
+          const fallbackRes = await fetch(url, {
+            method: baseOpts.method || "GET",
+            headers: buildGitHubHeaders(token, includeJson, "token"),
+            body: baseOpts.body
+          });
+          return { res: fallbackRes, usedFallbackScheme: fallbackRes.ok };
+        }
+
+        return { res: primaryRes, usedFallbackScheme: false };
+      }
+
+      async function checkGitHubAuth() {
+        const token = getGitHubToken();
+        const kind = getGitHubTokenKind(token);
+        const prefix = token ? token.slice(0, Math.min(11, token.length)) : "";
+        if (!token) {
+          const info = {
+            ok: false,
+            status: 401,
+            tokenKind: kind,
+            tokenPrefix: prefix,
+            tokenLength: 0,
+            source: getGitHubTokenSource(),
+            message: "Kein gültiger PAT aktiv (Placeholder 'PAT_HIER')."
+          };
+          console.warn("[Mathy GitHub Auth]", info);
+          return info;
+        }
+
+        try {
+          const { res, usedFallbackScheme } = await fetchGitHubWithAuth(
+            "https://api.github.com/user",
+            { method: "GET" },
+            token
+          );
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (_err) {}
+          const info = {
+            ok: res.ok,
+            status: res.status,
+            login: data && data.login ? data.login : null,
+            tokenKind: kind,
+            tokenPrefix: prefix,
+            tokenLength: token.length,
+            source: getGitHubTokenSource(),
+            usedFallbackScheme: usedFallbackScheme,
+            message: res.ok ? "Authenticated" : (data && data.message ? data.message : res.statusText)
+          };
+          if (res.ok) {
+            console.info("[Mathy GitHub Auth]", info);
+          } else {
+            console.warn("[Mathy GitHub Auth]", info);
+          }
+          return info;
+        } catch (err) {
+          const info = {
+            ok: false,
+            status: 0,
+            tokenKind: kind,
+            tokenPrefix: prefix,
+            tokenLength: token.length,
+            source: getGitHubTokenSource(),
+            message: err && err.message ? err.message : String(err)
+          };
+          console.error("[Mathy GitHub Auth]", info);
+          return info;
+        }
       }
 
       function hasGitHubRepoConfig() {
@@ -1443,16 +1556,14 @@
         if (!hasGitHubRepoConfig()) return false;
         const token = getGitHubToken();
         if (!token) {
-          const msg = formatGitHubHttpError("Pull", 401, "");
+          const msg = formatGitHubHttpError("Pull", 401, "", "");
           setSyncStatus("Sync · PAT fehlt", "warn");
           if (!silent) {
             setFeedback("ghFeedback", msg, true);
           }
           return false;
         }
-        const res = await fetch(contentsApiUrl(), {
-          headers: buildGitHubHeaders(token, false)
-        });
+        const { res } = await fetchGitHubWithAuth(contentsApiUrl(), { method: "GET" }, token);
         if (res.status === 404) {
           remoteSha = "";
           return false;
@@ -1463,7 +1574,11 @@
             const errJson = await res.json();
             if (errJson && errJson.message) detail = String(errJson.message);
           } catch (_err) {}
-          throw new Error(formatGitHubHttpError("Pull", res.status, detail));
+          const extraNote =
+            res.status === 401 && getGitHubTokenKind(token) === "fine-grained"
+              ? "Hinweis: Fine-Grained-PATs ('github_pat_') werden von GitHub mit 'Bad credentials' abgelehnt, wenn der Token für den falschen Account/Org-Owner erstellt wurde, abgelaufen ist oder die Contents-Berechtigung fehlt."
+              : "";
+          throw new Error(formatGitHubHttpError("Pull", res.status, detail, extraNote));
         }
         const json = await res.json();
         remoteSha = json && json.sha ? String(json.sha) : "";
@@ -1487,7 +1602,7 @@
       async function pushSanitizedState(attempt) {
         const token = getGitHubToken();
         if (!token) {
-          throw new Error(formatGitHubHttpError("Push", 401, ""));
+          throw new Error(formatGitHubHttpError("Push", 401, "", ""));
         }
         const payload = sanitizeSyncPayload();
         const body = {
@@ -1498,11 +1613,15 @@
         if (remoteSha) body.sha = remoteSha;
 
         const putUrl = contentsApiUrl().split("?")[0];
-        const res = await fetch(putUrl, {
-          method: "PUT",
-          headers: buildGitHubHeaders(token, true),
-          body: JSON.stringify(body)
-        });
+        const { res } = await fetchGitHubWithAuth(
+          putUrl,
+          {
+            method: "PUT",
+            includeJsonContentType: true,
+            body: JSON.stringify(body)
+          },
+          token
+        );
         if ((res.status === 409 || res.status === 422) && attempt < 1) {
           await pullAndApplyRemote(true);
           return pushSanitizedState(attempt + 1);
@@ -1513,7 +1632,11 @@
             const errJson = await res.json();
             if (errJson && errJson.message) detail = String(errJson.message);
           } catch (_err) {}
-          throw new Error(formatGitHubHttpError("Push", res.status, detail));
+          const extraNote =
+            res.status === 401 && getGitHubTokenKind(token) === "fine-grained"
+              ? "Hinweis: Prüfe mit window.mathyCheckGitHubAuth() in der Konsole, ob /user den Token akzeptiert."
+              : "";
+          throw new Error(formatGitHubHttpError("Push", res.status, detail, extraNote));
         }
         const json = await res.json();
         if (json && json.content && json.content.sha) {
@@ -1824,7 +1947,7 @@
       }
 
       window.mathySetGitHubPat = setGitHubPatForSession;
-
+      window.mathyCheckGitHubAuth = checkGitHubAuth;
       function updateUI() {
         applyAdminGating();
         renderHeaderAndNav();
